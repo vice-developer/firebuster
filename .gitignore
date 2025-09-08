@@ -1,0 +1,19 @@
+# Entorno virtual
+venv/
+.env
+
+# Archivos compilados de Python
+__pycache__/
+*.pyc
+
+# Archivos de base de datos locales
+db.sqlite3
+
+# Archivos de sistema
+*.log
+*.pot
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.py~ 
