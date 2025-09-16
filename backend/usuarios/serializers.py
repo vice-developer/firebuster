@@ -1,48 +1,34 @@
-from rest_framework import serializers  # Importa los serializers de DRF
-from django.contrib.auth.hashers import make_password  # Para hashear contraseñas
-from .models import Usuario  # Importa tu modelo Usuario
+from rest_framework import serializers                      # Importa los serializers de DRF
+from django.contrib.auth.hashers import make_password       # Importa función para hashear contraseñas
+from .models import Usuario                                 # Importa tu modelo Usuario
 
 
-class UsuarioSerializer(serializers.ModelSerializer):
-    # Campo de contraseña: solo se usa para entrada (nunca se devuelve en JSON)
-    password = serializers.CharField(write_only=True, required=True)
+class UsuarioSerializer(serializers.ModelSerializer):                   # Creamos un serializer para el modelo Usuario
+    password = serializers.CharField(write_only=True, required=True)    # Campo de contraseña que solo se usa para escribir (nunca sedevuelve en JSON)
 
     class Meta:
         model = Usuario
         fields = [
-            'id',
-            'nombre',
-            'apellido',
-            'email',
-            'password',      # solo entrada
-            'token',         # se devuelve en respuesta
-            'creado',
-            'actualizado'
+            'id', 'nombre', 'apellido', 'email',
+            'password', # solo para entrada (write_only)
+            'token', # se mostrará en la respuesta
+            'creado', 'actualizado'
         ]
-        read_only_fields = ['id', 'token', 'creado', 'actualizado']
-        # Estos campos no pueden modificarse manualmente
+        read_only_fields = ['id', 'token', 'creado', 'actualizado']             # Estos campos no se pueden modificar desde Postman/cliente
 
-    def create(self, validated_data):
-        """
-        Sobrescribe el método create para que la contraseña
-        se guarde como hash en lugar de texto plano.
-        """
-        password = validated_data.pop('password')
-        validated_data['password_hash'] = make_password(password)
-        return Usuario.objects.create(**validated_data)
+    def create(self, validated_data):                                       # Método para crear unusuario
+        password = validated_data.pop('password')                           # Sacamos la contraseña en texto plano
+        validated_data['password_hash'] = make_password(password)  
+        # La convertimos en hash y guardamos en password_hash
+        return Usuario.objects.create(**validated_data)                     # Creamos el usuario en la DB
 
-    def update(self, instance, validated_data):
-        """
-        Sobrescribe el método update para que, si se recibe
-        una nueva contraseña, también se guarde hasheada.
-        """
+
+    def update(self, instance, validated_data):                             # Método para actualizar un usuario
         password = validated_data.pop('password', None)
         if password:
             instance.password_hash = make_password(password)
-
-        # Actualizar el resto de los campos
-        for attr, value in validated_data.items():
+            # Si se envía nueva contraseña, la hasheamos
+        for attr, value in validated_data.items():                          # Actualizamos el resto de los campos
             setattr(instance, attr, value)
-
-        instance.save()
+            instance.save()
         return instance
