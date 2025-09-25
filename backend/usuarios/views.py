@@ -1,9 +1,10 @@
 from rest_framework.views import APIView                # Permite crear vistas manuales para endpoints CRUD
 from rest_framework.response import Response           # Permite devolver datos al cliente en JSON
 from rest_framework import status                      # Contiene los códigos HTTP (200, 201, 400, 404...)
+from rest_framework_simplejwt.views import TokenObtainPairView
 from django.shortcuts import get_object_or_404          # Busca un objeto por ID o devuelve 404 si no existe
 from .models import Usuario                             # Importa nuestro modelo de usuario propio
-from .serializers import UsuarioSerializer             # Importa el serializer que convierte modelo a JSON
+from .serializers import UsuarioSerializer, UsuarioTokenObtainPairSerializer             # Importa el serializer que convierte modelo a JSON
 
 # Clase para listar todos los usuarios y crear uno nuevo
 class ListaYCreaUsuario(APIView):
@@ -45,3 +46,6 @@ class DetalleUsuario(APIView):
         usuario = get_object_or_404(Usuario, pk=pk)             # Busca el usuario; si no existe, devuelve 404
         usuario.delete()                                        # Elimina el usuario de la base de datos
         return Response(status=status.HTTP_204_NO_CONTENT)      # Devuelve código 204: eliminado exitosamente, sin contenido
+    
+class LoginView(TokenObtainPairView):
+    serializer_class = UsuarioTokenObtainPairSerializer
