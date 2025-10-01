@@ -13,6 +13,6 @@ urlpatterns = [
     path('api/usuarios/<int:pk>/', DetalleUsuario.as_view(), name='usuario-detalle'),
     path('api/login/', LoginView.as_view(), name='login'),
 
-    path('api/clientes/', include(router.urls)),
+    path('api/', include('clientes.urls')),
 ]
 
