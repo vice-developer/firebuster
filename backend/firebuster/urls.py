@@ -14,5 +14,6 @@ urlpatterns = [
     path('api/login/', LoginView.as_view(), name='login'),
 
     path('api/', include('clientes.urls')),
+    path('api/', include('vencimientos.urls')),
 ]
 
