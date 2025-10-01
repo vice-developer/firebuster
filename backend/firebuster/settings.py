@@ -43,7 +43,6 @@ INSTALLED_APPS = [
     'matafuegos',
     'vencimientos',
     'clientes',
-
 ]
 
 MIDDLEWARE = [

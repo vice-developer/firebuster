@@ -2,17 +2,15 @@ from django.contrib import admin
 from django.urls import path, include
 from usuarios.views import ListaYCreaUsuario, DetalleUsuario, LoginView
 from rest_framework import routers
-from clientes.views import ClienteViewSet
+from cuenta_corriente.views import MovimientoViewSet  # <-- IMPORT CRUCIAL
 
 router = routers.DefaultRouter()
-router.register(r'clientes', ClienteViewSet)
+router.register(r'movimientos', MovimientoViewSet, basename='movimiento')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/usuarios/', ListaYCreaUsuario.as_view(), name='usuarios-lista'),
     path('api/usuarios/<int:pk>/', DetalleUsuario.as_view(), name='usuario-detalle'),
     path('api/login/', LoginView.as_view(), name='login'),
-
-    path('api/clientes/', include(router.urls)),
+    path('api/', include(router.urls)),
 ]
-

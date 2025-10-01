@@ -3,7 +3,7 @@ from clientes.models import Cliente
 
 class Matafuego(models.Model):
     id_matafuego = models.AutoField(primary_key=True)
-    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name="matafuegos")
+    cliente = models.ForeignKey("clientes.Cliente", on_delete=models.CASCADE)
     marca = models.CharField(max_length=100)
     numero_serie = models.CharField(max_length=50, unique=True)
     anio_fabricacion = models.PositiveIntegerField()
