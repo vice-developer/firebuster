@@ -1,8 +1,8 @@
 from django.db import models
-from usuarios.models import Usuario  # <-- antes estaba Cliente
+from clientes.models import Cliente   # Importe aca cliente profe, tenia usuario
 
 class Movimiento(models.Model):
-    usuario = models.ForeignKey("usuarios.Usuario", on_delete=models.CASCADE)  # <-- cambio
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name="movimientos")  
     fecha = models.DateField()
     concepto = models.CharField(max_length=200)
     ingresos = models.DecimalField(max_digits=10, decimal_places=2, default=0)

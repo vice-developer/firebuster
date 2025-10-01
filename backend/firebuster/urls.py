@@ -12,6 +12,6 @@ urlpatterns = [
     path('api/usuarios/', ListaYCreaUsuario.as_view(), name='usuarios-lista'),
     path('api/usuarios/<int:pk>/', DetalleUsuario.as_view(), name='usuario-detalle'),
     path('api/login/', LoginView.as_view(), name='login'),
-
+    path('api/cuenta_corriente/', include('cuenta_corriente.urls')),
     path('api/', include('clientes.urls')),
 ]
