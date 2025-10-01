@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'matafuegos',
     'vencimientos',
     'clientes',
+    "corsheaders",
 ]
 
 MIDDLEWARE = [
@@ -53,6 +54,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
 ]
 
 ROOT_URLCONF = 'firebuster.urls'
@@ -91,8 +93,6 @@ DATABASES = {
  },
  }
 }
-
-
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -139,3 +139,8 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     )
 }
+
+CORS_ALLOW_ALL_ORIGINS = True # Permite todos los orígenes (solopara pruebas locales)
+CORS_ALLOWED_ORIGINS = [
+    "https://mi-frontend.com",
+]
