@@ -26,7 +26,6 @@ class VencimientosSerializer(serializers.ModelSerializer):
         model = Vencimientos
         fields = [
             "id",
-            "id_matafuego",
             "id_cliente",
             "vto_carga",
             "estado_carga",
