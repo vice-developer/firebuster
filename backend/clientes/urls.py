@@ -1,8 +1,8 @@
-from rest_framework.routers import DefaultRouter
-from .views import ClienteViewSet
+# clientes/urls.py
+from django.urls import path
+from .views import ClientesListCreateAPIView, ClientesDetailAPIView
 
-router = DefaultRouter()
-router.register(r'clientes', ClienteViewSet, basename='cliente')
-
-
-urlpatterns = router.urls
+urlpatterns = [
+    path("clientes/", ClientesListCreateAPIView.as_view(), name="clientes-list-create"),
+    path("clientes/<int:pk>/", ClientesDetailAPIView.as_view(), name="clientes-detail"),
+]
