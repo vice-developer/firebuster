@@ -1,7 +1,52 @@
-from rest_framework import viewsets
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from django.shortcuts import get_object_or_404
 from .models import Cliente
 from .serializers import ClienteSerializer
 
-class ClienteViewSet(viewsets.ModelViewSet):
-    queryset = Cliente.objects.all()
-    serializer_class = ClienteSerializer
+
+# ===========================
+# VIEWS PARA CLIENTES
+# ===========================
+class ClientesListCreateAPIView(APIView):
+    """
+    GET: Listar todos los clientes
+    POST: Crear un nuevo cliente
+    """
+    def get(self, request):
+        clientes = Cliente.objects.all()
+        serializer = ClienteSerializer(clientes, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = ClienteSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ClientesDetailAPIView(APIView):
+    """
+    GET: Obtener un cliente por ID
+    PUT: Actualizar un cliente por ID
+    DELETE: Eliminar un cliente por ID
+    """
+    def get(self, request, pk):
+        cliente = get_object_or_404(Cliente, pk=pk)
+        serializer = ClienteSerializer(cliente)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def put(self, request, pk):
+        cliente = get_object_or_404(Cliente, pk=pk)
+        serializer = ClienteSerializer(cliente, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, pk):
+        cliente = get_object_or_404(Cliente, pk=pk)
+        cliente.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
