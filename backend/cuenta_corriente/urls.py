@@ -1,7 +1,7 @@
-from rest_framework import routers
-from .views import MovimientoViewSet
+from django.urls import path
+from .views import ListaYCreaMovimiento, DetalleMovimiento
 
-router = routers.DefaultRouter()
-router.register(r'movimientos', MovimientoViewSet)
-
-urlpatterns = router.urls
+urlpatterns = [
+    path('movimientos/', ListaYCreaMovimiento.as_view(), name='movimientos-lista'),
+    path('movimientos/<int:pk>/', DetalleMovimiento.as_view(), name='movimiento-detalle'),
+]

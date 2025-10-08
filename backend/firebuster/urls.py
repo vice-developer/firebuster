@@ -1,11 +1,7 @@
 from django.contrib import admin
 from django.urls import path, include
 from usuarios.views import ListaYCreaUsuario, DetalleUsuario, LoginView
-from rest_framework import routers
-from cuenta_corriente.views import MovimientoViewSet  # <-- IMPORT CRUCIAL
 
-router = routers.DefaultRouter()
-router.register(r'movimientos', MovimientoViewSet, basename='movimiento')
 
 urlpatterns = [
     path('admin/', admin.site.urls),

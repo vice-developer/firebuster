@@ -84,8 +84,8 @@ DATABASES = {
  'default': {
  'ENGINE': 'django.db.backends.mysql',
  'NAME': 'firebuster', # nombre de la base de datos
- 'USER': 'backend_user', # el usuario que cree
- 'PASSWORD': 'firebuster1234', # la clave que pusimos
+ 'USER': 'admindba', # el usuario que cree
+ 'PASSWORD': 'firebuster900', # la clave que pusimos
  'HOST': '127.0.0.1', 
  'PORT': '3306', # puerto de MySQL
  'OPTIONS': {

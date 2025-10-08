@@ -4,4 +4,8 @@ from .models import Movimiento
 class MovimientoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Movimiento
-        fields = '__all__'
+        fields = [
+            'id', 'cliente', 'fecha', 'concepto', 
+            'ingresos', 'egresos', 'monto_total'
+        ]
+        read_only_fields = ['id']
