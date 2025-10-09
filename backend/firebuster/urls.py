@@ -11,4 +11,6 @@ urlpatterns = [
     path('api/cuenta_corriente/', include('cuenta_corriente.urls')),
     path('api/', include('clientes.urls')),
     path('api/', include('vencimientos.urls')),
+    path('api/', include('matafuegos.urls')),
+
 ]
