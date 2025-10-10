@@ -5,7 +5,7 @@ class MatafuegoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Matafuego
         fields = [
-            'id_matafuego', 'cliente', 'marca', 'numero_serie', 'anio_fabricacion',
+            'id_matafuego', 'cliente', 'marca', 'numero_serie', 'fecha_fabricacion',
             'kilos', 'tipo', 'fecha_carga', 'fecha_ph', 'ubicacion', 'observaciones',
             'creado', 'actualizado'
         ]

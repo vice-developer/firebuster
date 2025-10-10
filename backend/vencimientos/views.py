@@ -1,97 +1,90 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from .models import Estados, Vencimientos
-from .serializers import EstadosSerializer, VencimientosSerializer
 from django.shortcuts import get_object_or_404
+from .models import Estado, Vencimiento
+from .serializers import EstadoSerializer, VencimientoSerializer
+
 
 # ===========================
-# VIEWS PARA ESTADOS
+# ESTADOS
 # ===========================
-class EstadosListCreateAPIView(APIView):
-    """
-    GET: Listar todos los estados
-    POST: Crear un nuevo estado
-    """
+class ListaYCreaEstado(APIView):
+    # GET → lista todos los estados
     def get(self, request):
-        estados = Estados.objects.all()
-        serializer = EstadosSerializer(estados, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        estados = Estado.objects.all().order_by('id')
+        serializer = EstadoSerializer(estados, many=True)
+        return Response(serializer.data)
 
+    # POST → crea un nuevo estado
     def post(self, request):
-        serializer = EstadosSerializer(data=request.data)
+        serializer = EstadoSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class EstadosDetailAPIView(APIView):
-    """
-    GET: Obtener un estado por ID
-    PUT: Actualizar un estado por ID
-    DELETE: Eliminar un estado por ID
-    """
+class DetalleEstado(APIView):
+    # GET → obtiene un estado específico
     def get(self, request, pk):
-        estado = get_object_or_404(Estados, pk=pk)
-        serializer = EstadosSerializer(estado)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        estado = get_object_or_404(Estado, pk=pk)
+        serializer = EstadoSerializer(estado)
+        return Response(serializer.data)
 
+    # PUT → actualiza un estado existente
     def put(self, request, pk):
-        estado = get_object_or_404(Estados, pk=pk)
-        serializer = EstadosSerializer(estado, data=request.data)
+        estado = get_object_or_404(Estado, pk=pk)
+        serializer = EstadoSerializer(estado, data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
+            return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # DELETE → elimina un estado
     def delete(self, request, pk):
-        estado = get_object_or_404(Estados, pk=pk)
+        estado = get_object_or_404(Estado, pk=pk)
         estado.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # ===========================
-# VIEWS PARA VENCIMIENTOS
+# VENCIMIENTOS
 # ===========================
-class VencimientosListCreateAPIView(APIView):
-    """
-    GET: Listar todos los vencimientos
-    POST: Crear un nuevo vencimiento
-    """
+class ListaYCreaVencimiento(APIView):
+    # GET → lista todos los vencimientos
     def get(self, request):
-        vencimientos = Vencimientos.objects.all()
-        serializer = VencimientosSerializer(vencimientos, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        vencimientos = Vencimiento.objects.all().order_by('id')
+        serializer = VencimientoSerializer(vencimientos, many=True)
+        return Response(serializer.data)
 
+    # POST → crea un nuevo vencimiento
     def post(self, request):
-        serializer = VencimientosSerializer(data=request.data)
+        serializer = VencimientoSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class VencimientosDetailAPIView(APIView):
-    """
-    GET: Obtener un vencimiento por ID
-    PUT: Actualizar un vencimiento por ID
-    DELETE: Eliminar un vencimiento por ID
-    """
+class DetalleVencimiento(APIView):
+    # GET → obtiene un vencimiento específico
     def get(self, request, pk):
-        vencimiento = get_object_or_404(Vencimientos, pk=pk)
-        serializer = VencimientosSerializer(vencimiento)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        vencimiento = get_object_or_404(Vencimiento, pk=pk)
+        serializer = VencimientoSerializer(vencimiento)
+        return Response(serializer.data)
 
+    # PUT → actualiza un vencimiento existente
     def put(self, request, pk):
-        vencimiento = get_object_or_404(Vencimientos, pk=pk)
-        serializer = VencimientosSerializer(vencimiento, data=request.data)
+        vencimiento = get_object_or_404(Vencimiento, pk=pk)
+        serializer = VencimientoSerializer(vencimiento, data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
+            return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # DELETE → elimina un vencimiento
     def delete(self, request, pk):
-        vencimiento = get_object_or_404(Vencimientos, pk=pk)
+        vencimiento = get_object_or_404(Vencimiento, pk=pk)
         vencimiento.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
