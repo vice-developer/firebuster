@@ -1,6 +1,8 @@
 from django.urls import path
 from . import views
+from .views import CustomLoginView
 
 urlpatterns = [
-    path('login/', views.login_view, name='login'),
+    path("", views.login_login, name="login"),  # "/" va al login
+    path('login/', CustomLoginView.as_view(), name='login'),
 ]

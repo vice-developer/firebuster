@@ -1,19 +1,39 @@
-# Entorno virtual
+# ========================================
+# entorno virtual
+# ========================================
 venv/
 .env
 
-# Archivos compilados de Python
+# ========================================
+# compilados
+# ========================================
 __pycache__/
-*.pyc
-
-# Archivos de base de datos locales
-db.sqlite3
-
-# Archivos de sistema
-*.log
-*.pot
 *.pyc
 *.pyo
 *.pyd
+
+# ========================================
+# db local
+# ========================================
+db.sqlite3
 *.sqlite3
-*.py~ 
+
+# ========================================
+# archivos del sistema
+# ========================================
+*.log
+*.pot
+*.py~
+*.swp
+*.swo
+
+# ========================================
+# editores
+# ========================================
+.idea/
+.vscode/
+
+# ========================================
+# esto es para las migraciones que nosotros hagamos
+# ========================================
+**/migrations/
