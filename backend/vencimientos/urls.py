@@ -1,17 +1,17 @@
 from django.urls import path
 from .views import (
-    EstadosListCreateAPIView,
-    EstadosDetailAPIView,
-    VencimientosListCreateAPIView,
-    VencimientosDetailAPIView
+    ListaYCreaEstado,
+    DetalleEstado,
+    ListaYCreaVencimiento,
+    DetalleVencimiento,
 )
 
 urlpatterns = [
     # Endpoints para Estados
-    path('estados/', EstadosListCreateAPIView.as_view(), name='estados-list-create'),
-    path('estados/<int:pk>/', EstadosDetailAPIView.as_view(), name='estados-detail'),
+    path('estados/', ListaYCreaEstado.as_view(), name='estados-lista'),
+    path('estados/<int:pk>/', DetalleEstado.as_view(), name='estado-detalle'),
 
     # Endpoints para Vencimientos
-    path('vencimientos/', VencimientosListCreateAPIView.as_view(), name='vencimientos-list-create'),
-    path('vencimientos/<int:pk>/', VencimientosDetailAPIView.as_view(), name='vencimientos-detail'),
+    path('vencimientos/', ListaYCreaVencimiento.as_view(), name='vencimientos-lista'),
+    path('vencimientos/<int:pk>/', DetalleVencimiento.as_view(), name='vencimiento-detalle'),
 ]
