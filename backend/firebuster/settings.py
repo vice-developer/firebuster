@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'vencimientos',
     'clientes',
     "corsheaders",
+    'comunicaciones',
 ]
 
 MIDDLEWARE = [
