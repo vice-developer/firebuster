@@ -24,4 +24,7 @@ urlpatterns = [
     path("", RedirectView.as_view(url="/usuarios/login/", permanent=False)),
     path('usuarios/', include('usuarios.urls')),
     path('clientes/', include('clientes.urls')),
+    path('matafuegos/', include('matafuegos.urls')),
+    path('cuenta_corriente/', include('cuenta_corriente.urls')),
+    path('vencimientos/', include('vencimientos.urls')),
 ]

@@ -1,33 +1,33 @@
-navbar.css
 .nav {
     width: calc(100% - 40px);
-    margin: 0 20px 20px 20px;
-    padding: 10px;
-    border-radius: 10px;
+    margin: 0px 20px 20px 20px;
+    padding: 10px 20px;
     background: #1e1e1e;
     display: flex;
-    gap: 10px;
+    justify-content: space-around;
+    align-items: center;
+    border-radius: 10px;
     box-sizing: border-box;
 }
 
-.nav button {
+.nav a {
     flex: 1;
-    min-width: 100px;
-    padding: 10px 0;
-    font-size: 20px;
+    text-align: center;
+    padding: 15px 0;
+    font-size: 18px;
     color: white;
-    background: rgb(0, 0, 0);
-    border: 1px solid rgb(94, 93, 93);
+    background: #000;
+    border: 1px solid #5e5d5d;
     border-radius: 5px;
-    font-weight: medium;
-    cursor: pointer;
+    text-decoration: none;
     transition: all 0.2s ease;
+    margin: 0 5px;
 }
 
-.nav button.active {
+.nav a.active {
     border-color: red;
 }
 
-.nav button:hover {
+.nav a:hover {
     background: rgb(40, 40, 40);
 }

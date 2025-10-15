@@ -1,0 +1,92 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    color: #fff;
+    background: url('../images/fondo.jpg') no-repeat center center;
+    background-size: cover;
+    min-height: 95vh;
+}
+
+h1 {
+    margin-bottom: 20px;
+    padding-left: 20px;
+}
+
+/* Contenedor general de las cards */
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 4 cards por fila, sin espacio extra */
+    gap: 10px; /* opcional */
+    margin: 25px;
+}
+
+/* Media queries para tablets */
+@media (max-width: 992px) {
+    .card-container {
+        grid-template-columns: repeat(2, 1fr); /* 2 cards por fila */
+    }
+}
+
+/* Media queries para móviles */
+@media (max-width: 600px) {
+    .card-container {
+        grid-template-columns: 1fr; /* 1 card por fila */
+    }
+}
+
+/* Cada card */
+.card {                   
+    background: #1e1e1e;
+    padding: 5px 15px 0 15px;
+    height: 120px;
+    border-radius: 10px;
+    text-align: left;
+    color: #fff;
+    box-sizing: border-box;
+    position: relative;
+}
+/* Título dentro de la card */
+.card h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #ccc;
+}
+
+/* Número principal */
+.card p {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 0 0 10px 0;
+}
+
+/* Íconos en la esquina superior derecha */
+.card-icon {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 22px;
+}
+
+/* Colores de los íconos */
+.ingresos-icon i {
+    color: #00ff00; /* verde */
+}
+
+.gastos-icon i {
+    color: #fe0000; /* rojo */
+}
+
+.balance-icon i {
+    color: #3399ff; /* celeste */
+}
+
+/* Colores dinámicos del número */
+.card .green { 
+    color: #00ff00; 
+}
+
+.card .red { 
+    color: #ff0000; 
+}
+
