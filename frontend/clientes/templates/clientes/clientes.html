@@ -17,7 +17,7 @@
 
 <div class="card">
     <h2>Total clientes</h2>
-    <p id="total-clientes">3</p>
+    <p id="total-clientes">{{ total_clientes }}</p>
     <span>Registrados en el sistema</span>
 </div>
 
@@ -43,42 +43,24 @@
             </tr>
         </thead>
         <tbody>
+            {% for cliente in clientes %}
             <tr>
-                <td>1</td>
-                <td>Matt Dickerson</td>
-                <td>20-20202020-2</td>
-                <td>Marcos Juarez</td>
-                <td>3475-555520</td>
-                <td>matt@gmail.com</td>
+                <td>{{ cliente.id }}</td>
+                <td>{{ cliente.nombre }} {{ cliente.apellido }}</td>
+                <td>{{ cliente.dni|default:"---" }}</td>
+                <td>{{ cliente.direccion|default:"---" }}</td>
+                <td>{{ cliente.telefono|default:"---" }}</td>
+                <td>{{ cliente.email|default:"---" }}</td>
                 <td class="actions">
                     <i class="edit">✏️</i>
                     <i class="delete">🗑️</i>
                 </td>
             </tr>
+            {% empty %}
             <tr>
-                <td>2</td>
-                <td>Robert Robert</td>
-                <td>---</td>
-                <td>Tranfer Bank</td>
-                <td>Tranfer Bank</td>
-                <td>Tranfer Bank</td>
-                <td class="actions">
-                    <i class="edit">✏️</i>
-                    <i class="delete">🗑️</i>
-                </td>
+                <td colspan="7">No hay clientes registrados.</td>
             </tr>
-            <tr>
-                <td>3</td>
-                <td>Samson</td>
-                <td>---</td>
-                <td>Tranfer Bank</td>
-                <td>Tranfer Bank</td>
-                <td>Tranfer Bank</td>
-                <td class="actions">
-                    <i class="edit">✏️</i>
-                    <i class="delete">🗑️</i>
-                </td>
-            </tr>
+            {% endfor %}
         </tbody>
     </table>
 </div>
