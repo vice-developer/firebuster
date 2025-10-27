@@ -1,6 +1,6 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, viewsets
 from django.shortcuts import get_object_or_404
 from .models import Cliente
 from .serializers import ClienteSerializer
@@ -50,3 +50,8 @@ class ClientesDetailAPIView(APIView):
         cliente = get_object_or_404(Cliente, pk=pk)
         cliente.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+    
+    
+class ClienteViewSet(viewsets.ModelViewSet):
+    queryset = Cliente.objects.all()
+    serializer_class = ClienteSerializer

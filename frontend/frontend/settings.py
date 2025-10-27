@@ -39,6 +39,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'usuarios',
     'clientes',
+    'matafuegos',
+    'vencimientos',
+    'cuenta_corriente',
 ]
 
 MIDDLEWARE = [

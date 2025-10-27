@@ -1,0 +1,164 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    color: #fff;
+    background: url('../images/fondo.jpg') no-repeat center center;
+    background-size: cover;   /* cubre toda la ventana */
+    min-height: 95vh;        /* asegura que el fondo llegue hasta abajo *//*esta en 95 porque con 100 se*/
+}
+
+/* Título */
+h1 {
+    margin-bottom: 20px;
+    padding-left: 20px;
+}
+
+/* Contenedor general de las cards */
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 cards por fila, sin espacio extra */
+    gap: 10px; /* opcional */
+    margin: 25px;
+}
+
+/* Media queries para tablets */
+@media (max-width: 992px) {
+    .card-container {
+        grid-template-columns: repeat(2, 1fr); /* 2 cards por fila */
+    }
+}
+
+/* Media queries para móviles */
+@media (max-width: 600px) {
+    .card-container {
+        grid-template-columns: 1fr; /* 1 card por fila */
+    }
+}
+
+/* Cada card individual */
+.card {
+    background: #1e1e1e;
+    padding: 5px 15px 0 15px;   /* padding interno con espacio a la derecha */
+    height: 120px;
+    border-radius: 10px;
+    text-align: left;
+    color: #fff;
+    box-sizing: border-box;
+    position: relative;         /* necesario para colocar el icono */
+}
+
+/* Título dentro de la card */
+.card h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #ccc;
+}
+
+/* Número principal */
+.card p {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 0 0 5px 0;
+}
+
+/* Subtexto */
+.card span {
+    font-size: 12px;
+    color: #999;
+}
+
+/* Icono en la esquina superior derecha */
+.card-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 15px;
+}
+
+/* Colores específicos para íconos */
+.total .card-icon { color: #fff; }
+.vigentes .card-icon { color: #00ff00; }
+.por-vencer .card-icon { color: #ffcc00; }
+.vencidos .card-icon { color: #ff3333; }
+
+/* Colores específicos para números */
+.card .green {
+    color: #00ff00;
+}
+
+.card .yellow {
+    color: #ffcc00;
+}
+
+.card .red {
+    color: #ff3333;
+}
+
+.gestion-matafuegos {
+    background-color: #1e1e1e;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 25px;        /* centrado */
+    max-width: 1500px;   /* ancho máximo */
+    color: #fff;
+    font-family: 'Roboto', sans-serif;
+    box-sizing: border-box;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;      /* alinea verticalmente input y botón */
+    margin-bottom: 15px;
+    flex-wrap: wrap;          /* permite que bajen en pantallas pequeñas */
+}
+
+/* Buscador */
+.buscar-cliente {
+    width: 335px;             /* ancho fijo */
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ff0000;
+    background-color: #000000;
+    color: #fff;
+    box-sizing: border-box;
+    margin-right: 10px;       /* reemplaza el gap a la derecha */
+}
+
+/* Botón */
+.btn-nuevo {
+    padding: 10px 20px;
+    background-color: #e60000;
+    border: none;
+    border-radius: 5px;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    margin-left: auto;        /* fuerza que quede pegado a la derecha */
+}
+
+.tabla-container {
+    overflow-x: auto;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px; /* evita que las columnas se rompan en responsive */
+}
+
+thead th {
+    text-align: left;
+    padding: 12px;
+    background-color: #333;
+    font-weight: normal;
+    color: #ffffff;
+}
+
+tbody td {
+    padding: 12px;
+    border-top: 1px solid #444;
+    color: #ddd;
+}

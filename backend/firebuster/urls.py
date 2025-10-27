@@ -1,8 +1,12 @@
 from django.contrib import admin
 from django.urls import path, include
 from usuarios.views import ListaYCreaUsuario, DetalleUsuario, LoginView
+from rest_framework import routers
+from clientes.views import ClienteViewSet
 
-
+router = routers.DefaultRouter()
+router.register(r'clientes', ClienteViewSet)
+                
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/usuarios/', ListaYCreaUsuario.as_view(), name='usuarios-lista'),
@@ -12,9 +16,6 @@ urlpatterns = [
     path('api/', include('clientes.urls')),
     path('api/', include('vencimientos.urls')),
     path('api/', include('matafuegos.urls')),
-<<<<<<< HEAD
-    path('api/', include('comunicaciones.urls')),
-=======
->>>>>>> parent of 4e00628 (Clientes con conexion de base de datos!)
+    path('api/', include(router.urls)),
 
 ]
