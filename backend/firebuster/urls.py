@@ -12,6 +12,9 @@ urlpatterns = [
     path('api/', include('clientes.urls')),
     path('api/', include('vencimientos.urls')),
     path('api/', include('matafuegos.urls')),
+<<<<<<< HEAD
     path('api/', include('comunicaciones.urls')),
+=======
+>>>>>>> parent of 4e00628 (Clientes con conexion de base de datos!)
 
 ]
