@@ -17,5 +17,6 @@ urlpatterns = [
     path('api/', include('vencimientos.urls')),
     path('api/', include('matafuegos.urls')),
     path('api/', include(router.urls)),
+    path('api/', include('comunicaciones.urls')),
 
 ]

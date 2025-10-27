@@ -128,3 +128,109 @@ td {
 .actions i.delete {
     color: red;
 }
+
+/* --- Modal flotante --- */
+.modal {
+    display: flex; /* oculto por defecto */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6); /* fondo semitransparente */
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal.hidden {
+    display: none; /* La clase 'hidden' es la que oculta */
+}
+
+.form-card {
+    background-color: #1e1e1e;
+    padding: 30px;
+    border-radius: 12px;
+    width: 350px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.form-card h2 {
+    margin-top: 0;
+    margin-bottom: 5px;
+    font-size: 24px;
+}
+
+.form-card p {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: none ;
+    background-color: #3a3a3a;
+    color: #fff;
+}
+
+.form-group input::placeholder {
+    color: #fffbfb;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#cancel-btn {
+    background-color: #444;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+#cancel-btn:hover {
+    background-color: #555;
+}
+
+#submit-btn {
+    background-color: #ff1900;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+#submit-btn:hover {
+    background-color: #ff5c4d;
+}
+
+.form-group-inline {
+    display: flex;
+    gap: 40px; /* Espacio entre los dos campos */
+}
+
+.form-group-inline .form-group {
+    width: 100%; 
+}

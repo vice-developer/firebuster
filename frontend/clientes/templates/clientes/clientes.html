@@ -5,15 +5,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>firebuster - Clientes</title>
-  <link rel="stylesheet" href="{% static 'css/clientes.css' %}">
   <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/clientes.css' %}">
   <script src="{% static 'js/clientes.js' %}" defer></script>
 </head>
 <body>
 
 <h1>FIREBUSTER</h1>
 
-{% include 'includes/navbar.html' %} 
+{% include 'includes/navbar.html' with active_page='clientes' %}
 
 <div class="card">
     <h2>Total clientes</h2>
@@ -27,7 +27,7 @@
 
     <div class="search-bar">
         <input type="text" placeholder="Buscar cliente..." id="search">
-        <button>+ Nuevo cliente</button>
+        <button id="nuevo-cliente-btn">+ Nuevo cliente</button>
     </div>
 
     <table id="clientes-table">
@@ -35,7 +35,7 @@
             <tr>
                 <th>ID</th>
                 <th>Cliente</th>
-                <th>DNI/CUIL/CUIT</th>
+                <th>DNI</th>
                 <th>Localidad</th>
                 <th>Teléfono</th>
                 <th>Email</th>
@@ -57,13 +57,57 @@
                 </td>
             </tr>
             {% empty %}
-            <tr>
-                <td colspan="7">No hay clientes registrados.</td>
-            </tr>
+            <tr><td colspan="7">No hay clientes registrados.</td></tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 
+<!-- ✅ Modal para nuevo cliente -->
+<div id="nuevo-cliente-modal" class="modal hidden">
+    <div class="form-card">
+        <h2>Nuevo Cliente</h2>
+        <p>Completa los datos para agregar un nuevo cliente</p>
+
+        <form id="nuevo-cliente-form">
+            
+            <div class="form-group-inline">
+                <div class="form-group">
+                    <label for="nombre">Nombre</label> 
+                    <input type="text" id="nombre" name="nombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="apellido">Apellido</label> 
+                    <input type="text" id="apellido" name="apellido" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="dni">CUIL/CUIT/DNI</label>
+                <input type="text" id="dni" name="dni" placeholder="20-12345678-9">
+            </div>
+
+            <div class="form-group">
+                <label for="direccion">Localidad/Dirección</label>
+                <input type="text" id="direccion" name="direccion">
+            </div>
+
+            <div class="form-group">
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email">
+            </div>
+
+            <div class="form-buttons">
+                <button type="button" id="cancel-btn">Cancelar</button>
+                <button type="submit" id="submit-btn">Agregar Cliente +</button>
+            </div>
+        </form>
+    </div>
+</div>
 </body>
 </html>
