@@ -1,0 +1,283 @@
+/* =========================================================
+   BASE GENERAL
+========================================================= */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    color: #fff;
+    background: url('../img/fondo.jpg') no-repeat center center;
+    background-size: cover;
+    min-height: 95vh;
+}
+
+/* Título principal */
+h1 {
+    margin-bottom: 20px;
+    padding-left: 20px;
+}
+
+/* =========================================================
+   CARDS RESUMEN
+========================================================= */
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 25px;
+}
+
+/* Responsive: tablets */
+@media (max-width: 992px) {
+    .card-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Responsive: móviles */
+@media (max-width: 600px) {
+    .card-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Card individual */
+.card {
+    background: #1e1e1e;
+    padding: 5px 15px 0 15px;
+    height: 120px;
+    border-radius: 10px;
+    text-align: left;
+    color: #fff;
+    box-sizing: border-box;
+    position: relative;
+}
+
+/* Título dentro de la card */
+.card h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #ccc;
+}
+
+/* Número principal */
+.card p {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 0 0 5px 0;
+}
+
+/* Subtexto */
+.card span {
+    font-size: 12px;
+    color: #999;
+}
+
+/* Icono superior derecho */
+.card-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 15px;
+}
+
+/* Colores de íconos */
+.total .card-icon { color: #fff; }
+.vigentes .card-icon { color: #00ff00; }
+.por-vencer .card-icon { color: #ffcc00; }
+.vencidos .card-icon { color: #ff3333; }
+
+/* Colores de números */
+.card .green { color: #00ff00; }
+.card .yellow { color: #ffcc00; }
+.card .red { color: #ff3333; }
+
+/* =========================================================
+   SECCIÓN DE GESTIÓN
+========================================================= */
+.gestion-matafuegos {
+    background-color: #1e1e1e;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 25px;
+    max-width: 1500px;
+    color: #fff;
+    font-family: 'Roboto', sans-serif;
+    box-sizing: border-box;
+}
+
+/* Barra superior (buscador + botón nuevo) */
+.top-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+/* Buscador */
+.buscar-cliente {
+    width: 335px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ff0000;
+    background-color: #000000;
+    color: #fff;
+    box-sizing: border-box;
+    margin-right: 10px;
+}
+
+/* Botón "Nuevo" */
+.btn-nuevo {
+    padding: 10px 20px;
+    background-color: #e60000;
+    border: none;
+    border-radius: 5px;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    margin-left: auto;
+    transition: background 0.3s;
+}
+.btn-nuevo:hover {
+    background-color: #ff5c4d;
+}
+
+/* =========================================================
+   TABLA
+========================================================= */
+.tabla-container {
+    overflow-x: auto;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+thead th {
+    text-align: left;
+    padding: 12px;
+    background-color: #333;
+    font-weight: normal;
+    color: #ffffff;
+}
+
+tbody td {
+    padding: 12px;
+    border-top: 1px solid #444;
+    color: #ddd;
+}
+
+/* Colores según estado */
+tr.green td { color: #00ff00; }
+tr.yellow td { color: #ffcc00; }
+tr.red td { color: #ff3333; }
+
+/* =========================================================
+   MODAL FLOTANTE
+========================================================= */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* Caja del formulario */
+.form-card {
+    background-color: #1e1e1e;
+    padding: 30px;
+    border-radius: 12px;
+    width: 750px; /* más ancho para el formulario horizontal */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+/* Título y descripción */
+.form-card h2 {
+    margin-top: 0;
+    margin-bottom: 5px;
+    font-size: 24px;
+}
+.form-card p {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+/* =========================================================
+   FORMULARIO EN HORIZONTAL
+========================================================= */
+.horizontal-form .form-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+.horizontal-form .form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.horizontal-form label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+.horizontal-form input,
+.horizontal-form select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: none;
+    background-color: #3a3a3a;
+    color: #fff;
+    font-size: 13px;
+}
+.horizontal-form input::placeholder {
+    color: #bbb;
+}
+
+/* Botones */
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+#cancel-btn {
+    background-color: #444;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+#cancel-btn:hover {
+    background-color: #555;
+}
+
+#submit-btn {
+    background-color: #ff1900;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+#submit-btn:hover {
+    background-color: #ff5c4d;
+}
