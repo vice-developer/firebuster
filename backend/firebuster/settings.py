@@ -45,13 +45,8 @@ INSTALLED_APPS = [
     'matafuegos',
     'vencimientos',
     'clientes',
-<<<<<<< HEAD
-    'comunicaciones',
-
-=======
     "corsheaders",
     'comunicaciones',
->>>>>>> c471bced50b159bb330d64fef6458b6871fdfce3
 ]
 
 MIDDLEWARE = [

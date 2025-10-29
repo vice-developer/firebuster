@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-from django.shortcuts import render
-
-def comunicaciones(request):
-    return render(request, "comunicaciones/comunicaciones.html", {"active_page": "comunicaciones"})
-# Create your views here.
-=======
 from datetime import datetime
 
 from django.shortcuts import get_object_or_404
@@ -119,4 +112,3 @@ def filtrar_clientes_por_vencimiento(request):
         })
 
     return Response(list(clientes_data.values()), status=status.HTTP_200_OK)
->>>>>>> c471bced50b159bb330d64fef6458b6871fdfce3
