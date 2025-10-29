@@ -45,8 +45,13 @@ INSTALLED_APPS = [
     'matafuegos',
     'vencimientos',
     'clientes',
+<<<<<<< HEAD
     'comunicaciones',
 
+=======
+    "corsheaders",
+    'comunicaciones',
+>>>>>>> c471bced50b159bb330d64fef6458b6871fdfce3
 ]
 
 MIDDLEWARE = [
@@ -57,6 +62,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
 ]
 
 ROOT_URLCONF = 'firebuster.urls'
@@ -86,8 +92,8 @@ DATABASES = {
  'default': {
  'ENGINE': 'django.db.backends.mysql',
  'NAME': 'firebuster', # nombre de la base de datos
- 'USER': 'backend_user', # el usuario que cree
- 'PASSWORD': 'firebuster1234', # la clave que pusimos
+ 'USER': 'root', # el usuario que cree
+ 'PASSWORD': '25102004Lau', # la clave que pusimos
  'HOST': '127.0.0.1', 
  'PORT': '3306', # puerto de MySQL
  'OPTIONS': {
@@ -95,7 +101,6 @@ DATABASES = {
  },
  }
 }
-
 
 
 # Password validation
@@ -139,3 +144,13 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, "static"),]
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    )
+}
+
+CORS_ALLOW_ALL_ORIGINS = True # Permite todos los orígenes (solopara pruebas locales)
+CORS_ALLOWED_ORIGINS = [
+    "https://mi-frontend.com",
+]

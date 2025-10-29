@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>firebuster - Login</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&display=swap" rel="stylesheet">
+
+    <!-- CSS externo -->
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+    <div class="login-frame">
+        <img src="{% static 'images/logo.png' %}" alt="Logo">
+        <h2>Iniciar Sesión</h2>
+
+        <form id="loginForm">
+            {% csrf_token %}
+
+            <input type="email" id="email" name="email" placeholder="Email" required>
+
+            <div class="password-container">
+                <input type="password" id="password" name="password" placeholder="Contraseña" required>
+                <svg id="togglePassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <!-- Ojo abierto -->
+                    <path id="eye-open" d="M12 4.5C7 4.5 2.73 7.61 1 12
+                        c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5
+                        c-1.73-4.39-6-7.5-11-7.5z"/>
+                    <circle id="pupil" cx="12" cy="12" r="3"/>
+                    <!-- Ojo cerrado -->
+                    <path id="eye-closed" d="M2 2l20 20" stroke="black" stroke-width="2" style="display:none"/>
+                </svg>
+            </div>
+
+            <button type="submit">Ingresar</button>
+        </form>
+
+        <div id="mensaje"></div>
+    </div>
+
+    <!-- JS para login -->
+    <script>
+    const form = document.getElementById("loginForm");
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+
+    // Mostrar/ocultar contraseña
+    togglePassword.addEventListener("click", () => {
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            document.getElementById("eye-open").style.display = "none";
+            document.getElementById("eye-closed").style.display = "block";
+        } else {
+            passwordInput.type = "password";
+            document.getElementById("eye-open").style.display = "block";
+            document.getElementById("eye-closed").style.display = "none";
+        }
+    });
+
+    // Lógica del login con fetch
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("email").value;
+        const password = passwordInput.value;
+
+        try {
+            const response = await fetch("http://127.0.0.1:8000/api/login/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById("mensaje").innerText = "Login exitoso ✅";
+
+                // 🔐 Guardar token (no JWT)
+                if (data.token) {
+                    localStorage.setItem("token", data.token);
+                }
+
+                // ✅ Redirigir al FRONTEND (no al backend)
+                window.location.href = "http://127.0.0.1:8001/clientes/";
+            } else {
+                const errorMsg = data.detail || data.non_field_errors || "Credenciales inválidas";
+                document.getElementById("mensaje").innerText = "Error: " + errorMsg;
+            }
+        } catch (error) {
+            document.getElementById("mensaje").innerText = "Error de conexión al backend";
+        }
+    });
+</script>

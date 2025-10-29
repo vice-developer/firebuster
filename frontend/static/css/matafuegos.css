@@ -1,0 +1,282 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    color: #fff;
+    background: url('../images/fondo.jpg') no-repeat center center;
+    background-size: cover;
+    min-height: 95vh;
+}
+
+h1 {
+    margin-bottom: 20px;
+    padding-left: 20px;
+}
+
+/* --- Estilos Cards de Resumen --- */
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 25px;
+}
+
+/* Media queries para tablets */
+@media (max-width: 992px) {
+    .card-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Media queries para móviles */
+@media (max-width: 600px) {
+    .card-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Cada card individual */
+.card {
+    background: #1e1e1e;
+    padding: 5px 15px 0 15px;
+    height: 120px;
+    border-radius: 10px;
+    text-align: left;
+    color: #fff;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.card h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #ccc;
+}
+
+.card p {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 0 0 5px 0;
+}
+
+.card span {
+    font-size: 12px;
+    color: #999;
+}
+
+.card-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 15px;
+}
+
+/* Colores específicos para íconos */
+.total .card-icon { color: #fff; }
+.vigentes .card-icon { color: #00ff00; }
+.por-vencer .card-icon { color: #ffcc00; }
+.vencidos .card-icon { color: #ff3333; }
+
+/* Colores específicos para números */
+.card .green { color: #00ff00; }
+.card .yellow { color: #ffcc00; }
+.card .red { color: #ff3333; }
+
+
+/* --- Estilos Gestión y Tabla --- */
+.gestion-matafuegos {
+    background-color: #1e1e1e;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 0 25px;
+    max-width: 1500px; 
+    color: #fff;
+    font-family: 'Roboto', sans-serif;
+    box-sizing: border-box;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.buscar-cliente {
+    width: 335px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ff0000;
+    background-color: #000000;
+    color: #fff;
+    box-sizing: border-box;
+    margin-right: 10px;
+}
+
+.btn-nuevo {
+    padding: 10px 20px;
+    background-color: #e60000;
+    border: none;
+    border-radius: 5px;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    margin-left: auto;
+}
+
+.tabla-container {
+    overflow-x: auto;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px; 
+}
+
+thead th {
+    text-align: left;
+    padding: 12px;
+    background-color: #333;
+    font-weight: normal;
+}
+
+tbody td {
+    padding: 12px;
+    border-top: 1px solid #444;
+    color: #ddd;
+}
+
+/* --- ✅ INICIO: ESTILOS FALTANTES --- */
+
+/* --- Estilos para el Modal (NUEVO) --- */
+.modal {
+    display: flex; /* Esto lo hace visible, 'hidden' lo oculta */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6); /* Fondo oscuro semitransparente */
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal.hidden {
+    display: none; /* Esta es la clase que JS usa para ocultarlo */
+}
+
+.form-card {
+    background-color: #1e1e1e;
+    padding: 30px;
+    border-radius: 12px;
+    width: 550px; /* Más ancho que el de clientes */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    max-height: 90vh; /* Alto máximo */
+    overflow-y: auto; /* Scroll si el formulario es muy largo */
+}
+
+.form-card h2 {
+    margin-top: 0;
+    margin-bottom: 5px;
+    font-size: 24px;
+}
+
+.form-card p {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: none ;
+    background-color: #3a3a3a;
+  TML
+}
+
+/* Para poner campos en la misma línea */
+.form-group-inline {
+    display: flex;
+    gap: 10px; /* Espacio entre los campos */
+}
+.form-group-inline .form-group {
+    width: 100%; /* Ocupan el espacio disponible */
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#cancel-btn {
+    background-color: #444;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+#cancel-btn:hover {
+    background-color: #555;
+}
+
+#submit-btn {
+    background-color: #ff1900;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+#submit-btn:hover {
+    background-color: #ff5c4d;
+}
+
+/* --- Estilos para Resaltado de Filas (NUEVO) --- */
+tbody tr.red-row {
+    background-color: rgba(255, 51, 51, 0.2);
+    color: #ffcccc;
+}
+tbody tr.yellow-row {
+    background-color: rgba(255, 204, 0, 0.2);
+    color: #fff0b3;
+}
+tbody tr.green-row {
+    /* (sin estilo) */
+}
+
+/* --- Estilos para Iconos de Acciones (NUEVO) --- */
+.actions i {
+    margin-right: 10px;
+    cursor: pointer;
+}
+.actions i.edit {
+    color: #4e5fff;
+}
+.actions i.delete {
+    color: red;
+}

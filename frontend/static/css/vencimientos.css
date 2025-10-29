@@ -1,0 +1,133 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    color: #fff;
+    background: url('../images/fondo.jpg') no-repeat center center;
+    background-size: cover;
+    min-height: 95vh;
+}
+
+h1 {
+    margin-bottom: 20px;
+    padding-left: 20px;
+}
+
+.container {
+    max-width: 1500px;
+    margin: 20px;
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+h2 {
+    margin: 0 0 5px 0;
+}
+
+p {
+    margin: 0 0 20px 0;
+    color: #aaa;
+}
+
+/* Pestañas */
+.tabs {
+    display: flex;
+    margin-bottom: 20px;
+    border: 1px solid #c00;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    cursor: pointer;
+    background: #1e1e1e;
+    border-right: 1px solid #c00;
+    transition: background 0.3s;
+}
+
+.tab:last-child {
+    border-right: none;
+}
+
+.tab.active {
+    background: #2a2a2a;
+    border: 1px solid #c00;
+    border-bottom: none;
+}
+
+/* Contenedores de tablas */
+.tab-content {
+    border: 1px solid rgb(101, 100, 100);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    transition: opacity 0.3s;
+    background-color: #1e1e1e;
+}
+
+/* Tablas estilo Matafuegos */
+.tab-content table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px; 
+}
+
+.tab-content thead th {
+    text-align: left;
+    padding: 12px;
+    background-color: #333;
+    font-weight: normal;
+    color: #fff;
+}
+
+.tab-content tbody td {
+    padding: 12px;
+    border-top: 1px solid #444;
+    color: #ddd;
+}
+
+.tab-content tbody tr:not(.detalles):hover {
+    background-color: #2c2c2c;
+}
+
+/* Subtablas */
+.detalles td {
+    padding: 0;
+    border: none; 
+}
+
+.subtabla {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #2a2a2a;
+    border-radius: 5px;
+    margin-top: 5px;
+}
+
+.subtabla td {
+    padding: 8px;
+    border-top: 1px solid #444;
+    color: #ddd;
+    font-size: 14px;
+}
+
+.subtabla tr:hover {
+    background-color: #3a3a3a;
+}
+
+/* Flechas */
+td img.flecha {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+td img.flecha:hover {
+    transform: scale(1.2) rotate(10deg);
+}

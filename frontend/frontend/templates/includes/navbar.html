@@ -1,0 +1,7 @@
+<!-- Barra de navegación -->
+<div class="nav">
+    <a href="{% url 'clientes' %}" class="{% if active_page == 'clientes' %}active{% endif %}">Clientes</a>
+    <a href="{% url 'matafuegos' %}" class="{% if active_page == 'matafuegos' %}active{% endif %}">Matafuegos</a>
+    <a href="{% url 'vencimientos' %}" class="{% if active_page == 'vencimientos' %}active{% endif %}">Vencimientos</a>
+    <a href="{% url 'cuenta_corriente' %}" class="{% if active_page == 'cuenta_corriente' %}active{% endif %}">Cuenta Corriente</a>
+</div>
