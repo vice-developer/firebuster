@@ -7,6 +7,7 @@
   <title>firebuster - vencimientos</title>
   <link rel="stylesheet" href="{% static 'css/vencimientos.css' %}">
   <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+  <script src="{% static 'js/vencimientos.js' %}" defer></script>
 </head>
 <body>
 
@@ -18,106 +19,92 @@
   <h2>Vencimientos</h2>
   <p>Gestiona los vencimientos de cargas y pruebas hidráulicas</p>
 
-  <!-- Pestañas -->
   <div class="tabs">
     <div class="tab active" data-tab="porVencer">Por Vencer</div>
     <div class="tab" data-tab="vencidos">Vencidos</div>
   </div>
 
-  <!-- Contenedor Por Vencer -->
   <div class="tab-content" id="porVencerContainer">
     <table id="tablaPorVencer">
       <thead>
         <tr>
-          <th>ID</th>
+          <th>ID Cliente</th>
           <th>Nombre</th>
           <th>Cantidad</th>
         </tr>
       </thead>
       <tbody>
-        <!-- Fila principal 1 -->
-        <tr>
-          <td>1</td>
-          <td>Matt Dickerson</td>
-          <td style="display:flex; justify-content:space-between; align-items:center;">
-            2
-            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/chevron-down.png" alt="flecha" class="flecha" style="margin-left:15px;">
-          </td>
-        </tr>
-        <!-- Subtablas -->
-        <tr class="detalles" style="display:none;">
-          <td colspan="3">
-            <table class="subtabla">
-              <tr>
-                <td><strong>Marca:</strong> Extintor X</td>
-                <td><strong>Número:</strong> 12345</td>
-                <td><strong>Tipo:</strong> ABC</td>
-                <td><strong>Vto. Carga:</strong> 12/2025</td>
-                <td><strong>Vto. PH:</strong> 08/2026</td>
-                <td><strong>Ubicación:</strong> Cocina</td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr class="detalles" style="display:none;">
-          <td colspan="3">
-            <table class="subtabla">
-              <tr>
-                <td><strong>Marca:</strong> Extintor Y</td>
-                <td><strong>Número:</strong> 67890</td>
-                <td><strong>Tipo:</strong> ABC</td>
-                <td><strong>Vto. Carga:</strong> 11/2025</td>
-                <td><strong>Vto. PH:</strong> 07/2026</td>
-                <td><strong>Ubicación:</strong> Almacén</td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </tbody>
+        {% for cliente_id, data in por_vencer_agrupados.items %}
+          <tr>
+            <td>{{ data.cliente_id }}</td>
+            <td>{{ data.cliente_nombre }}</td>
+            <td style="display:flex; justify-content:space-between; align-items:center;">
+              {{ data.matafuegos|length }} <img src="https://img.icons8.com/ios-glyphs/30/ffffff/chevron-down.png" alt="flecha" class="flecha" style="margin-left:15px;">
+            </td>
+          </tr>
+          
+          {% for mf in data.matafuegos %}
+          <tr class="detalles" style="display:none;">
+            <td colspan="3">
+              <table class="subtabla">
+                <tr>
+                  <td><strong>Marca:</strong> {{ mf.marca|default:"-" }}</td>
+                  <td><strong>Número:</strong> {{ mf.numero_serie|default:"-" }}</td>
+                  <td><strong>Tipo:</strong> {{ mf.tipo|default:"-" }}</td>
+                  <td><strong>Vto. Carga:</strong> {{ mf.vto_carga|default:"-" }}</td>
+                  <td><strong>Vto. PH:</strong> {{ mf.vto_ph|default:"-" }}</td>
+                  <td><strong>Ubicación:</strong> {{ mf.ubicacion|default:"-" }}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {% endfor %} {% empty %}
+          <tr><td colspan="3">No hay matafuegos próximos a vencer.</td></tr>
+        {% endfor %} </tbody>
     </table>
   </div>
 
-  <!-- Contenedor Vencidos -->
   <div class="tab-content" id="vencidosContainer" style="display:none;">
     <table id="tablaVencidos">
       <thead>
         <tr>
-          <th>ID</th>
+          <th>ID Cliente</th>
           <th>Nombre</th>
           <th>Cantidad</th>
         </tr>
       </thead>
       <tbody>
-        <!-- Fila principal 1 -->
-        <tr>
-          <td>1</td>
-          <td>Samson</td>
-          <td style="display:flex; justify-content:space-between; align-items:center;">
-            1
-            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/chevron-down.png" alt="flecha" class="flecha" style="margin-left:15px;">
-          </td>
-        </tr>
-        <!-- Subtabla -->
-        <tr class="detalles" style="display:none;">
-          <td colspan="3">
-            <table class="subtabla">
-              <tr>
-                <td><strong>Marca:</strong> Extintor Z</td>
-                <td><strong>Número:</strong> 54321</td>
-                <td><strong>Tipo:</strong> ABC</td>
-                <td><strong>Vto. Carga:</strong> 01/2025</td>
-                <td><strong>Vto. PH:</strong> 03/2026</td>
-                <td><strong>Ubicación:</strong> Almacén</td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </tbody>
+        {% for cliente_id, data in vencidos_agrupados.items %}
+          <tr>
+            <td>{{ data.cliente_id }}</td>
+            <td>{{ data.cliente_nombre }}</td>
+            <td style="display:flex; justify-content:space-between; align-items:center;">
+              {{ data.matafuegos|length }} <img src="https://img.icons8.com/ios-glyphs/30/ffffff/chevron-down.png" alt="flecha" class="flecha" style="margin-left:15px;">
+            </td>
+          </tr>
+          
+          {% for mf in data.matafuegos %}
+          <tr class="detalles" style="display:none;">
+            <td colspan="3">
+              <table class="subtabla">
+                <tr>
+                  <td><strong>Marca:</strong> {{ mf.marca|default:"-" }}</td>
+                  <td><strong>Número:</strong> {{ mf.numero_serie|default:"-" }}</td>
+                  <td><strong>Tipo:</strong> {{ mf.tipo|default:"-" }}</td>
+                  <td><strong>Vto. Carga:</strong> {{ mf.vto_carga|default:"-" }}</td>
+                  <td><strong>Vto. PH:</strong> {{ mf.vto_ph|default:"-" }}</td>
+                  <td><strong>Ubicación:</strong> {{ mf.ubicacion|default:"-" }}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          {% endfor %} {% empty %}
+          <tr><td colspan="3">No hay matafuegos vencidos.</td></tr>
+        {% endfor %} </tbody>
     </table>
   </div>
 
 </div>
 
-<script src="{% static 'js/vencimientos.js' %}"></script>
 </body>
 </html>

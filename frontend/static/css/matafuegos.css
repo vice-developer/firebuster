@@ -280,3 +280,104 @@ tbody tr.green-row {
 .actions i.delete {
     color: red;
 }
+
+
+#client-search-results {
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    border: 1px solid #333;
+}
+
+/* Fila individual de un cliente */
+.client-result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #2a2a2a;
+    padding: 15px;
+    border-bottom: 1px solid #444;
+    transition: background-color 0.2s;
+}
+
+/* Mensaje de "No se encontraron..." */
+.client-result-item.no-match {
+    justify-content: center;
+    color: #999;
+}
+
+.client-result-item:last-child {
+    border-bottom: none;
+}
+
+.client-result-item:hover {
+    background-color: #3a3a3a;
+}
+
+/* Cuando un cliente es seleccionado */
+.client-result-item.selected {
+    background-color: #c00; /* Color rojo de Firebuster */
+    border-left: 4px solid #ff5c4d;
+}
+
+/* Contenedor para la info del cliente (ID, DNI, Tel) */
+.client-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.client-info strong {
+    font-size: 1.1em;
+    color: #fff;
+}
+
+.client-info span {
+    font-size: 0.9em;
+    color: #ccc;
+}
+
+/* Contenedor para la flecha */
+.client-arrow {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.flecha-cliente {
+    font-size: 20px;
+    color: #fff;
+    transition: transform 0.3s;
+}
+
+/* Clase para rotar la flecha */
+.flecha-cliente.open {
+    transform: rotate(180deg);
+}
+
+
+/* --- Modificaciones a la Tabla de Matafuegos --- */
+
+/* Título que aparece sobre la tabla de matafuegos */
+#table-title {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: 1.2em;
+    color: #ccc;
+}
+#table-title span {
+    color: #fff;
+    font-weight: bold;
+}
+
+/* Clase para ocultar elementos */
+.hidden {
+    display: none;
+}
+
+/* Mensaje inicial */
+#search-prompt {
+    text-align: center;
+    color: #999;
+    font-size: 1.1em;
+    padding: 30px 0;
+}
