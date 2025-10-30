@@ -2,51 +2,51 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>firebuster - Matafuegos</title>
-  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
-  <link rel="stylesheet" href="{% static 'css/matafuegos.css' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>firebuster - Matafuegos</title>
+  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/matafuegos.css' %}">
   
-    <script src="{% static 'js/matafuegos.js' %}" defer></script> 
+    <script src="{% static 'js/matafuegos.js' %}" defer></script> 
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-  <h1>FIREBUSTER</h1>
+  <h1>FIREBUSTER</h1>
 
-  {% include 'includes/navbar.html' with active_page='matafuegos' %}
+  {% include 'includes/navbar.html' with active_page='matafuegos' %}
 
-    <div class="card-container">
-      <div class="card total">
-          <div class="card-icon"><i class="fas fa-cube"></i></div>
-          <h2>Total Matafuegos</h2>
-          <p>{{ stats.total }}</p>
-          <span>En inventario</span>
-      </div>
+    <div class="card-container">
+      <div class="card total">
+        <div class="card-icon"><i class="fas fa-cube"></i></div>
+          <h2>Total Matafuegos</h2>
+          <p>{{ stats.total }}</p>
+          <span>En inventario</span>
+      </div>
 
-      <div class="card vigentes">
-          <div class="card-icon"><i class="fas fa-check-circle"></i></div>
-          <h2>Vigentes</h2>
-          <p class="green">{{ stats.vigentes }}</p>
-          <span>Al día</span>
-      </div>
+      <div class="card vigentes">
+          <div class="card-icon"><i class="fas fa-check-circle"></i></div>
+          <h2>Vigentes</h2>
+          <p class="green">{{ stats.vigentes }}</p>
+          <span>Al día</span>
+      </div>
+      
+      <div class="card por-vencer">
+          <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+          <h2>Por vencer</h2>
+           <p class="yellow">{{ stats.por_vencer }}</p>
+          <span>Próximo mes</span>
+      </div>
 
-      <div class="card por-vencer">
-          <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
-          <h2>Por vencer</h2>
-          <p class="yellow">{{ stats.por_vencer }}</p>
-          <span>Próximo mes</span>
-      </div>
-
-      <div class="card vencidos">
-          <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
-          <h2>Vencidos</h2>
-          <p class="red">{{ stats.vencidos }}</p>
-          <span>Requieren atención</span>
-      </div>
-  </div>
+      <div class="card vencidos">
+          <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+          <h2>Vencidos</h2>
+          <p class="red">{{ stats.vencidos }}</p>
+          <span>Requieren atención</span>
+      </div>
+  </div>
 
 
 <div class="gestion-matafuegos">
@@ -66,9 +66,6 @@
 
 {{ clientes|json_script:"clientes-data" }}
 {{ matafuegos|json_script:"matafuegos-data" }}
-
-</body>
-</html>
 
 <div id="nuevo-matafuego-modal" class="modal hidden">
   <div class="form-card">
