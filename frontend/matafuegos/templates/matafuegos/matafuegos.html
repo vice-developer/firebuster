@@ -2,109 +2,70 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>firebuster - Matafuegos</title>
-  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
-  <link rel="stylesheet" href="{% static 'css/matafuegos.css' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>firebuster - Matafuegos</title>
+  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/matafuegos.css' %}">
   
-    <script src="{% static 'js/matafuegos.js' %}" defer></script> 
+    <script src="{% static 'js/matafuegos.js' %}" defer></script> 
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-  <h1>FIREBUSTER</h1>
+  <h1>FIREBUSTER</h1>
 
-  {% include 'includes/navbar.html' with active_page='matafuegos' %}
+  {% include 'includes/navbar.html' with active_page='matafuegos' %}
 
-    <div class="card-container">
-      <div class="card total">
-          <div class="card-icon"><i class="fas fa-cube"></i></div>
-          <h2>Total Matafuegos</h2>
-          <p>{{ stats.total }}</p>
-          <span>En inventario</span>
-      </div>
+    <div class="card-container">
+      <div class="card total">
+        <div class="card-icon"><i class="fas fa-cube"></i></div>
+          <h2>Total Matafuegos</h2>
+          <p>{{ stats.total }}</p>
+          <span>En inventario</span>
+      </div>
 
-      <div class="card vigentes">
-          <div class="card-icon"><i class="fas fa-check-circle"></i></div>
-          <h2>Vigentes</h2>
-          <p class="green">{{ stats.vigentes }}</p>
-          <span>Al día</span>
-      </div>
+      <div class="card vigentes">
+          <div class="card-icon"><i class="fas fa-check-circle"></i></div>
+          <h2>Vigentes</h2>
+          <p class="green">{{ stats.vigentes }}</p>
+          <span>Al día</span>
+      </div>
+      
+      <div class="card por-vencer">
+          <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+          <h2>Por vencer</h2>
+           <p class="yellow">{{ stats.por_vencer }}</p>
+          <span>Próximo mes</span>
+      </div>
 
-      <div class="card por-vencer">
-          <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
-          <h2>Por vencer</h2>
-          <p class="yellow">{{ stats.por_vencer }}</p>
-          <span>Próximo mes</span>
-      </div>
-
-      <div class="card vencidos">
-          <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
-          <h2>Vencidos</h2>
-          <p class="red">{{ stats.vencidos }}</p>
-          <span>Requieren atención</span>
-      </div>
-  </div>
+      <div class="card vencidos">
+          <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+          <h2>Vencidos</h2>
+          <p class="red">{{ stats.vencidos }}</p>
+          <span>Requieren atención</span>
+      </div>
+  </div>
 
 
-  <div class="gestion-matafuegos">
-    <h2>Gestión de Matafuegos</h2>
-    <p>Gestiona la información de tus matafuegos</p>
+<div class="gestion-matafuegos">
+    <h2>Gestión de Matafuegos</h2>
+    <p>Gestiona la información de tus matafuegos</p>
 
-    <div class="top-bar">
-              <input type="text" id="search" class="buscar-cliente" placeholder="Buscar por cliente, marca, nro...">
-        <button id="nuevo-matafuego-btn" class="btn-nuevo">+ Nuevo Matafuego</button>
-    </div>
+    <div class="top-bar">
+        <input type="text" id="search" class="buscar-cliente" placeholder="Buscar cliente por nombre, DNI, Tel o ID...">
+     </div>
 
-    <div class="tabla-container">
-        <table id="tablaMatafuegos">
-            <thead>
-                <tr>
-                  <th>Cliente</th> 
-                    <th>Marca</th>
-                    <th>Número</th>
-                    <th>Fabricación</th>
-                    <th>Kilos</th>
-                    <th>Tipo</th>
-                    <th>Fecha Carga</th>
-                    <th>Vto. Carga</th>
-                    <th>Fecha PH</th>
-                    <th>Vto. PH</th>
-                    <th>Ubicación</th>
-                  <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for mf in matafuegos %}
-                <tr>
-                    <td>{{ mf.cliente_nombre|default:"---" }}</td>
-                    <td>{{ mf.marca|default:"---" }}</td>
-                    <td>{{ mf.numero_serie|default:"---" }}</td>
-                    <td>{{ mf.fecha_fabricacion|default:"---" }}</td>
-                    <td>{{ mf.kilos|default:"---" }}</td>
-                    <td>{{ mf.tipo|default:"---" }}</td>
-                    <td>{{ mf.fecha_carga|default:"---" }}</td>
-                    <td>{{ mf.vto_carga|default:"---" }}</td>
-                    <td>{{ mf.fecha_ph|default:"---" }}</td>
-                    <td>{{ mf.vto_ph|default:"---" }}</td>
-                    <td>{{ mf.ubicacion|default:"---" }}</td>
-                    <td class="actions">
-                        <i class="edit">✏️</i>
-                        <i class="delete">🗑️</i>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="12">No hay matafuegos registrados.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+    <div id="client-search-results">
+        </div>
 
+    <p id="search-prompt">Escribe en la barra para buscar un cliente...</p>
+
+    </div>
+
+{{ clientes|json_script:"clientes-data" }}
+{{ matafuegos|json_script:"matafuegos-data" }}
 
 <div id="nuevo-matafuego-modal" class="modal hidden">
   <div class="form-card">

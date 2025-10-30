@@ -5,7 +5,8 @@ body {
     color: #fff;
     background: url('../images/fondo.jpg') no-repeat center center;
     background-size: cover;   /* cubre toda la ventana */
-    min-height: 95vh;        /* asegura que el fondo llegue hasta abajo *//*esta en 95 porque con 100 se*/
+    background-attachment: fixed;
+    min-height: 100vh;        /* asegura que el fondo llegue hasta abajo *//*esta en 95 porque con 100 se*/
 }
 
 
