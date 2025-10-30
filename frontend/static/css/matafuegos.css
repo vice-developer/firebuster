@@ -6,7 +6,8 @@ body {
     color: #fff;
     background: url('../images/fondo.jpg') no-repeat center center;
     background-size: cover;
-    min-height: 95vh;
+    background-attachment: fixed;
+    min-height: 100vh;
 }
 
 h1 {
@@ -14,47 +15,64 @@ h1 {
     padding-left: 20px;
 }
 
-/* --- Estilos Cards de Resumen --- */
+
+/* --- Estilos Cards de Resumen (CORREGIDO) --- */
 .card-container {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* 1. Define 4 columnas que crecen y se achican por igual */
+    grid-template-columns: repeat(4, 1fr); 
     gap: 10px;
     margin: 25px;
 }
 
+/* 2. Regla para pantallas medianas (tablets) */
 @media (max-width: 992px) {
     .card-container {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, 1fr); 
     }
 }
+
+/* 3. Regla para pantallas chicas (móviles) */
 @media (max-width: 600px) {
     .card-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr; 
     }
 }
+
+
+/* --- Estilos de CADA Card (CORREGIDO) --- */
 .card {
     background: #1e1e1e;
-    padding: 5px 15px 0 15px;
-    height: 120px;
+    padding: 20px; /* Padding uniforme */
     border-radius: 10px;
     text-align: left;
     color: #fff;
     box-sizing: border-box;
-    position: relative;
+    position: relative; /* Para el icono */
+    
+    /* 4. Arreglo de altura y texto: */
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    /* Quitamos cualquier altura fija (height o min-height) */
 }
+
 .card h2 {
     font-size: 16px;
-    margin-bottom: 10px;
+    margin: 0 0 10px 0; /* Márgenes limpios */
     color: #ccc;
 }
+
 .card p {
     font-size: 32px;
     font-weight: bold;
-    margin: 0 0 5px 0;
+    margin: 0 0 5px 0; /* Márgenes limpios */
 }
+
 .card span {
     font-size: 12px;
     color: #999;
+    margin: 0; /* Márgenes limpios */
 }
 .card-icon {
     position: absolute;
@@ -77,7 +95,7 @@ h1 {
     padding: 20px;
     border-radius: 12px;
     margin: 0 25px;
-    max-width: 1500px; 
+    /* max-width: 1500px; */
     color: #fff;
     font-family: 'Roboto', sans-serif;
     box-sizing: border-box;
@@ -377,6 +395,31 @@ h1 {
     background-color: #c00; /* ✅ Un rojo más oscuro para el hover */
 }
 
-.btn-agregar-mf-a-cliente:hover {
-    background-color: #0056b3;
+
+/* --- Estilos para Acciones (Editar/Borrar) en la Subtabla --- */
+
+.subtabla td.subtabla-actions {
+    text-align: center; /* Centrar los iconos */
+    white-space: nowrap; /* Evitar que los iconos se separen */
+}
+
+.subtabla-actions i {
+    cursor: pointer;
+    margin: 0 5px; /* Espacio entre iconos */
+    font-size: 1.1em; /* Tamaño del icono */
+    transition: color 0.2s;
+}
+
+.subtabla-actions i.action-edit {
+    color: #4e5fff; /* Azul */
+}
+.subtabla-actions i.action-edit:hover {
+    color: #8a97ff; /* Azul más claro */
+}
+
+.subtabla-actions i.action-delete {
+    color: #e60000; /* Rojo */
+}
+.subtabla-actions i.action-delete:hover {
+    color: #ff4d4d; /* Rojo más claro */
 }
