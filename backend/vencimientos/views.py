@@ -5,11 +5,6 @@ from django.shortcuts import get_object_or_404
 from .models import Estado, Vencimiento
 from .serializers import EstadoSerializer, VencimientoSerializer
 
-<<<<<<< HEAD
-def vencimientos(request):
-    return render(request, "vencimientos/vencimientos.html", {"active_page": "vencimientos"})
-# Create your views here.
-=======
 
 # ===========================
 # ESTADOS
@@ -93,4 +88,3 @@ class DetalleVencimiento(APIView):
         vencimiento = get_object_or_404(Vencimiento, pk=pk)
         vencimiento.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
->>>>>>> c471bced50b159bb330d64fef6458b6871fdfce3

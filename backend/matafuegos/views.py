@@ -5,14 +5,6 @@ from django.shortcuts import get_object_or_404
 from .models import Matafuego
 from .serializers import MatafuegoSerializer
 
-<<<<<<< HEAD
-def matafuegos(request):
-    return render(request, "matafuegos/matafuegos.html", {"active_page": "matafuegos"})
-
-def nuevo_matafuego(request):
-    return render(request, "matafuegos/matafuegos.html", {"active_page": "matafuegos"})
-# Create your views here.
-=======
 # Listar todos los matafuegos y crear uno nuevo
 class ListaYCreaMatafuego(APIView):
     def get(self, request):
@@ -47,4 +39,3 @@ class DetalleMatafuego(APIView):
         matafuego = get_object_or_404(Matafuego, pk=pk)
         matafuego.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
->>>>>>> c471bced50b159bb330d64fef6458b6871fdfce3

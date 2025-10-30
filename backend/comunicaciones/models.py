@@ -1,8 +1,4 @@
 from django.db import models
-<<<<<<< HEAD
-
-# Create your models here.
-=======
 from clientes.models import Cliente 
 
 class Comunicacion(models.Model):
@@ -20,4 +16,3 @@ class Comunicacion(models.Model):
 
     def __str__(self):
         return f"{self.asunto} - {self.cliente.nombre} ({self.canal})"
->>>>>>> c471bced50b159bb330d64fef6458b6871fdfce3

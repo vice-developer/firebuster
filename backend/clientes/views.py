@@ -5,13 +5,6 @@ from django.shortcuts import get_object_or_404
 from .models import Cliente
 from .serializers import ClienteSerializer
 
-<<<<<<< HEAD
-def clientes(request):
-    return render(request, "clientes/clientes.html", {"active_page": "clientes"})
-
-
-# Create your views here.
-=======
 
 # ===========================
 # VIEWS PARA CLIENTES
@@ -62,4 +55,3 @@ class ClientesDetailAPIView(APIView):
 class ClienteViewSet(viewsets.ModelViewSet):
     queryset = Cliente.objects.all()
     serializer_class = ClienteSerializer
->>>>>>> c471bced50b159bb330d64fef6458b6871fdfce3

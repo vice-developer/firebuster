@@ -1,13 +1,4 @@
 from django.urls import path
-<<<<<<< HEAD
-from . import views
-from .views import vencimientos
-
-urlpatterns = [
-    path('', views.vencimientos, name='vencimientos'),   # http://127.0.0.1:8000/vencimientos/
-    path('', vencimientos, name='vencimientos'),
-]    
-=======
 from .views import (
     ListaYCreaEstado,
     DetalleEstado,
@@ -24,4 +15,3 @@ urlpatterns = [
     path('vencimientos/', ListaYCreaVencimiento.as_view(), name='vencimientos-lista'),
     path('vencimientos/<int:pk>/', DetalleVencimiento.as_view(), name='vencimiento-detalle'),
 ]
->>>>>>> c471bced50b159bb330d64fef6458b6871fdfce3

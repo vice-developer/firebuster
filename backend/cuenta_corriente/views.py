@@ -3,11 +3,6 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 
-<<<<<<< HEAD
-def cuenta_corriente(request):
-    return render(request, "cuenta_corriente/cuenta_corriente.html", {"active_page": "cuenta_corriente"})
-# Create your views here.
-=======
 from .models import Movimiento
 from .serializers import MovimientoSerializer
 
@@ -46,4 +41,3 @@ class DetalleMovimiento(APIView):
         movimiento = get_object_or_404(Movimiento, pk=pk)
         movimiento.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
->>>>>>> c471bced50b159bb330d64fef6458b6871fdfce3
