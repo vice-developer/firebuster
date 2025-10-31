@@ -27,4 +27,5 @@ urlpatterns = [
     path('matafuegos/', include('matafuegos.urls')),
     path('cuenta_corriente/', include('cuenta_corriente.urls')),
     path('vencimientos/', include('vencimientos.urls')),
+    path('comunicaciones/', include('comunicaciones.urls')),
 ]
