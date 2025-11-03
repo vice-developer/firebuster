@@ -35,29 +35,56 @@ p {
 .tabs {
     display: flex;
     margin-bottom: 20px;
-    border: 1px solid #c00;
-    border-radius: 10px;
-    overflow: hidden;
+    
+    /* PASO 1: Añadimos 'gap' para separar los botones.
+      Quitamos el fondo, el radio y el overflow del contenedor.
+    */
+    gap: 8px; 
 }
 
 .tab {
     flex: 1;
-    text-align: center;
-    padding: 10px;
+    padding: 12px 24px;
     cursor: pointer;
-    background: #1e1e1e;
-    border-right: 1px solid #c00;
-    transition: background 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 500;
+    
+    /* PASO 2: Quitamos el 'border-right' que los unía.
+    */
+    /* border-right: 1px solid #444; */ /* <--- Eliminado */
+
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: all 0.2s ease;
+    
+    /* PASO 3: Movemos el fondo y el radio al botón individual.
+      Ahora *todos* los botones tienen todas las esquinas redondeadas.
+    */
+    background-color: #2a2a2a;
+    border-radius: 10px; 
 }
 
-.tab:last-child {
-    border-right: none;
-}
+/* PASO 4: Ya no necesitamos estas reglas especiales
+  para la primera y última pestaña, así que las borramos.
+*/
+/*
+.tab:first-child { ... }
+.tab:last-child { ... }
+*/
 
 .tab.active {
-    background: #2a2a2a;
-    border: 1px solid #c00;
-    border-bottom: none;
+    outline-color: #e50000;
+}
+
+.tab:not(.active):hover {
+    background-color: #3a3a3a;
+}
+
+.tab i {
+    margin-right: 8px;
 }
 
 /* Contenedores de tablas */
