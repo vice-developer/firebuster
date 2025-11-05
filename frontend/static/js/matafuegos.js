@@ -204,19 +204,19 @@ document.addEventListener("DOMContentLoaded", function () {
             for (const key in data) { if (data[key] === "") delete data[key]; }
 
 // --- Lógica de Edición/Creación ---
-            const editId = form.dataset.editId; // Verifica si estamos en modo edición
-            let url = "http://127.0.0.1:8000/api/matafuegos/";
-            let method = "POST";
+            const editId = form.dataset.editId; // Verifica si estamos en modo edición
+            let url = "http://127.0.0.1:8000/api/matafuegos/";
+            let method = "POST";
 
-            if (editId) {
-                url = `http://127.0.0.1:8000/api/matafuegos/${editId}/`; 
-                method = "PUT";
-                
+            if (editId) {
+                url = `http://127.0.0.1:8000/api/matafuegos/${editId}/`; 
+                method = "PUT";
+
                 // ✅ ¡LA SOLUCIÓN!
                 // Volvemos a añadir el ID del cliente que el 'disabled' eliminó.
-                data.cliente = form.querySelector("#cliente").value; 
-            }
-            // ---------------------------------
+                data.cliente = form.querySelector("#cliente").value; 
+            }
+
             try {
                 const response = await fetch(url, {
                     method: method,

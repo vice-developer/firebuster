@@ -87,8 +87,8 @@ DATABASES = {
  'default': {
  'ENGINE': 'django.db.backends.mysql',
  'NAME': 'firebuster', # nombre de la base de datos
- 'USER': 'root', # el usuario que cree
- 'PASSWORD': '25102004Lau', # la clave que pusimos
+ 'USER': 'backend_user', # el usuario que cree
+ 'PASSWORD': 'firebuster1234', # la clave que pusimos
  'HOST': '127.0.0.1', 
  'PORT': '3306', # puerto de MySQL
  'OPTIONS': {
@@ -132,7 +132,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [os.path.join(BASE_DIR, "static"),]
+STATICFILES_DIRS = []
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
