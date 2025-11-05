@@ -1,6 +1,10 @@
 from django.shortcuts import render
 
 def comunicaciones(request):
-    return render(request, 'comunicaciones/comunicaciones.html')
+    context = {
+        'active_page': 'comunicaciones'
+    }
+
+    return render(request, 'comunicaciones/comunicaciones.html', context)
 
 # Create your views here.
