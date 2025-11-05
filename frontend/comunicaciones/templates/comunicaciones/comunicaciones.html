@@ -5,9 +5,179 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>firebuster - Comunicaciones</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
   <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
   <link rel="stylesheet" href="{% static 'css/comunicaciones.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
- 
+  <script src="{% static 'js/comunicaciones.js' %}"></script>
+</head>
+
+<body> 
+  
   {% include 'includes/navbar.html' %}
+
+  <div class="container">
+    
+    <h2>Comunicaciones con Clientes</h2>
+    <p>Enviar recordatorios y notificaciones a tus clientes</p>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="whatsapp">
+          <i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span>
+      </div>
+      <div class="tab" data-tab="email">
+          <i class="fa-solid fa-envelope"></i> <span>Email</span>
+      </div>
+    </div>
+
+    <div id="whatsapp-content" class="tab-pane active">
+      <form method="POST">
+        <div class="form-section">
+          <div class="form-group">
+            <label for="plantilla-select-wa">Plantilla de recordatorio</label>
+            <select id="plantilla-select-wa">
+              <option value="">Seleccionar plantilla</option>
+              <option value="carga">Recordatorio de vencimiento de carga</option>
+              <option value="hidraulica">Recordatorio de vencimiento de Prueba hidraulica</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mensaje-textarea-wa">Mensaje</label>
+            <textarea id="mensaje-textarea-wa" rows="6" placeholder="Escribi tu mensaje aqui"></textarea>
+          </div>
+        </div>
+
+        <div class="client-list-container">
+          <div class="client-list-header">
+            <label for="mensaje-textarea-wa">Destinatario</label>
+            <div class="header-buttons">
+              <button type="button" class="filter-btn">Filtrar</button>
+              <button type="button" class="select-all-btn">Seleccionar todos</button>
+            </div>
+            <div class="filter-popup">
+              <label><input type="radio" name="filter-wa" value="todos" checked> Mostrar todos</label>
+              <label><input type="radio" name="filter-wa" value="carga-vencido"> Carga Vencida</label>
+              <label><input type="radio" name="filter-wa" value="carga-por-vencer"> Carga Por Vencer</label>
+              <label><input type="radio" name="filter-wa" value="ph-vencido"> PH Vencida</label>
+              <label><input type="radio" name="filter-wa" value="ph-por-vencer"> PH Por Vencer</label>
+            </div>
+          </div>
+
+          <div class="client-list">
+            <label class="client-item" data-status="carga-vencido">
+              <input type="checkbox" name="cliente_wa" value="101">
+              <div class="client-info">
+                <span class="client-name">Juan Pérez (ID: 101) <span class="client-contact">(1155667788)</span></span>
+                <div class="client-status">
+                  <span>Carga: <strong class="status-vencido">Vencido</strong></span>
+                </div>
+              </div>
+            </label>
+            <label class="client-item" data-status="ph-por-vencer">
+              <input type="checkbox" name="cliente_wa" value="102">
+              <div class="client-info">
+                <span class="client-name">María López (ID: 102) <span class="client-contact">(3414567890)</span></span>
+                <div class="client-status">
+                  <span>PH: <strong class="status-por-vencer">Por Vencer</strong></span>
+                </div>
+              </div>
+            </label>
+            <label class="client-item" data-status="carga-por-vencer ph-vencido">
+              <input type="checkbox" name="cliente_wa" value="103">
+              <div class="client-info">
+                <span class="client-name">Carlos Gómez (ID: 103) <span class="client-contact">(3514567890)</span></span>
+                <div class="client-status">
+                  <span>Carga: <strong class="status-por-vencer">Por Vencer</strong></span>
+                  <span>PH: <strong class="status-vencido">Vencido</strong></span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Enviar</button>
+          <button type="reset" class="btn btn-secondary">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="email-content" class="tab-pane">
+      <form method="POST">
+        <div class="form-section">
+          <div class="form-group">
+            <label for="plantilla-select-email">Plantilla de recordatorio</label>
+            <select id="plantilla-select-email">
+              <option value="">Seleccionar plantilla</option>
+              <option value="carga">Recordatorio de vencimiento de carga</option>
+              <option value="hidraulica">Recordatorio de vencimiento de Prueba hidraulica</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="asunto-input-email">Asunto</label>
+            <input type="text" id="asunto-input-email" placeholder="Escribí el asunto del email">
+          </div>
+          <div class="form-group">
+            <label for="mensaje-textarea-email">Mensaje</label>
+            <textarea id="mensaje-textarea-email" rows="6" placeholder="Escribi tu mensaje aqui"></textarea>
+          </div>
+        </div>
+        
+        <div class="client-list-container">
+          <div class="client-list-header">
+            <label for="mensaje-textarea-email">Destinatario</label>
+            <div class="header-buttons">
+              <button type="button" class="filter-btn">Filtrar</button>
+              <button type="button" class="select-all-btn">Seleccionar todos</button>
+            </div>
+            <div class="filter-popup">
+              <label><input type="radio" name="filter-email" value="todos" checked> Mostrar todos</label>
+              <label><input type="radio" name="filter-email" value="carga-vencido"> Carga Vencida</label>
+              <label><input type="radio" name="filter-email" value="carga-por-vencer"> Carga Por Vencer</label>
+              <label><input type="radio" name="filter-email" value="ph-vencido"> PH Vencida</label>
+              <label><input type="radio" name="filter-email" value="ph-por-vencer"> PH Por Vencer</label>
+            </div>
+          </div>
+
+          <div class="client-list">
+            <label class="client-item" data-status="carga-vencido">
+              <input type="checkbox" name="cliente_email" value="101">
+              <div class="client-info">
+                <span class="client-name">Juan Pérez (ID: 101) <span class="client-contact">(juan@ejemplo.com)</span></span>
+                <div class="client-status">
+                  <span>Carga: <strong class="status-vencido">Vencido</strong></span>
+                </div>
+              </div>
+            </label>
+            <label class="client-item" data-status="ph-por-vencer">
+              <input type="checkbox" name="cliente_email" value="102">
+              <div class="client-info">
+                <span class="client-name">María López (ID: 102) <span class="client-contact">(maria.lopez@ejemplo.com)</span></span>
+                <div class="client-status">
+                  <span>PH: <strong class="status-por-vencer">Por Vencer</strong></span>
+                </div>
+              </div>
+            </label>
+            <label class="client-item" data-status="carga-por-vencer ph-vencido">
+              <input type="checkbox" name="cliente_email" value="103">
+              <div class="client-info">
+                <span class="client-name">Carlos Gómez (ID: 103) <span class="client-contact">(carlos.gomez@ejemplo.com)</span></span>
+                <div class="client-status">
+                  <span>Carga: <strong class="status-por-vencer">Por Vencer</strong></span>
+                  <span>PH: <strong class="status-vencido">Vencido</strong></span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Enviar</button>
+          <button type="reset" class="btn btn-secondary">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  
+  </div> </body> 
+</html>

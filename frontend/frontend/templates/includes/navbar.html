@@ -1,4 +1,5 @@
 {% load static %}
+<script src="{% static 'js/navbar.js' %}" defer></script>
 <div class="header-container">
     <h1>FIREBUSTER</h1>
 
@@ -23,6 +24,9 @@
     <a href="{% url 'vencimientos' %}" class="{% if active_page == 'vencimientos' %}active{% endif %}">Vencimientos</a>
     <a href="{% url 'comunicaciones' %}" class="{% if active_page == 'comunicaciones' %}active{% endif %}">Comunicaciones</a>
     <a href="{% url 'cuenta_corriente' %}" class="{% if active_page == 'cuenta_corriente' %}active{% endif %}">Cuenta Corriente</a>
-    </div>
+ </div>
 
+<<<<<<< HEAD
 <script src="{% static 'js/navbar.js' %}" defer></script>
+=======
+>>>>>>> 2afcb0bbfa3a19f11e667de37db45b81cd5644fe

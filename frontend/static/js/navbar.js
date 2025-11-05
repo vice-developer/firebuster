@@ -4,21 +4,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const userMenuBtn = document.getElementById('user-menu-btn');
     const userMenuDropdown = document.getElementById('user-menu-dropdown');
     const logoutBtn = document.getElementById('logout-btn');
-    const crearUsuarioBtn = document.getElementById('crear-usuario-btn');
 
-    // --- 1. Cargar nombre de usuario Y MOSTRAR OPCIONES DE ADMIN ---
+    // --- 1. Cargar nombre de usuario (Mi sugerencia) ---
     try {
+        // Lee los datos guardados en el login
         const usuarioData = JSON.parse(localStorage.getItem('usuario')); 
-        
         if (usuarioData && usuarioData.nombre) {
+            // Actualiza el botón con el nombre
             userMenuBtn.querySelector('span').textContent = `Hola, ${usuarioData.nombre}`;
-            
-            if (usuarioData.rol === 'ADMIN') {
-                if (crearUsuarioBtn) {
-                    crearUsuarioBtn.classList.remove('hidden');
-                }
-            }
-            
         } else {
             userMenuBtn.querySelector('span').textContent = 'Usuario';
         }
@@ -30,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 2. Lógica para ABRIR/CERRAR el menú ---
     if (userMenuBtn) {
         userMenuBtn.addEventListener('click', (e) => {
-            e.stopPropagation(); 
+            e.stopPropagation(); // Evita que otros clics se activen
             userMenuDropdown.classList.toggle('hidden');
         });
     }
@@ -38,15 +31,20 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 3. Lógica para CERRAR SESIÓN ---
     if (logoutBtn) {
         logoutBtn.addEventListener('click', (e) => {
-            e.preventDefault(); 
+            e.preventDefault(); // Evita que el enlace '#' navegue
+
+            // Limpia los datos de sesión del navegador
             localStorage.removeItem('accessToken');
             localStorage.removeItem('refreshToken');
             localStorage.removeItem('usuario');
-            window.location.href = '/usuario/login/'; 
+            
+            // Redirige a la página de login
+            // (Asegúrate de que '/login/' sea la URL correcta)
+            window.location.href = '/usuarios/login/';
         });
     }
 
-    // --- 4. Cierra el menú si se hace clic fuera ---
+    // --- 4. Cierra el menú si se hace clic fuera de él ---
     document.addEventListener('click', (e) => {
         if (userMenuDropdown && !userMenuDropdown.classList.contains('hidden')) {
             if (!userMenuBtn.contains(e.target)) {
