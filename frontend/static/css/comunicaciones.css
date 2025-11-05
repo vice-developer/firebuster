@@ -141,17 +141,17 @@ td img.flecha:hover {
 /* --- ESTILOS DEL FORMULARIO --- */
 
 .form-section {
-    margin-top: 30px; 
+    margin-top: 20px; /* Reducido */
 }
 
 .form-group {
-    margin-bottom: 20px; 
+    margin-bottom: 12px; /* Reducido */
 }
 
 .form-group label {
     display: block; 
     font-weight: 500;
-    margin-bottom: 8px;
+    margin-bottom: 5px; /* Reducido */
     color: #f0f0f0;
 }
 
@@ -198,27 +198,26 @@ td img.flecha:hover {
 
 /* Estilos para paneles de contenido (WhatsApp/Email) */
 .tab-pane {
-    display: none; /* Ocultos por defecto */
+    display: none; 
 }
 
 .tab-pane.active {
-    display: block; /* Muestra solo el activo */
+    display: block; 
 }
 
 
 /* --- ESTILOS PARA LISTA DE DESTINATARIOS --- */
 
 .client-list-container {
-    margin-top: 30px; 
+    margin-top: 20px; /* Reducido */
 }
 
-/* 1. Header (con position: relative) */
 .client-list-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 8px; 
-    position: relative; /* Para anclar el popup */
+    position: relative; 
 }
 
 .client-list-header label {
@@ -227,13 +226,11 @@ td img.flecha:hover {
     color: #f0f0f0;
 }
 
-/* 2. Contenedor de botones (nuevo) */
 .header-buttons {
     display: flex;
     gap: 8px;
 }
 
-/* 3. Botón "Seleccionar todos" (existente) */
 button.select-all-btn {
     background-color: #ff0000;
     color: #ffffff;
@@ -249,11 +246,10 @@ button.select-all-btn:hover {
     background-color: #ff000094;
 }
 
-/*  Boton filtrar*/
 button.filter-btn {
-    background-color: #000000; /* Negro/oscuro */
+    background-color: #000000; 
     color: #f0f0f0;
-    border: 1px solid #555; /* Borde gris */
+    border: 1px solid #555; 
     border-radius: 6px;
     padding: 6px 12px;
     font-weight: 500;
@@ -262,14 +258,13 @@ button.filter-btn {
 }
 
 button.filter-btn:hover {
-    background-color: #333; /* Gris más claro al pasar el mouse */
+    background-color: #333; 
 }
 
-/* 5. Popup de Filtro (nuevo) */
 .filter-popup {
-    display: none; /* Se muestra con JS */
+    display: none; 
     position: absolute;
-    top: 110%; /* Justo debajo del header, con un pequeño espacio */
+    top: 110%; 
     right: 0;
     min-width: 200px;
     background-color: #3a3a3a;
@@ -294,12 +289,12 @@ button.filter-btn:hover {
 
 .filter-popup input[type="radio"] {
     margin-right: 8px;
-    color-scheme: dark; /* Checkbox oscuro */
+    color-scheme: dark; 
 }
 
 /* Lista con scroll */
 .client-list {
-    max-height: 220px;
+    max-height: 200px; /* Reducido */
     overflow-y: auto;
     padding: 8px;
     border: 1px solid #444;
@@ -311,7 +306,7 @@ button.filter-btn:hover {
 .client-item {
     display: flex;
     align-items: center;
-    padding: 12px 8px;
+    padding: 8px 8px; 
     border-radius: 6px;
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -379,9 +374,9 @@ button.filter-btn:hover {
 
 .form-actions {
   display: flex; 
-  gap: 10px; 
-  margin-top: 30px; 
-  padding-top: 20px;
+  gap: 8px; /* Reducido */
+  margin-top: 20px; /* Reducido */
+  padding-top: 0; 
   justify-content: flex-end; 
 }
 
@@ -398,6 +393,7 @@ button.filter-btn:hover {
 .form-actions .btn-primary {
   background-color: #e50000;
   color: white;
+  order: 2; /* CAMBIO: Enviar va segundo */
 }
 
 .form-actions .btn-primary:hover {
@@ -407,6 +403,7 @@ button.filter-btn:hover {
 .form-actions .btn-secondary {
   background-color: #444;
   color: #f0f0f0;
+  order: 1; /* CAMBIO: Cancelar va primero */
 }
 
 .form-actions .btn-secondary:hover {
