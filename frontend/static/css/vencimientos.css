@@ -35,29 +35,35 @@ p {
 .tabs {
     display: flex;
     margin-bottom: 20px;
-    border: 1px solid #c00;
-    border-radius: 10px;
-    overflow: hidden;
+    gap: 8px; 
 }
 
 .tab {
     flex: 1;
-    text-align: center;
-    padding: 10px;
+    padding: 12px 24px;
     cursor: pointer;
-    background: #1e1e1e;
-    border-right: 1px solid #c00;
-    transition: background 0.3s;
-}
-
-.tab:last-child {
-    border-right: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 500;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: all 0.2s ease;
+    background-color: #2a2a2a;
+    border-radius: 10px; 
 }
 
 .tab.active {
-    background: #2a2a2a;
-    border: 1px solid #c00;
-    border-bottom: none;
+    outline-color: #e50000;
+}
+
+.tab:not(.active):hover {
+    background-color: #3a3a3a;
+}
+
+.tab i {
+    margin-right: 8px;
 }
 
 /* Contenedores de tablas */
@@ -130,4 +136,69 @@ td img.flecha {
 
 td img.flecha:hover {
     transform: scale(1.2) rotate(10deg);
+}
+
+/* --- ESTILOS DEL FORMULARIO (AGREGADOS) --- */
+
+.form-section {
+  margin-top: 30px; 
+}
+
+.form-group {
+  margin-bottom: 20px; 
+}
+
+.form-group label {
+  display: block; 
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: #f0f0f0;
+}
+
+.form-group select,
+.form-group textarea {
+  width: 100%; 
+  padding: 12px;
+  background-color: #2a2a2a; 
+  border: 1px solid #444;
+  border-radius: 8px;
+  color: #f0f0f0; 
+  font-family: 'Roboto', sans-serif; 
+  font-size: 15px;
+  box-sizing: border-box; 
+}
+
+.form-group textarea::placeholder {
+  color: #777;
+}
+
+.form-group select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  
+  /* Flecha (apuntando hacia abajo) */
+  background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%207.5%20l5%205%20l5%20-5%22%20stroke%3D%22%239CA3AF%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E');
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  
+  /* Animación de rotación */
+  transition: transform 0.2s ease;
+  transform: rotate(0deg); 
+}
+
+.form-group select:focus {
+  /* Gira 180 grados al hacer clic */
+  transform: rotate(180deg);
+}
+
+.form-group select option {
+  background: #2a2a2a;
+  color: #f0f0f0;
+}
+
+.form-group textarea {
+  resize: vertical; 
+  min-height: 120px;
 }

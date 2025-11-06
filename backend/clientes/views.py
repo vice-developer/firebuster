@@ -48,7 +48,9 @@ class ClientesDetailAPIView(APIView):
 
     def delete(self, request, pk):
         cliente = get_object_or_404(Cliente, pk=pk)
-        cliente.delete()
+        #cliente.delete()
+        cliente.activo = False
+        cliente.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
     
     

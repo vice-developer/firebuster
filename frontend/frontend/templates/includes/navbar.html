@@ -1,7 +1,28 @@
-<!-- Barra de navegación -->
+{% load static %}
+<script src="{% static 'js/navbar.js' %}" defer></script>
+<div class="header-container">
+    <h1>FIREBUSTER</h1>
+
+    <div class="user-menu-container">
+        <button id="user-menu-btn" class="user-menu-button">
+            <i class="fas fa-user-circle"></i> <span>Cargando...</span>
+        </button>
+        
+        <div id="user-menu-dropdown" class="user-menu-dropdown hidden">
+            
+            <a href="/usuarios/crear/" id="crear-usuario-btn" class="hidden">Crear Usuarios</a>
+            <a href="#">Modificar Datos</a>
+            <a href="#" id="logout-btn">Cerrar Sesión</a>
+        </div>
+    </div>
+    </div>
+
+
 <div class="nav">
     <a href="{% url 'clientes' %}" class="{% if active_page == 'clientes' %}active{% endif %}">Clientes</a>
     <a href="{% url 'matafuegos' %}" class="{% if active_page == 'matafuegos' %}active{% endif %}">Matafuegos</a>
     <a href="{% url 'vencimientos' %}" class="{% if active_page == 'vencimientos' %}active{% endif %}">Vencimientos</a>
+    <a href="{% url 'comunicaciones' %}" class="{% if active_page == 'comunicaciones' %}active{% endif %}">Comunicaciones</a>
     <a href="{% url 'cuenta_corriente' %}" class="{% if active_page == 'cuenta_corriente' %}active{% endif %}">Cuenta Corriente</a>
-</div>
+ </div>
+

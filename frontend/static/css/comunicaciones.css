@@ -1,0 +1,526 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    color: #fff;
+    background: url('../images/fondo.jpg') no-repeat center center;
+    background-size: cover;
+    min-height: 95vh;
+}
+
+h1 {
+    margin-bottom: 20px;
+    padding-left: 20px;
+}
+
+.container {
+    max-width: 1500px;
+    margin: 20px;
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+h2 {
+    margin: 0 0 5px 0;
+}
+
+p {
+    margin: 0 0 20px 0;
+    color: #aaa;
+}
+
+/* Pestañas */
+.tabs {
+    display: flex;
+    margin-bottom: 20px;
+    gap: 8px; 
+}
+
+.tab {
+    flex: 1;
+    padding: 12px 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 500;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: all 0.2s ease;
+    background-color: #2a2a2a;
+    border-radius: 10px; 
+}
+
+.tab.active {
+    outline-color: #e50000;
+}
+
+.tab:not(.active):hover {
+    background-color: #3a3a3a;
+}
+
+.tab i {
+    margin-right: 8px;
+}
+
+/* Contenedores de tablas */
+.tab-content {
+    border: 1px solid rgb(101, 100, 100);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    transition: opacity 0.3s;
+    background-color: #1e1e1e;
+}
+
+/* Tablas estilo Matafuegos */
+.tab-content table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px; 
+}
+
+.tab-content thead th {
+    text-align: left;
+    padding: 12px;
+    background-color: #333;
+    font-weight: normal;
+    color: #fff;
+}
+
+.tab-content tbody td {
+    padding: 12px;
+    border-top: 1px solid #444;
+    color: #ddd;
+}
+
+.tab-content tbody tr:not(.detalles):hover {
+    background-color: #2c2c2c;
+}
+
+/* Subtablas */
+.detalles td {
+    padding: 0;
+    border: none; 
+}
+
+.subtabla {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #2a2a2a;
+    border-radius: 5px;
+    margin-top: 5px;
+}
+
+.subtabla td {
+    padding: 8px;
+    border-top: 1px solid #444;
+    color: #ddd;
+    font-size: 14px;
+}
+
+.subtabla tr:hover {
+    background-color: #3a3a3a;
+}
+
+/* Flechas de la tabla */
+td img.flecha {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+td img.flecha:hover {
+    transform: scale(1.2) rotate(10deg);
+}
+
+/* --- ESTILOS DEL FORMULARIO --- */
+
+.form-section {
+    margin-top: 30px; 
+}
+
+.form-group {
+    margin-bottom: 20px; 
+}
+
+.form-group label {
+    display: block; 
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #f0f0f0;
+}
+
+/* Estilos para todos los campos del formulario */
+.form-group select,
+.form-group textarea,
+.form-group input[type="text"] {
+    width: 100%; 
+    padding: 12px;
+    background-color: #2a2a2a; 
+    border: 1px solid #444;
+    border-radius: 8px;
+    color: #f0f0f0; 
+    font-family: 'Roboto', sans-serif; 
+    font-size: 15px;
+    box-sizing: border-box; 
+}
+
+.form-group textarea::placeholder,
+.form-group input[type="text"]::placeholder {
+    color: #777;
+}
+
+/* El <select> con la flecha estática */
+.form-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%207.5%20l5%205%20l5%20-5%22%20stroke%3D%22%239CA3AF%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E');
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+}
+
+.form-group select option {
+    background: #2a2a2a;
+    color: #f0f0f0;
+}
+
+.form-group textarea {
+    resize: vertical; 
+    min-height: 120px;
+}
+
+/* Estilos para paneles de contenido (WhatsApp/Email) */
+.tab-pane {
+    display: none; /* Ocultos por defecto */
+}
+
+.tab-pane.active {
+    display: block; /* Muestra solo el activo */
+}
+
+
+/* --- ESTILOS PARA LISTA DE DESTINATARIOS --- */
+
+.client-list-container {
+    margin-top: 30px; 
+}
+
+/* 1. Header (con position: relative) */
+.client-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px; 
+    position: relative; /* Para anclar el popup */
+}
+
+.client-list-header label {
+    margin: 0;
+    font-weight: 500;
+    color: #f0f0f0;
+}
+
+/* 2. Contenedor de botones (nuevo) */
+.header-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+/* 3. Botón "Seleccionar todos" (existente) */
+button.select-all-btn {
+    background-color: #ff0000;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+button.select-all-btn:hover {
+    background-color: #ff000094;
+}
+
+/*  Boton filtrar*/
+button.filter-btn {
+    background-color: #000000; /* Negro/oscuro */
+    color: #f0f0f0;
+    border: 1px solid #555; /* Borde gris */
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+button.filter-btn:hover {
+    background-color: #333; /* Gris más claro al pasar el mouse */
+}
+
+/* 5. Popup de Filtro (nuevo) */
+.filter-popup {
+    display: none; /* Se muestra con JS */
+    position: absolute;
+    top: 110%; /* Justo debajo del header, con un pequeño espacio */
+    right: 0;
+    min-width: 200px;
+    background-color: #3a3a3a;
+    border: 1px solid #555;
+    border-radius: 8px;
+    padding: 10px;
+    z-index: 10;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+.filter-popup label {
+    display: block;
+    padding: 8px 12px;
+    color: #f0f0f0;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.filter-popup label:hover {
+    background-color: #444;
+}
+
+.filter-popup input[type="radio"] {
+    margin-right: 8px;
+    color-scheme: dark; /* Checkbox oscuro */
+}
+
+/* Lista con scroll */
+.client-list {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 8px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background-color: #2a2a2a;
+}
+
+/* Fila de cada cliente */
+.client-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #3a3a3a;
+}
+.client-item:last-child {
+    border-bottom: none;
+}
+
+.client-item:hover {
+    background-color: #3a3a3a;
+}
+
+.client-item input[type="checkbox"] {
+    margin-right: 12px;
+    transform: scale(1.1);
+    flex-shrink: 0;
+    color-scheme: dark;
+}
+
+.client-info {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.client-name {
+    color: #f0f0f0;
+    font-weight: 500;
+}
+
+.client-contact {
+    color: #aaa;
+    font-size: 0.9em;
+    margin-left: 8px;
+}
+
+.client-status {
+    display: flex;
+    gap: 16px; 
+    margin-top: 4px;
+    font-size: 0.9em;
+    color: #ccc;
+}
+
+.client-status strong {
+    font-weight: 700;
+}
+
+.status-vencido {
+    color: #e50000; /* Rojo */
+}
+
+.status-por-vencer {
+    color: #f0a500; /* Ámbar */
+}
+
+/* Estilo del Scrollbar */
+.client-list::-webkit-scrollbar { width: 10px; }
+.client-list::-webkit-scrollbar-track { background: #2a2a2a; border-radius: 10px; }
+.client-list::-webkit-scrollbar-thumb { background: #555; border-radius: 10px; }
+.client-list::-webkit-scrollbar-thumb:hover { background: #777; }
+
+/* --- ESTILOS PARA BOTONES DE ACCIÓN --- */
+
+.form-actions {
+  display: flex; 
+  gap: 10px; 
+  margin-top: 30px; 
+  padding-top: 20px;
+  justify-content: flex-end; 
+}
+
+.form-actions .btn {
+  padding: 10px 20px;
+  font-size: 1em;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.form-actions .btn-primary {
+  background-color: #e50000;
+  color: white;
+}
+
+.form-actions .btn-primary:hover {
+  background-color: #b30000;
+}
+
+.form-actions .btn-secondary {
+  background-color: #444;
+  color: #f0f0f0;
+}
+
+.form-actions .btn-secondary:hover {
+  background-color: #555;
+}
+
+/* --- ESTILOS DE ACORDEÓN (AÑADIR AL FINAL) --- */
+
+/* 1. Item de cliente (el contenedor) */
+.client-item {
+    display: block; /* Cambiado de 'flex' a 'block' */
+    padding: 0; /* Quitamos padding, lo maneja la barra */
+    border-bottom: 1px solid #3a3a3a;
+}
+.client-item:last-child {
+    border-bottom: none;
+}
+
+/* 2. Barra superior clickeable */
+.client-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.client-item:hover .client-info-bar {
+    background-color: #3a3a3a;
+}
+
+/* 3. Checkbox + Info (para que el clic funcione bien) */
+.client-checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    flex-grow: 1;
+    margin-right: 10px;
+}
+.client-checkbox-label input[type="checkbox"] {
+    margin-right: 12px;
+    transform: scale(1.1);
+    flex-shrink: 0;
+}
+.client-info {
+    flex-grow: 1;
+}
+
+/* 4. Contenedor de Acciones (Contadores + Flecha) */
+.client-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Espacio entre contadores y flecha */
+    flex-shrink: 0; /* Evita que se encoja */
+}
+
+/* 5. NUEVOS Contadores (Vencido / Por Vencer) */
+.status-count {
+    font-size: 0.8em;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    min-width: 12px; /* Ancho mínimo (para que se vea '0') */
+    text-align: center;
+}
+.status-count.status-vencido {
+    background-color: #e50000;
+    color: white;
+}
+.status-count.status-por-vencer {
+    background-color: #f0a500;
+    color: #1e1e1e;
+}
+
+/* 6. Flecha (igual que en matafuegos) */
+.client-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 5px; /* Pequeño padding para clic */
+}
+.flecha-cliente {
+    font-size: 16px;
+    color: #fff;
+    transition: transform 0.3s;
+}
+.flecha-cliente.open {
+    transform: rotate(180deg);
+}
+
+/* 7. Contenido oculto (Mini-Tabla) */
+.client-matafuegos-details {
+    padding: 15px;
+    background-color: #222;
+    border-top: 1px solid #444;
+}
+.client-matafuegos-details.hidden {
+    display: none;
+}
+
+/* 8. Estilos de la Subtabla (igual que en matafuegos) */
+.subtabla {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #2a2a2a;
+    border-radius: 5px;
+    margin: 0;
+}
+.subtabla thead tr {
+    background-color: #333;
+}
+.subtabla th, .subtabla td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid #444;
+    font-size: 0.9em;
+}
+/* (Los estilos .status-vencido y .status-por-vencer ya los tenías) */

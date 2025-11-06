@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'matafuegos',
     'vencimientos',
     'cuenta_corriente',
+    'comunicaciones',
 ]
 
 MIDDLEWARE = [
