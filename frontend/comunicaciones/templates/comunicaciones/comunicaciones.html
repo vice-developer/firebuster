@@ -6,21 +6,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>firebuster - Comunicaciones</title>
   
-  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}"> 
   <link rel="stylesheet" href="{% static 'css/comunicaciones.css' %}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <script src="{% static 'js/comunicaciones.js' %}"></script>
+  <script src="{% static 'js/comunicaciones.js' %}" defer></script>
 </head>
 
 <body> 
   
-  {% include 'includes/navbar.html' %}
+    {% include 'includes/navbar.html' with active_page='comunicaciones' %}
 
   <div class="container">
     
     <h2>Comunicaciones con Clientes</h2>
     <p>Enviar recordatorios y notificaciones a tus clientes</p>
+    
+    {% if error_mensaje %}
+        <p style="color: #e50000; font-weight: bold;">{{ error_mensaje }}</p>
+    {% endif %}
 
     <div class="tabs">
       <div class="tab active" data-tab="whatsapp">
@@ -31,13 +35,14 @@
       </div>
     </div>
 
-    <div id="whatsapp-content" class="tab-pane active">
-      <form method="POST">
+        <div id="whatsapp-content" class="tab-pane active">
+      <form id="form-whatsapp" method="POST">
         <div class="form-section">
           <div class="form-group">
             <label for="plantilla-select-wa">Plantilla de recordatorio</label>
             <select id="plantilla-select-wa">
               <option value="">Seleccionar plantilla</option>
+              <option value="resumen">Resumen de Vencimientos</option>
               <option value="carga">Recordatorio de vencimiento de carga</option>
               <option value="hidraulica">Recordatorio de vencimiento de Prueba hidraulica</option>
             </select>
@@ -50,7 +55,7 @@
 
         <div class="client-list-container">
           <div class="client-list-header">
-            <label for="mensaje-textarea-wa">Destinatario</label>
+            <label>Destinatario</label>
             <div class="header-buttons">
               <button type="button" class="filter-btn">Filtrar</button>
               <button type="button" class="select-all-btn">Seleccionar todos</button>
@@ -65,34 +70,68 @@
           </div>
 
           <div class="client-list">
-            <label class="client-item" data-status="carga-vencido">
-              <input type="checkbox" name="cliente_wa" value="101">
-              <div class="client-info">
-                <span class="client-name">Juan Pérez (ID: 101) <span class="client-contact">(1155667788)</span></span>
-                <div class="client-status">
-                  <span>Carga: <strong class="status-vencido">Vencido</strong></span>
+            {% for cliente in clientes_procesados %}
+              {% if cliente.telefono %} 
+                <div class="client-item" data-status="{{ cliente.data_status }}">
+                  
+                  <div class="client-info-bar">
+                    <label class="client-checkbox-label">
+                      <input type="checkbox" name="cliente_wa" value="{{ cliente.id }}">
+                      <div class="client-info">
+                        <span class="client-name">
+                          {{ cliente.nombre }} (ID: {{ cliente.id }}) 
+                          <span class="client-contact">({{ cliente.telefono }})</span>
+                        </span>
+                      </div>
+                    </label>
+                    
+                    <div class="client-actions">
+                      {% if cliente.vencidos_count > 0 %}
+                        <div class="status-count status-vencido" title="Vencidos">{{ cliente.vencidos_count }}</div>
+                      {% endif %}
+                      {% if cliente.por_vencer_count > 0 %}
+                        <div class="status-count status-por-vencer" title="Por Vencer">{{ cliente.por_vencer_count }}</div>
+                      {% endif %}
+                      <div class="client-arrow">
+                        <i class="fas fa-chevron-down flecha-cliente"></i>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="client-matafuegos-details hidden">
+                    <table class="subtabla">
+                      <thead>
+                        <tr>
+                          <th>Marca</th> <th>Número</th> <th>Tipo</th> <th>Vto. Carga</th>
+                          <th>Vto. PH</th> <th>Ubicación</th> <th>Estado</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for mf in cliente.matafuegos_con_problemas %}
+                          <tr>
+                            <td>{{ mf.marca }}</td> <td>{{ mf.numero }}</td> <td>{{ mf.tipo }}</td>
+                            <td>{{ mf.vto_carga }}</td> <td>{{ mf.vto_ph }}</td>
+                            <td>{{ mf.ubicacion }}</td>
+                            <td>
+                              {% if 'Vencido' in mf.estado_texto %}
+                                <strong class="status-vencido">{{ mf.estado_texto }}</strong>
+                              {% else %}
+                                <strong class="status-por-vencer">{{ mf.estado_texto }}</strong>
+                              {% endif %}
+                            </td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+
                 </div>
+              {% endif %}
+            {% empty %}
+              <div class="subtabla-empty" style="padding: 15px; text-align: center; color: #999;">
+                No hay clientes con vencimientos.
               </div>
-            </label>
-            <label class="client-item" data-status="ph-por-vencer">
-              <input type="checkbox" name="cliente_wa" value="102">
-              <div class="client-info">
-                <span class="client-name">María López (ID: 102) <span class="client-contact">(3414567890)</span></span>
-                <div class="client-status">
-                  <span>PH: <strong class="status-por-vencer">Por Vencer</strong></span>
-                </div>
-              </div>
-            </label>
-            <label class="client-item" data-status="carga-por-vencer ph-vencido">
-              <input type="checkbox" name="cliente_wa" value="103">
-              <div class="client-info">
-                <span class="client-name">Carlos Gómez (ID: 103) <span class="client-contact">(3514567890)</span></span>
-                <div class="client-status">
-                  <span>Carga: <strong class="status-por-vencer">Por Vencer</strong></span>
-                  <span>PH: <strong class="status-vencido">Vencido</strong></span>
-                </div>
-              </div>
-            </label>
+            {% endfor %}
           </div>
         </div>
 
@@ -103,13 +142,14 @@
       </form>
     </div>
 
-    <div id="email-content" class="tab-pane">
-      <form method="POST">
+        <div id="email-content" class="tab-pane">
+      <form id="form-email" method="POST">
         <div class="form-section">
           <div class="form-group">
             <label for="plantilla-select-email">Plantilla de recordatorio</label>
             <select id="plantilla-select-email">
               <option value="">Seleccionar plantilla</option>
+              <option value="resumen">Resumen de Vencimientos</option>
               <option value="carga">Recordatorio de vencimiento de carga</option>
               <option value="hidraulica">Recordatorio de vencimiento de Prueba hidraulica</option>
             </select>
@@ -126,7 +166,7 @@
         
         <div class="client-list-container">
           <div class="client-list-header">
-            <label for="mensaje-textarea-email">Destinatario</label>
+            <label>Destinatario</label>
             <div class="header-buttons">
               <button type="button" class="filter-btn">Filtrar</button>
               <button type="button" class="select-all-btn">Seleccionar todos</button>
@@ -141,34 +181,68 @@
           </div>
 
           <div class="client-list">
-            <label class="client-item" data-status="carga-vencido">
-              <input type="checkbox" name="cliente_email" value="101">
-              <div class="client-info">
-                <span class="client-name">Juan Pérez (ID: 101) <span class="client-contact">(juan@ejemplo.com)</span></span>
-                <div class="client-status">
-                  <span>Carga: <strong class="status-vencido">Vencido</strong></span>
+            {% for cliente in clientes_procesados %}
+              {% if cliente.email %} 
+                <div class="client-item" data-status="{{ cliente.data_status }}">
+                  
+                  <div class="client-info-bar">
+                    <label class="client-checkbox-label">
+                      <input type="checkbox" name="cliente_email" value="{{ cliente.id }}">
+                      <div class="client-info">
+                        <span class="client-name">
+                          {{ cliente.nombre }} (ID: {{ cliente.id }}) 
+                          <span class="client-contact">({{ cliente.email }})</span>
+                        </span>
+                      </div>
+                    </label>
+                    
+                    <div class="client-actions">
+                      {% if cliente.vencidos_count > 0 %}
+                        <div class="status-count status-vencido" title="Vencidos">{{ cliente.vencidos_count }}</div>
+                      {% endif %}
+                      {% if cliente.por_vencer_count > 0 %}
+                        <div class="status-count status-por-vencer" title="Por Vencer">{{ cliente.por_vencer_count }}</div>
+                      {% endif %}
+                      <div class="client-arrow">
+                        <i class="fas fa-chevron-down flecha-cliente"></i>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="client-matafuegos-details hidden">
+                    <table class="subtabla">
+                      <thead>
+                        <tr>
+                          <th>Marca</th> <th>Número</th> <th>Tipo</th> <th>Vto. Carga</th>
+                          <th>Vto. PH</th> <th>Ubicación</th> <th>Estado</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for mf in cliente.matafuegos_con_problemas %}
+                          <tr>
+                            <td>{{ mf.marca }}</td> <td>{{ mf.numero }}</td> <td>{{ mf.tipo }}</td>
+                            <td>{{ mf.vto_carga }}</td> <td>{{ mf.vto_ph }}</td>
+                            <td>{{ mf.ubicacion }}</td>
+                            <td>
+                              {% if 'Vencido' in mf.estado_texto %}
+                                <strong class="status-vencido">{{ mf.estado_texto }}</strong>
+                              {% else %}
+                                <strong class="status-por-vencer">{{ mf.estado_texto }}</strong>
+                              {% endif %}
+                            </td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+
                 </div>
+              {% endif %}
+            {% empty %}
+              <div class="subtabla-empty" style="padding: 15px; text-align: center; color: #999;">
+                No hay clientes con vencimientos.
               </div>
-            </label>
-            <label class="client-item" data-status="ph-por-vencer">
-              <input type="checkbox" name="cliente_email" value="102">
-              <div class="client-info">
-                <span class="client-name">María López (ID: 102) <span class="client-contact">(maria.lopez@ejemplo.com)</span></span>
-                <div class="client-status">
-                  <span>PH: <strong class="status-por-vencer">Por Vencer</strong></span>
-                </div>
-              </div>
-            </label>
-            <label class="client-item" data-status="carga-por-vencer ph-vencido">
-              <input type="checkbox" name="cliente_email" value="103">
-              <div class="client-info">
-                <span class="client-name">Carlos Gómez (ID: 103) <span class="client-contact">(carlos.gomez@ejemplo.com)</span></span>
-                <div class="client-status">
-                  <span>Carga: <strong class="status-por-vencer">Por Vencer</strong></span>
-                  <span>PH: <strong class="status-vencido">Vencido</strong></span>
-                </div>
-              </div>
-            </label>
+            {% endfor %}
           </div>
         </div>
         
