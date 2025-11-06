@@ -412,3 +412,115 @@ button.filter-btn:hover {
 .form-actions .btn-secondary:hover {
   background-color: #555;
 }
+
+/* --- ESTILOS DE ACORDEÓN (AÑADIR AL FINAL) --- */
+
+/* 1. Item de cliente (el contenedor) */
+.client-item {
+    display: block; /* Cambiado de 'flex' a 'block' */
+    padding: 0; /* Quitamos padding, lo maneja la barra */
+    border-bottom: 1px solid #3a3a3a;
+}
+.client-item:last-child {
+    border-bottom: none;
+}
+
+/* 2. Barra superior clickeable */
+.client-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.client-item:hover .client-info-bar {
+    background-color: #3a3a3a;
+}
+
+/* 3. Checkbox + Info (para que el clic funcione bien) */
+.client-checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    flex-grow: 1;
+    margin-right: 10px;
+}
+.client-checkbox-label input[type="checkbox"] {
+    margin-right: 12px;
+    transform: scale(1.1);
+    flex-shrink: 0;
+}
+.client-info {
+    flex-grow: 1;
+}
+
+/* 4. Contenedor de Acciones (Contadores + Flecha) */
+.client-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Espacio entre contadores y flecha */
+    flex-shrink: 0; /* Evita que se encoja */
+}
+
+/* 5. NUEVOS Contadores (Vencido / Por Vencer) */
+.status-count {
+    font-size: 0.8em;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    min-width: 12px; /* Ancho mínimo (para que se vea '0') */
+    text-align: center;
+}
+.status-count.status-vencido {
+    background-color: #e50000;
+    color: white;
+}
+.status-count.status-por-vencer {
+    background-color: #f0a500;
+    color: #1e1e1e;
+}
+
+/* 6. Flecha (igual que en matafuegos) */
+.client-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 5px; /* Pequeño padding para clic */
+}
+.flecha-cliente {
+    font-size: 16px;
+    color: #fff;
+    transition: transform 0.3s;
+}
+.flecha-cliente.open {
+    transform: rotate(180deg);
+}
+
+/* 7. Contenido oculto (Mini-Tabla) */
+.client-matafuegos-details {
+    padding: 15px;
+    background-color: #222;
+    border-top: 1px solid #444;
+}
+.client-matafuegos-details.hidden {
+    display: none;
+}
+
+/* 8. Estilos de la Subtabla (igual que en matafuegos) */
+.subtabla {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #2a2a2a;
+    border-radius: 5px;
+    margin: 0;
+}
+.subtabla thead tr {
+    background-color: #333;
+}
+.subtabla th, .subtabla td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid #444;
+    font-size: 0.9em;
+}
+/* (Los estilos .status-vencido y .status-por-vencer ya los tenías) */
