@@ -112,3 +112,38 @@ def filtrar_clientes_por_vencimiento(request):
         })
 
     return Response(list(clientes_data.values()), status=status.HTTP_200_OK)
+
+class EnviarComunicacion(APIView):
+    def post(self, request):
+        clientes_ids = request.data.get('clientes', [])
+        mensaje = request.data.get('mensaje', '')
+
+        if not clientes_ids or not mensaje:
+            return Response({"error": "Debes enviar clientes y mensaje."}, status=400)
+
+        clientes = Cliente.objects.filter(id__in=clientes_ids)
+
+        enviados = []
+        fallas = []
+
+        for cliente in clientes:
+            if not cliente.email:
+                fallas.append(f"{cliente.nombre} {cliente.apellido} (sin email)")
+                continue
+
+            try:
+                send_mail(
+                    'Aviso de Vencimiento - Firebuster',
+                    mensaje,
+                    EMAIL_HOST_USER,
+                    [cliente.email],
+                    fail_silently=False,
+                )
+                enviados.append(f"{cliente.nombre} {cliente.apellido}")
+            except Exception as e:
+                fallas.append(f"{cliente.nombre} {cliente.apellido}: {str(e)}")
+
+        return Response({
+            "enviados": enviados,
+            "fallas": fallas,
+        }, status=200)
