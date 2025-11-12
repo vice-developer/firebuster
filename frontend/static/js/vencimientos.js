@@ -1,45 +1,62 @@
-// Cambio de pestañas con fade
-const tabs = document.querySelectorAll('.tab');
-const porVencerContainer = document.getElementById('porVencerContainer');
-const vencidosContainer = document.getElementById('vencidosContainer');
+document.addEventListener('DOMContentLoaded', (event) => {
 
-tabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    tabs.forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
+    // --- LÓGICA PARA CAMBIAR DE PESTAÑA ---
+    
+    const tabs = document.querySelectorAll('.tab');
+    const panes = document.querySelectorAll('.tab-content');
 
-    if (tab.dataset.tab === 'porVencer') {
-      vencidosContainer.style.opacity = 0;
-      setTimeout(() => {
-        vencidosContainer.style.display = 'none';
-        porVencerContainer.style.display = '';
-        setTimeout(() => porVencerContainer.style.opacity = 1, 10);
-      }, 200);
-    } else {
-      porVencerContainer.style.opacity = 0;
-      setTimeout(() => {
-        porVencerContainer.style.display = 'none';
-        vencidosContainer.style.display = '';
-        setTimeout(() => vencidosContainer.style.opacity = 1, 10);
-      }, 200);
-    }
-  });
-});
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            // 1. Mover el 'active' en los botones de pestaña
+            tabs.forEach(item => item.classList.remove('active'));
+            tab.classList.add('active');
 
-// Toggle de subtablas
-document.addEventListener('click', function(e) {
-  if (e.target && e.target.classList.contains('flecha')) {
-    const fila = e.target.closest('tr');           
-    let siguiente = fila.nextElementSibling;
+            // 2. Obtener el ID del panel de contenido que queremos mostrar
+            const targetDataTab = tab.getAttribute('data-tab'); // ej: "porVencer"
+            const targetPaneId = targetDataTab + 'Container'; // ej: "porVencerContainer"
+            
+            // 3. Ocultar todos los paneles y mostrar solo el correcto
+            panes.forEach(pane => {
+                if (pane.id === targetPaneId) {
+                    pane.classList.add('active');
+                } else {
+                    pane.classList.remove('active');
+                }
+            });
+        });
+    });
 
-    // Alternar todas las subtablas de esa fila principal
-    const mostrar = siguiente.style.display === 'none';
-    while (siguiente && siguiente.classList.contains('detalles')) {
-      siguiente.style.display = mostrar ? '' : 'none';
-      siguiente = siguiente.nextElementSibling;
-    }
+    // --- LÓGICA DE ACORDEÓN ---
+    
+    // Seleccionamos ambos contenedores de listas
+    const allClientLists = document.querySelectorAll('.client-list');
 
-    // Rotar flecha
-    e.target.style.transform = mostrar ? 'rotate(180deg)' : 'rotate(0deg)';
-  }
+    allClientLists.forEach(clientList => {
+        clientList.addEventListener('click', (e) => {
+            
+            // Buscar la barra de info más cercana
+            const infoBar = e.target.closest('.client-info-bar');
+            
+            if (infoBar) {
+                e.preventDefault(); 
+                const clientItem = infoBar.closest('.client-item');
+                const detailsContainer = clientItem.querySelector('.client-matafuegos-details');
+                const arrow = infoBar.querySelector('.flecha-cliente');
+
+                if (!detailsContainer || !arrow) return; // Seguridad
+
+                const isHidden = detailsContainer.classList.toggle('hidden');
+                arrow.classList.toggle('open', !isHidden);
+                
+                // Cerrar otros acordeones en esta misma lista
+//                const allItems = clientList.querySelectorAll('.client-item');
+//                allItems.forEach(item => {
+//                    if (item !== clientItem) {
+//                        item.querySelector('.client-matafuegos-details')?.classList.add('hidden');
+//                        item.querySelector('.flecha-cliente')?.classList.remove('open');
+//                    }
+//                });
+            }
+        });
+    });
 });

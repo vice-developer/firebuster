@@ -5,6 +5,7 @@ body {
     color: #fff;
     background: url('../images/fondo.jpg') no-repeat center center;
     background-size: cover;
+     background-attachment: fixed;
     min-height: 95vh;
 }
 
@@ -65,15 +66,17 @@ p {
 .tab i {
     margin-right: 8px;
 }
-
-/* Contenedores de tablas */
 .tab-content {
+    display: none; /* 1. Ocultar todos los paneles por defecto */
     border: 1px solid rgb(101, 100, 100);
     border-radius: 10px;
     overflow: hidden;
     margin-bottom: 20px;
-    transition: opacity 0.3s;
     background-color: #1e1e1e;
+}
+
+.tab-content.active {
+    display: block; /* 2. Mostrar SOLO el que tenga la clase .active */
 }
 
 /* Tablas estilo Matafuegos */
@@ -201,4 +204,105 @@ td img.flecha:hover {
 .form-group textarea {
   resize: vertical; 
   min-height: 120px;
+}
+
+/* =======================================
+   ✅ INICIO: ESTILOS DE ACORDEÓN FALTANTES
+   ======================================= */
+
+/* 1. Contenedor de la lista */
+.client-list {
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #333;
+}
+
+/* 2. Item de cliente (el contenedor) */
+.client-item {
+    background-color: #2a2a2a;
+    border-bottom: 1px solid #444;
+}
+.client-item:last-child {
+    border-bottom: none;
+}
+
+/* 3. Barra superior clickeable */
+.client-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.client-item:hover .client-info-bar {
+    background-color: #3a3a3a;
+}
+
+/* 4. Info del cliente (Nombre, ID) */
+.client-info {
+    display: flex;
+    align-items: baseline; /* Alinea nombre e ID */
+    gap: 10px;
+}
+.client-name {
+    font-size: 1.1em;
+    color: #fff;
+    font-weight: 500;
+}
+.client-id {
+    font-size: 0.9em;
+    color: #ccc;
+}
+
+/* 5. Contenedor de Acciones (Cantidad + Flecha) */
+.client-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+/* 6. Contador de Cantidad */
+.client-mf-count {
+    background-color: #333;
+    color: #fff;
+    font-size: 0.9em;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid #555;
+    white-space: nowrap;
+}
+
+/* 7. Flecha */
+.client-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 5px;
+}
+.flecha-cliente {
+    font-size: 16px;
+    color: #fff;
+    transition: transform 0.3s;
+}
+.flecha-cliente.open {
+    transform: rotate(180deg);
+}
+
+/* 8. Contenido oculto (Subtabla) */
+.client-matafuegos-details {
+    padding: 15px;
+    background-color: #222;
+    border-top: 1px solid #444;
+}
+.client-matafuegos-details.hidden {
+    display: none;
+}
+
+/* 9. Párrafo centrado (para "No hay...") */
+.text-center {
+    text-align: center;
+    color: #999;
+    padding: 24px;
 }
