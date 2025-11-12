@@ -1,7 +1,9 @@
 from django.urls import path
-from .views import ListaYCreaMovimiento, DetalleMovimiento
+# 1. Importamos los nombres de vista correctos
+from .views import MovimientoListCreateAPIView, MovimientoDetailAPIView
 
 urlpatterns = [
-    path('movimientos/', ListaYCreaMovimiento.as_view(), name='movimientos-lista'),
-    path('movimientos/<int:pk>/', DetalleMovimiento.as_view(), name='movimiento-detalle'),
+    # 2. Usamos 'caja/' para que coincida con el JavaScript
+    path('caja/', MovimientoListCreateAPIView.as_view(), name='caja-lista'),
+    path('caja/<int:pk>/', MovimientoDetailAPIView.as_view(), name='caja-detalle'),
 ]

@@ -4,40 +4,110 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>firebuster - cuenta corriente</title>
+  <title>firebuster - Planilla de Caja</title>
 
-  <!-- CSS principal -->
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
   <link rel="stylesheet" href="{% static 'css/cuenta_corriente.css' %}">
-  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
-  <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
 </head>
 <body>
 
   {% include 'includes/navbar.html' with active_page='cuenta_corriente' %}
 
-<div class="card-container">
-
+  <div class="card-container">
     <div class="card ingresos">
       <h2>Ingresos</h2>
-      <p id="ingresosValor" class="green">$ 123.456</p>
+      <p id="ingresosValor" class="green">$ 0</p>
       <span class="card-icon ingresos-icon"><i class="fas fa-arrow-up"></i></span>
     </div>
-
     <div class="card gastos">
       <h2>Gastos</h2>
-      <p id="gastosValor" class="red">$ 78.900</p>
+      <p id="gastosValor" class="red">$ 0</p>
       <span class="card-icon gastos-icon"><i class="fas fa-arrow-down"></i></span>
     </div>
-
     <div class="card balance">
-      <h2>Promedio / Balance</h2>
-      <p id="balance"></p>
+      <h2>Balance</h2>
+      <p id="balance">$ 0</p>
       <span class="card-icon balance-icon"><i class="fas fa-chart-line"></i></span>
     </div>
+  </div>
 
-</div>
-  <script src="{% static 'js/cuenta_corriente.js' %}"></script>
+  <div class="gestion-container">
+    <div class="gestion-header">
+      <div class="tabs">
+        <button class="tab active" data-tab="todos">Todos</button>
+        <button class="tab" data-tab="ingreso">Ingresos</button>
+        <button class="tab" data-tab="gasto">Gastos</button>
+      </div>
+      <button id="btn-nueva-transaccion" class="btn-primary">
+        <i class="fas fa-plus"></i> Nueva Transacción
+      </button>
+    </div>
+
+    <div class="tabla-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Categoría</th>
+            <th>Descripción</th>
+            <th class="text-right">Monto</th>
+            <th class="text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-caja-body">
+          <tr>
+            <td colspan="6" class="text-center">Cargando...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div id="modal-transaccion" class="modal hidden">
+    <div class="form-card">
+      <h2 id="modal-titulo">Nueva Transacción</h2>
+      <p>Registra un nuevo ingreso o gasto</p>
+      
+      <form id="form-transaccion">
+        
+        <div class="form-group-inline">
+          <div class="form-group">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" name="fecha" required>
+          </div>
+          <div class="form-group">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo" required>
+              <option value="ingreso">Ingreso</option>
+              <option value="gasto">Gasto</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" name="categoria" required>
+            </select>
+        </div>
+
+        <div class="form-group">
+          <label for="descripcion">Descripción</label>
+          <input type="text" id="descripcion" name="descripcion" required>
+        </div>
+
+        <div class="form-group">
+          <label for="monto">Monto</label>
+          <input type="number" id="monto" name="monto" step="0.01" min="0.01" placeholder="0.00" required>
+        </div>
+
+        <div class="form-buttons">
+          <button type="button" id="btn-cancelar-modal" class="btn-secondary">Cancelar</button>
+          <button type="submit" id="btn-guardar-modal" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+    <script src="{% static 'js/cuenta_corriente.js' %}"></script>
 </body>
 </html>
