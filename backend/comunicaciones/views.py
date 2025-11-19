@@ -5,6 +5,9 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import api_view
+from rest_framework.permissions import IsAuthenticated
+
+from firebuster.auth import TokenRequiredAuthentication
 
 from .models import Comunicacion
 from .serializers import ComunicacionSerializer
@@ -18,6 +21,9 @@ from clientes.models import Cliente
 
 class ListaYCreacionComunicaciones(APIView):
     """Lista todas las comunicaciones o permite crear una nueva."""
+
+    authentication_classes = [TokenRequiredAuthentication]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         comunicaciones = Comunicacion.objects.all().order_by('-fecha_envio')
@@ -34,6 +40,9 @@ class ListaYCreacionComunicaciones(APIView):
 
 class DetalleComunicacion(APIView):
     """Obtiene, actualiza o elimina una comunicación específica."""
+
+    authentication_classes = [TokenRequiredAuthentication]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
         comunicacion = get_object_or_404(Comunicacion, pk=pk)
@@ -60,10 +69,10 @@ class DetalleComunicacion(APIView):
 
 @api_view(['GET'])
 def filtrar_clientes_por_vencimiento(request):
-    """
-    Filtra los clientes cuyos matafuegos vencen en el mes y año especificados.
-    Ejemplo: /api/comunicaciones/filtrar/?mes=3&año=2024
-    """
+
+    authentication_classes = [TokenRequiredAuthentication]
+    permission_classes = [IsAuthenticated]
+
     mes = request.GET.get('mes')
     año = request.GET.get('año')
 
