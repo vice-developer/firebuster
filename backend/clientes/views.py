@@ -2,9 +2,6 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, viewsets
 from django.shortcuts import get_object_or_404
-from rest_framework.permissions import IsAuthenticated
-
-from firebuster.auth import TokenRequiredAuthentication
 from .models import Cliente
 from .serializers import ClienteSerializer
 
@@ -17,10 +14,6 @@ class ClientesListCreateAPIView(APIView):
     GET: Listar todos los clientes
     POST: Crear un nuevo cliente
     """
-
-    authentication_classes = [TokenRequiredAuthentication]
-    permission_classes = [IsAuthenticated]
-
     def get(self, request):
         clientes = Cliente.objects.all()
         serializer = ClienteSerializer(clientes, many=True)
@@ -40,10 +33,6 @@ class ClientesDetailAPIView(APIView):
     PUT: Actualizar un cliente por ID
     DELETE: Eliminar un cliente por ID
     """
-
-    authentication_classes = [TokenRequiredAuthentication]
-    permission_classes = [IsAuthenticated]
-
     def get(self, request, pk):
         cliente = get_object_or_404(Cliente, pk=pk)
         serializer = ClienteSerializer(cliente)
@@ -59,14 +48,12 @@ class ClientesDetailAPIView(APIView):
 
     def delete(self, request, pk):
         cliente = get_object_or_404(Cliente, pk=pk)
+        #cliente.delete()
         cliente.activo = False
         cliente.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-
+    
+    
 class ClienteViewSet(viewsets.ModelViewSet):
     queryset = Cliente.objects.all()
     serializer_class = ClienteSerializer
-
-    authentication_classes = [TokenRequiredAuthentication]
-    permission_classes = [IsAuthenticated]
