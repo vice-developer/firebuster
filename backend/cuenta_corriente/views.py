@@ -8,7 +8,7 @@ from .serializers import MovimientoSerializer
 class MovimientoListCreateAPIView(APIView):
     def get(self, request):
         # ✅ YA NO USA 'Movimiento.todos', USA EL MANAGER FILTRADO 'objects'
-        movimientos = Movimiento.objects.all().order_by('-fecha')
+        movimientos = Movimiento.objects.all().order_by('-fecha', '-id')
         serializer = MovimientoSerializer(movimientos, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 

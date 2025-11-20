@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>firebuster - Planilla de Caja</title>
 
-    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
   <link rel="stylesheet" href="{% static 'css/cuenta_corriente.css' %}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -33,15 +33,41 @@
   </div>
 
   <div class="gestion-container">
+    
     <div class="gestion-header">
       <div class="tabs">
         <button class="tab active" data-tab="todos">Todos</button>
         <button class="tab" data-tab="ingreso">Ingresos</button>
         <button class="tab" data-tab="gasto">Gastos</button>
       </div>
-      <button id="btn-nueva-transaccion" class="btn-primary">
-        <i class="fas fa-plus"></i> Nueva Transacción
-      </button>
+      
+      <div class="header-buttons" style="display: flex; gap: 10px;">
+          <button id="btn-imprimir" class="btn-secondary">
+            <i class="fas fa-print"></i> Imprimir / PDF
+          </button>
+          <button id="btn-nueva-transaccion" class="btn-primary">
+            <i class="fas fa-plus"></i> Nueva Transacción
+          </button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="date-inputs">
+        <div class="input-group">
+          <label for="filtro-fecha-desde">Desde:</label>
+          <input type="date" id="filtro-fecha-desde">
+        </div>
+        <div class="input-group">
+          <label for="filtro-fecha-hasta">Hasta:</label>
+          <input type="date" id="filtro-fecha-hasta">
+        </div>
+      </div>
+      
+      <div class="quick-filters">
+        <button type="button" class="btn-filter" id="btn-mes-actual">Este Mes</button>
+        <button type="button" class="btn-filter" id="btn-mes-anterior">Mes Anterior</button>
+        <button type="button" class="btn-filter" id="btn-todo">Ver Todo</button>
+      </div>
     </div>
 
     <div class="tabla-container">
@@ -63,8 +89,8 @@
         </tbody>
       </table>
     </div>
-  </div>
-  <div id="modal-transaccion" class="modal hidden">
+
+  </div> <div id="modal-transaccion" class="modal hidden">
     <div class="form-card">
       <h2 id="modal-titulo">Nueva Transacción</h2>
       <p>Registra un nuevo ingreso o gasto</p>
@@ -98,7 +124,7 @@
 
         <div class="form-group">
           <label for="monto">Monto</label>
-          <input type="number" id="monto" name="monto" step="0.01" min="0.01" placeholder="0.00" required>
+          <input type="number" id="monto" name="monto" step="0.01" min="0" placeholder="0.00" required>
         </div>
 
         <div class="form-buttons">
@@ -108,6 +134,7 @@
       </form>
     </div>
   </div>
-    <script src="{% static 'js/cuenta_corriente.js' %}"></script>
+
+  <script src="{% static 'js/cuenta_corriente.js' %}"></script>
 </body>
 </html>

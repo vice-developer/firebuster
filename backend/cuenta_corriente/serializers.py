@@ -1,5 +1,7 @@
 from rest_framework import serializers
 from .models import Movimiento
+from django.utils import timezone
+from datetime import timedelta
 
 class MovimientoSerializer(serializers.ModelSerializer):
     categoria = serializers.CharField(max_length=50, required=False, allow_blank=True)
@@ -23,3 +25,16 @@ class MovimientoSerializer(serializers.ModelSerializer):
         if not data.get('categoria'):
             data['categoria'] = 'Otro'
         return data
+    
+    def validate_fecha(self, value):
+            hoy = timezone.now().date()
+            
+            # ✅ 2. Definir el límite (Hoy + 7 días)
+            fecha_limite = hoy + timedelta(days=7) 
+
+            # ✅ 3. Comparar
+            if value > fecha_limite:
+                raise serializers.ValidationError(
+                    f"No puedes cargar movimientos más allá de una semana en el futuro (Límite: {fecha_limite})."
+                )
+            return value

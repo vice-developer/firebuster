@@ -8,6 +8,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const tabsContainer = document.querySelector('.tabs');
     const tabs = document.querySelectorAll('.tab');
 
+    // Filtros de Fecha
+    const filtroDesde = document.getElementById('filtro-fecha-desde');
+    const filtroHasta = document.getElementById('filtro-fecha-hasta');
+    const btnMesActual = document.getElementById('btn-mes-actual');
+    const btnMesAnterior = document.getElementById('btn-mes-anterior');
+    const btnVerTodo = document.getElementById('btn-todo');
+
     // Referencias del Modal
     const btnNuevo = document.getElementById('btn-nueva-transaccion');
     const btnCancelarModal = document.getElementById('btn-cancelar-modal');
@@ -18,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const tipoSelect = document.getElementById('tipo');
     const categoriaSelect = document.getElementById('categoria');
     const fechaInput = document.getElementById('fecha');
+    const btnImprimir = document.getElementById('btn-imprimir');
     
     // Datos
     let allTransactions = [];
@@ -30,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarMovimientos();
 
     // ===================================
-    // 1. LÓGICA DE CARGA Y RENDERIZADO
+    // 1. LÓGICA DE CARGA
     // ===================================
 
     async function cargarMovimientos() {
@@ -39,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!response.ok) throw new Error('Error al cargar datos');
             
             allTransactions = await response.json();
-            renderizarTodo(); 
+            aplicarFiltrosGlobales(); // ✅ Usamos la nueva función central
 
         } catch (error) {
             console.error("Error cargando movimientos:", error);
@@ -47,13 +55,74 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function renderizarTodo() {
+    // ===================================
+    // 2. LÓGICA DE FILTRADO CENTRAL
+    // ===================================
+
+    function aplicarFiltrosGlobales() {
         const tabActiva = document.querySelector('.tab.active').dataset.tab;
-        renderizarTarjetas(allTransactions);
-        renderizarTabla(allTransactions, tabActiva);
+        const fechaDesde = filtroDesde.value;
+        const fechaHasta = filtroHasta.value;
+
+        // 1. Filtrar por Fecha primero
+        let transaccionesFiltradas = allTransactions.filter(t => {
+            if (fechaDesde && t.fecha < fechaDesde) return false;
+            if (fechaHasta && t.fecha > fechaHasta) return false;
+            return true;
+        });
+
+        // 2. Actualizar Tarjetas (Calculadas sobre el rango de fecha seleccionado, sin importar la pestaña)
+        renderizarTarjetas(transaccionesFiltradas);
+
+        // 3. Filtrar por Pestaña (Ingreso/Gasto) para la tabla
+        if (tabActiva !== 'todos') {
+            transaccionesFiltradas = transaccionesFiltradas.filter(t => t.tipo === tabActiva);
+        }
+
+        // 4. Renderizar Tabla
+        renderizarTabla(transaccionesFiltradas);
     }
 
-    // ✅ ESTA FUNCIÓN FALTABA
+    // Listeners para los filtros de fecha
+    filtroDesde.addEventListener('change', aplicarFiltrosGlobales);
+    filtroHasta.addEventListener('change', aplicarFiltrosGlobales);
+
+    // Botones rápidos
+    btnMesActual.addEventListener('click', () => {
+        const date = new Date();
+        const y = date.getFullYear();
+        const m = date.getMonth();
+        const firstDay = new Date(y, m, 1);
+        const lastDay = new Date(y, m + 1, 0);
+        
+        filtroDesde.value = firstDay.toISOString().split('T')[0];
+        filtroHasta.value = lastDay.toISOString().split('T')[0];
+        aplicarFiltrosGlobales();
+    });
+
+    btnMesAnterior.addEventListener('click', () => {
+        const date = new Date();
+        const y = date.getFullYear();
+        const m = date.getMonth() - 1; // Mes anterior
+        const firstDay = new Date(y, m, 1);
+        const lastDay = new Date(y, m + 1, 0);
+
+        filtroDesde.value = firstDay.toISOString().split('T')[0];
+        filtroHasta.value = lastDay.toISOString().split('T')[0];
+        aplicarFiltrosGlobales();
+    });
+
+    btnVerTodo.addEventListener('click', () => {
+        filtroDesde.value = '';
+        filtroHasta.value = '';
+        aplicarFiltrosGlobales();
+    });
+
+
+    // ===================================
+    // 3. RENDERIZADO
+    // ===================================
+
     function renderizarTarjetas(transacciones) {
         const totalIngresos = transacciones
             .filter(t => t.tipo === 'ingreso')
@@ -65,37 +134,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const balance = totalIngresos - totalGastos;
 
-        // Formateador de moneda (ej. $ 123.456,00)
         const f = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
 
         elIngresos.textContent = f.format(totalIngresos);
         elGastos.textContent = f.format(totalGastos);
         elBalance.textContent = f.format(balance);
 
-        // Colores del balance
         elBalance.classList.remove('green', 'red');
-        if (balance > 0) {
-            elBalance.classList.add('green');
-        } else if (balance < 0) {
-            elBalance.classList.add('red');
-        }
+        if (balance > 0) elBalance.classList.add('green');
+        else if (balance < 0) elBalance.classList.add('red');
     }
 
-    function renderizarTabla(transacciones, filtro) {
+    function renderizarTabla(transacciones) {
         tableBody.innerHTML = ''; 
-        const transaccionesFiltradas = transacciones.filter(t => {
-            if (filtro === 'todos') return true;
-            return t.tipo === filtro;
-        });
 
-        if (transaccionesFiltradas.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="6" class="text-center">No hay transacciones registradas.</td></tr>';
+        if (transacciones.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="6" class="text-center">No hay transacciones en este período.</td></tr>';
             return;
         }
 
-        transaccionesFiltradas.forEach(t => {
+        transacciones.forEach(t => {
             const esIngreso = t.tipo === 'ingreso';
-            // Formatear la fecha que viene como YYYY-MM-DD
             const [year, month, day] = t.fecha.split('-');
             const fechaFormateada = `${day}/${month}/${year}`;
 
@@ -123,21 +182,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ===================================
-    // 2. LÓGICA DE EVENTOS (Tabs, Modal, Form)
+    // 4. EVENTOS (Tabs, Modal, Form)
     // ===================================
 
-    // --- ✅ ESTE LISTENER FALTABA (FILTROS) ---
+    // Tabs
     tabsContainer.addEventListener('click', (e) => {
         const tabClickeada = e.target.closest('.tab');
         if (!tabClickeada) return;
 
         tabs.forEach(t => t.classList.remove('active'));
         tabClickeada.classList.add('active');
-
-        renderizarTabla(allTransactions, tabClickeada.dataset.tab);
+        
+        aplicarFiltrosGlobales(); // ✅ Usamos la función central
     });
 
-    // --- ✅ ESTE LISTENER FALTABA (ABRIR MODAL) ---
+    // Botón Imprimir
+    if (btnImprimir) {
+        btnImprimir.addEventListener('click', () => window.print());
+    }
+
+    // Modal
     btnNuevo.addEventListener('click', () => {
         resetModal();
         modal.classList.remove('hidden');
@@ -150,31 +214,34 @@ document.addEventListener("DOMContentLoaded", () => {
     function resetModal() {
         form.reset();
         delete form.dataset.editId; 
-        fechaInput.value = new Date().toISOString().split("T")[0];
-        actualizarCategorias(); // Llamar a la función que llena las categorías
+        // Fecha de hoy y limitar futuro a 7 días
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0];
+        fechaInput.value = todayStr;
+        
+        const limitDate = new Date();
+        limitDate.setDate(limitDate.getDate() + 7);
+        fechaInput.max = limitDate.toISOString().split('T')[0];
+
+        actualizarCategorias();
         modalTitulo.textContent = "Nueva Transacción";
         modalSubmitBtn.textContent = "Guardar";
     }
 
-    // --- ✅ ESTE LISTENER FALTABA (CAMBIAR TIPO) ---
     tipoSelect.addEventListener('change', actualizarCategorias);
 
-    // --- ✅ ESTA FUNCIÓN FALTABA (LLENAR CATEGORÍAS) ---
     function actualizarCategorias() {
         const tipoActual = tipoSelect.value;
         const listaCategorias = categorias[tipoActual];
-        
-        categoriaSelect.innerHTML = ''; // Limpiar opciones
-        
+        categoriaSelect.innerHTML = '';
         listaCategorias.forEach(cat => {
             categoriaSelect.innerHTML += `<option value="${cat}">${cat}</option>`;
         });
     }
 
-    // --- Manejo de FORMULARIO (Crear Y EDITAR) ---
+    // Formulario (Crear/Editar)
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
         data.monto = parseFloat(data.monto);
@@ -185,7 +252,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (editId) {
             url = `http://127.0.0.1:8000/api/caja/${editId}/`;
             method = "PUT";
-            // Volver a añadir el tipo, ya que el select puede estar deshabilitado
             data.tipo = tipoSelect.value;
         }
 
@@ -208,61 +274,39 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // --- Manejo de BORRADO Y EDICIÓN ---
+    // Tabla (Editar/Borrar)
     tableBody.addEventListener('click', async (e) => {
-        const btnBorrar = e.target.closest('.btn-delete');
+        const btnBorrar = e.target.closest('.btn-delete:not(.btn-edit)');
         const btnEdit = e.target.closest('.btn-edit');
 
-        // --- Lógica de Borrado (Soft Delete) ---
-        if (btnBorrar && !btnEdit) { 
+        if (btnBorrar) {
             const id = btnBorrar.dataset.id;
-            if (!confirm(`¿Estás seguro de que deseas eliminar la transacción ID ${id}?`)) {
-                return;
-            }
+            if (!confirm(`¿Estás seguro de que deseas eliminar la transacción ID ${id}?`)) return;
 
             try {
-                const response = await fetch(`http://127.0.0.1:8000/api/caja/${id}/`, {
-                    method: "DELETE",
-                });
-                if (response.ok) {
-                    cargarMovimientos(); 
-                } else {
-                    alert("Error al eliminar la transacción.");
-                }
-            } catch (error) {
-                alert(`Error de conexión: ${error}`);
-            }
+                const response = await fetch(`http://127.0.0.1:8000/api/caja/${id}/`, { method: "DELETE" });
+                if (response.ok) cargarMovimientos();
+                else alert("Error al eliminar.");
+            } catch (error) { alert(`Error: ${error}`); }
         }
 
-        // --- Lógica de Editar ---
         if (btnEdit) {
-            const id = btnEdit.dataset.id;
-            handleEditMovimiento(id);
+            handleEditMovimiento(btnEdit.dataset.id);
         }
     });
 
-    /**
-     * Prepara y abre el modal para "Editar"
-     */
     function handleEditMovimiento(id) {
         const mov = allTransactions.find(t => t.id == id);
-        if (!mov) {
-            alert("Error: No se encontró la transacción.");
-            return;
-        }
+        if (!mov) return;
 
         form.dataset.editId = id;
         modalTitulo.textContent = `Editando Transacción ID ${id}`;
         modalSubmitBtn.textContent = "Guardar Cambios";
 
-        // Rellenar el formulario
         form.querySelector("#fecha").value = mov.fecha;
         form.querySelector("#tipo").value = mov.tipo;
-        
-        // Actualizar categorías ANTES de setear el valor
         actualizarCategorias(); 
         form.querySelector("#categoria").value = mov.categoria;
-        
         form.querySelector("#descripcion").value = mov.descripcion;
         form.querySelector("#monto").value = mov.monto;
 
