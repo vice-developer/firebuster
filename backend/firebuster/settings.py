@@ -50,6 +50,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -57,7 +58,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    "corsheaders.middleware.CorsMiddleware",
 ]
 
 ROOT_URLCONF = 'firebuster.urls'
@@ -87,8 +87,8 @@ DATABASES = {
  'default': {
  'ENGINE': 'django.db.backends.mysql',
  'NAME': 'firebuster', # nombre de la base de datos
- 'USER': 'backend_user', # el usuario que cree
- 'PASSWORD': 'firebuster1234', # la clave que pusimos
+ 'USER': 'root', # el usuario que cree
+ 'PASSWORD': '25102004Lau', # la clave que pusimos
  'HOST': '127.0.0.1', 
  'PORT': '3306', # puerto de MySQL
  'OPTIONS': {
@@ -97,6 +97,7 @@ DATABASES = {
  }
 }
 
+AUTH_USER_MODEL = 'usuarios.Usuario'
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -142,10 +143,33 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
-    )
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
 }
 
-CORS_ALLOW_ALL_ORIGINS = True # Permite todos los orígenes (solopara pruebas locales)
-CORS_ALLOWED_ORIGINS = [
-    "https://mi-frontend.com",
+# ✅ 3. CONFIGURAR JWT
+from datetime import timedelta
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=1), 
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': False,
+    'BLACKLIST_AFTER_ROTATION': False,
+    'ALGORITHM': 'HS256',
+    'SIGNING_KEY': SECRET_KEY,
+    'VERIFYING_KEY': None,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+    'USER_ID_FIELD': 'id',
+    'USER_ID_CLAIM': 'user_id',
+}
+
+# ✅ 4. CONFIGURAR CORS (Permitir el header)
+from corsheaders.defaults import default_headers
+CORS_ALLOW_ALL_ORIGINS = True 
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    "authorization",  # 👈 ¡CRUCIAL! Permite pasar el token
+    "content-type",
+    "x-csrftoken",
+    "x-requested-with",
 ]

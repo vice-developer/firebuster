@@ -1,22 +1,34 @@
 from django.contrib import admin
 from django.urls import path, include
-from usuarios.views import ListaYCreaUsuario, DetalleUsuario, LoginView
-from rest_framework import routers
-from clientes.views import ClienteViewSet
+from usuarios.views import LoginView
 
-router = routers.DefaultRouter()
-router.register(r'clientes', ClienteViewSet)
-                
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/usuarios/', ListaYCreaUsuario.as_view(), name='usuarios-lista'),
-    path('api/usuarios/<int:pk>/', DetalleUsuario.as_view(), name='usuario-detalle'),
-    path('api/login/', LoginView.as_view(), name='login'),
-    path('api/cuenta_corriente/', include('cuenta_corriente.urls')),
-    path('api/', include('clientes.urls')),
-    path('api/', include('vencimientos.urls')),
-    path('api/', include('matafuegos.urls')),
-    path('api/', include(router.urls)),
-    path('api/', include('comunicaciones.urls')),
 
+    # --- AUTENTICACIÓN ---
+    # El JS llama a: /api/login/
+    path('api/login/', LoginView.as_view(), name='login'),
+
+    # --- USUARIOS ---
+    # (Asegúrate de que backend/usuarios/urls.py tenga las rutas '' y '<int:pk>/')
+    path('api/usuarios/', include('usuarios.urls')),
+
+    # --- CLIENTES ---
+    # El JS llama a: /api/clientes/
+    # Como en clientes/urls.py definimos path('', ...), AQUÍ ponemos el prefijo 'clientes/'
+    path('api/clientes/', include('clientes.urls')),
+
+    # --- MATAFUEGOS ---
+    # El JS llama a: /api/matafuegos/
+    path('api/matafuegos/', include('matafuegos.urls')),
+
+    # --- COMUNICACIONES ---
+    path('api/comunicaciones/', include('comunicaciones.urls')),
+
+    # --- CUENTA CORRIENTE ---
+    # En cuenta_corriente/urls.py definimos path('caja/', ...), así que aquí va solo 'api/'
+    # Resultado final: /api/caja/
+    path('api/cuenta_corriente/', include('cuenta_corriente.urls')),    
+    # (Eliminamos 'vencimientos' porque acordamos que esa lógica la maneja el frontend
+    # consultando a matafuegos, y eliminamos el router para evitar conflictos).
 ]

@@ -1,37 +1,25 @@
-body {
-    margin: 0;
-    padding: 0;
-    font-family: 'Roboto', sans-serif;
-    color: #fff;
-    background: url('../images/fondo.jpg') no-repeat center center;
-    background-size: cover;
-    min-height: 95vh;
-}
-
-h1 {
-    margin-bottom: 20px;
-    padding-left: 20px;
-}
-
+/* Contenedor Principal */
 .container {
-    max-width: 1500px;
+    /* max-width: 1500px;*/
     margin: 20px;
-    background: #1e1e1e;
+    background: var(--bg-card); /* ✅ Variable */
     padding: 20px;
     border-radius: 10px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    border: 1px solid var(--border-color);
 }
 
 h2 {
     margin: 0 0 5px 0;
+    color: var(--text-main);
 }
 
 p {
     margin: 0 0 20px 0;
-    color: #aaa;
+    color: var(--text-muted);
 }
 
-/* Pestañas */
+/* --- Pestañas (Tabs) --- */
 .tabs {
     display: flex;
     margin-bottom: 20px;
@@ -45,160 +33,172 @@ p {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: var(--text-main);
     font-weight: 500;
-    outline: 2px solid transparent;
-    outline-offset: -2px;
-    transition: all 0.2s ease;
-    background-color: #2a2a2a;
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    border: 1px solid var(--border-color);
     border-radius: 10px; 
+    transition: all 0.2s ease;
 }
 
 .tab.active {
-    outline-color: #e50000;
+    background-color: transparent; /* Fondo transparente (o usa var(--bg-card)) */
+    border: 2px solid var(--accent-red); /* Borde Rojo */
+    color: var(--accent-red); /* Texto Rojo para que combine */
+    font-weight: bold;
 }
 
 .tab:not(.active):hover {
-    background-color: #3a3a3a;
+    background-color: var(--border-color);
 }
 
 .tab i {
     margin-right: 8px;
 }
 
-/* Contenedores de tablas */
+/* Contenedores de Contenido (Paneles) */
 .tab-content {
-    border: 1px solid rgb(101, 100, 100);
+    display: none; /* Oculto por defecto */
     border-radius: 10px;
     overflow: hidden;
     margin-bottom: 20px;
-    transition: opacity 0.3s;
-    background-color: #1e1e1e;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
 }
 
-/* Tablas estilo Matafuegos */
-.tab-content table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 900px; 
+.tab-content.active {
+    display: block; /* Mostrar solo activo */
 }
 
-.tab-content thead th {
-    text-align: left;
-    padding: 12px;
-    background-color: #333;
-    font-weight: normal;
-    color: #fff;
+
+/* =======================================
+   ✅ ESTILOS DE ACORDEÓN (MODERNIZADOS)
+   ======================================= */
+
+/* 1. Contenedor de la lista */
+.client-list {
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
 }
 
-.tab-content tbody td {
-    padding: 12px;
-    border-top: 1px solid #444;
-    color: #ddd;
+/* 2. Item de cliente (el contenedor) */
+.client-item {
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    border-bottom: 1px solid var(--border-color);
+}
+.client-item:last-child {
+    border-bottom: none;
 }
 
-.tab-content tbody tr:not(.detalles):hover {
-    background-color: #2c2c2c;
+/* 3. Barra superior clickeable */
+.client-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.client-item:hover .client-info-bar {
+    background-color: var(--border-color); /* Un poco más claro al pasar mouse */
 }
 
-/* Subtablas */
-.detalles td {
-    padding: 0;
-    border: none; 
+/* 4. Info del cliente */
+.client-info {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+.client-name {
+    font-size: 1.1em;
+    color: var(--text-main);
+    font-weight: 500;
+}
+.client-id {
+    font-size: 0.9em;
+    color: var(--text-muted);
 }
 
+/* 5. Contenedor de Acciones */
+.client-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+/* 6. Contador */
+.client-mf-count {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.9em;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+/* 7. Flecha */
+.client-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 5px;
+}
+.flecha-cliente {
+    font-size: 16px;
+    color: var(--text-main);
+    transition: transform 0.3s;
+}
+.flecha-cliente.open {
+    transform: rotate(180deg);
+}
+
+/* 8. Contenido oculto (Subtabla) */
+.client-matafuegos-details {
+    padding: 15px;
+    background-color: var(--bg-card); /* ✅ Variable (Fondo más oscuro) */
+    border-top: 1px solid var(--border-color);
+}
+.client-matafuegos-details.hidden {
+    display: none;
+}
+
+/* 9. Estilos de la Subtabla */
 .subtabla {
     width: 100%;
     border-collapse: collapse;
-    background-color: #2a2a2a;
+    background-color: var(--bg-secondary);
     border-radius: 5px;
-    margin-top: 5px;
+    margin: 0;
 }
 
-.subtabla td {
-    padding: 8px;
-    border-top: 1px solid #444;
-    color: #ddd;
-    font-size: 14px;
+.subtabla thead tr {
+    background-color: var(--bg-secondary);
+    border-bottom: 2px solid var(--border-color);
 }
 
-.subtabla tr:hover {
-    background-color: #3a3a3a;
+.subtabla th, .subtabla td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9em;
+    color: var(--text-main);
 }
 
-/* Flechas */
-td img.flecha {
-    width: 20px;
-    height: 20px;
-    cursor: pointer;
-    transition: transform 0.2s;
+.subtabla th {
+    font-weight: bold;
+    color: var(--text-muted);
 }
 
-td img.flecha:hover {
-    transform: scale(1.2) rotate(10deg);
+.subtabla tbody tr:hover {
+    background-color: var(--border-color);
 }
 
-/* --- ESTILOS DEL FORMULARIO (AGREGADOS) --- */
-
-.form-section {
-  margin-top: 30px; 
-}
-
-.form-group {
-  margin-bottom: 20px; 
-}
-
-.form-group label {
-  display: block; 
-  font-weight: 500;
-  margin-bottom: 8px;
-  color: #f0f0f0;
-}
-
-.form-group select,
-.form-group textarea {
-  width: 100%; 
-  padding: 12px;
-  background-color: #2a2a2a; 
-  border: 1px solid #444;
-  border-radius: 8px;
-  color: #f0f0f0; 
-  font-family: 'Roboto', sans-serif; 
-  font-size: 15px;
-  box-sizing: border-box; 
-}
-
-.form-group textarea::placeholder {
-  color: #777;
-}
-
-.form-group select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  
-  /* Flecha (apuntando hacia abajo) */
-  background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%207.5%20l5%205%20l5%20-5%22%20stroke%3D%22%239CA3AF%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E');
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 16px;
-  
-  /* Animación de rotación */
-  transition: transform 0.2s ease;
-  transform: rotate(0deg); 
-}
-
-.form-group select:focus {
-  /* Gira 180 grados al hacer clic */
-  transform: rotate(180deg);
-}
-
-.form-group select option {
-  background: #2a2a2a;
-  color: #f0f0f0;
-}
-
-.form-group textarea {
-  resize: vertical; 
-  min-height: 120px;
+/* 10. Mensaje de vacío */
+.text-center {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 24px;
 }

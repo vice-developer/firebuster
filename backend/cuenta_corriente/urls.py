@@ -1,7 +1,7 @@
 from django.urls import path
-from .views import ListaYCreaMovimiento, DetalleMovimiento
+from .views import MovimientoListCreateAPIView, MovimientoDetailAPIView
 
 urlpatterns = [
-    path('movimientos/', ListaYCreaMovimiento.as_view(), name='movimientos-lista'),
-    path('movimientos/<int:pk>/', DetalleMovimiento.as_view(), name='movimiento-detalle'),
+    path('', MovimientoListCreateAPIView.as_view(), name='movimientos-lista'),
+    path('<int:pk>/', MovimientoDetailAPIView.as_view(), name='movimiento-detalle'),
 ]

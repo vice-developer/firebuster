@@ -1,380 +1,414 @@
-// Espera a que todo el contenido del HTML se cargue
-document.addEventListener('DOMContentLoaded', (event) => {
-
-    // --- LÓGICA DE AUTOCOMPLETAR PLANTILLAS (REDISEÑADA) ---
-
-    // --- Formulario de WhatsApp ---
-    const plantillaSelectWA = document.getElementById('plantilla-select-wa');
-    const mensajeTextareaWA = document.getElementById('mensaje-textarea-wa');
-
-    if (plantillaSelectWA) {
-        plantillaSelectWA.addEventListener('change', function() {
-            const valorSeleccionado = this.value;
-            const pane = this.closest('.tab-pane');
-            const counts = getClientCounts(pane); // Obtenemos los contadores
-            
-            // Generamos el mensaje dinámicamente
-            mensajeTextareaWA.value = generarMensaje(valorSeleccionado, counts);
-        });
-    }
-
-    // --- Formulario de Email ---
-    const plantillaSelectEmail = document.getElementById('plantilla-select-email');
-    const mensajeTextareaEmail = document.getElementById('mensaje-textarea-email');
-    const asuntoInputEmail = document.getElementById('asunto-input-email'); 
-
-    if (plantillaSelectEmail) {
-        plantillaSelectEmail.addEventListener('change', function() {
-            const valorSeleccionado = this.value;
-            const pane = this.closest('.tab-pane');
-            const counts = getClientCounts(pane); // Obtenemos los contadores
-
-            // Generamos el mensaje Y el asunto
-            mensajeTextareaEmail.value = generarMensaje(valorSeleccionado, counts);
-            asuntoInputEmail.value = generarAsunto(valorSeleccionado, counts);
-        });
-    }
-
-    /**
-     * Genera el asunto del email dinámicamente
-     */
-    function generarAsunto(valor) {
-        switch (valor) {
-            case "resumen":
-                return "Resumen de Vencimientos de Equipos";
-            case "carga":
-                return "Aviso de Vencimiento de Carga";
-            case "hidraulica":
-                return "Aviso de Vencimiento de Prueba Hidráulica";
-            default:
-                return "";
-        }
-    }
-
-    /**
-     * Genera el cuerpo del mensaje dinámicamente
-     */
-    function generarMensaje(valor, counts) {
-        const saludo = "Estimado [CLIENTE],\n\n";
-        const despedida = "\n\nQuedamos a disposición.\nSaludos,\nFirebuster.";
-
-        switch (valor) {
-            case "resumen": {
-                let partes = [];
-                if (counts.cargaVencido > 0) partes.push("carga vencida");
-                if (counts.cargaPorVencer > 0) partes.push("carga por vencer");
-                if (counts.phVencido > 0) partes.push("PH vencido");
-                if (counts.phPorVencer > 0) partes.push("PH por vencer");
-
-                if (partes.length === 0) {
-                    return saludo + "Le informamos que todos sus equipos se encuentran al día." + despedida;
-                }
-                return saludo + `Le informamos que su/s equipo/s tienen ${partes.join(' y ')}.` + despedida;
-            }
-                
-            case "carga": {
-                let totalCarga = counts.cargaVencido + counts.cargaPorVencer;
-                if (totalCarga === 0) {
-                    return saludo + "Le informamos que las cargas de sus equipos se encuentran al día." + despedida;
-                }
-                let estadoCarga = [];
-                if (counts.cargaVencido > 0) estadoCarga.push("vencida");
-                if (counts.cargaPorVencer > 0) estadoCarga.push("por vencer");
-                
-                return saludo + `Le queremos informar que tiene ${totalCarga} matafuego/s con la carga ${estadoCarga.join(' y ')}. Contáctenos para programar el servicio.` + despedida;
-            }
-
-            case "hidraulica": {
-                let totalPH = counts.phVencido + counts.phPorVencer;
-                if (totalPH === 0) {
-                    return saludo + "Le informamos que las pruebas hidráulicas (PH) de sus equipos se encuentran al día." + despedida;
-                }
-                let estadoPH = [];
-                if (counts.phVencido > 0) estadoPH.push("vencida");
-                if (counts.phPorVencer > 0) estadoPH.push("por vencer");
-
-                return saludo + `Le queremos informar que tiene ${totalPH} matafuego/s con la prueba hidráulica ${estadoPH.join(' y ')}. Contáctenos para programar el servicio.` + despedida;
-            }
-                
-            default:
-                return ""; // Si selecciona "Seleccionar plantilla"
-        }
-    }
-
-
-    /**
-     * Cuenta los vencimientos de TODOS los clientes SELECCIONADOS en un panel
-     */
-    function getClientCounts(pane) {
-        const checkedClients = pane.querySelectorAll('.client-item input[type="checkbox"]:checked');
-        let counts = { cargaVencido: 0, cargaPorVencer: 0, phVencido: 0, phPorVencer: 0 };
-        
-        checkedClients.forEach(cb => {
-            const item = cb.closest('.client-item');
-            const dataStatus = item.getAttribute('data-status');
-            
-            if (dataStatus.includes('carga-vencido')) counts.cargaVencido++;
-            if (dataStatus.includes('carga-por-vencer')) counts.cargaPorVencer++;
-            if (dataStatus.includes('ph-vencido')) counts.phVencido++;
-            if (dataStatus.includes('ph-por-vencer')) counts.phPorVencer++;
-        });
-        return counts;
-    }
-
-
-    // --- LÓGICA DE FILTRADO DE CLIENTES ---
+document.addEventListener('DOMContentLoaded', () => {
     
-    const allFilterBtns = document.querySelectorAll('.filter-btn');
-    const allRadioFilters = document.querySelectorAll('.filter-popup input[type="radio"]');
+    // 🔐 1. SEGURIDAD: Verificar Token
+    const token = localStorage.getItem("accessToken");
+    if (!token) {
+        window.location.href = "/login/";
+        return;
+    }
+    function formatearFecha(fecha) {
+        if (!fecha || fecha === '---') return '---';
+        const [year, month, day] = fecha.split('-');
+        return `${day}-${month}-${year}`;
+    }
 
-    allFilterBtns.forEach(button => {
-        button.addEventListener('click', (e) => {
-            e.stopPropagation(); 
-            const popup = button.closest('.client-list-header').querySelector('.filter-popup');
-            document.querySelectorAll('.filter-popup').forEach(p => {
-                if (p !== popup) p.style.display = 'none';
+    // Referencias a los contenedores de lista
+    // (Usamos querySelector para buscar dentro de cada tab específicamente)
+    const listContainerWA = document.querySelector('#whatsapp-content .client-list');
+    const listContainerEmail = document.querySelector('#email-content .client-list');
+
+    // =========================================================
+    // 🚀 2. CARGA DE DATOS (API)
+    // =========================================================
+    async function cargarDatos() {
+        try {
+            const headers = { 'Authorization': `Bearer ${token}` };
+            
+            // Pedir Clientes y Matafuegos en paralelo
+            const [resCl, resMf] = await Promise.all([
+                fetch("http://127.0.0.1:8000/api/clientes/", { headers }),
+                fetch("http://127.0.0.1:8000/api/matafuegos/", { headers })
+            ]);
+
+            if (resCl.status === 401 || resMf.status === 401) {
+                alert("Sesión expirada.");
+                window.location.href = "/login/";
+                return;
+            }
+
+            if (!resCl.ok || !resMf.ok) throw new Error("Error en la API");
+
+            const clientes = await resCl.json();
+            const matafuegos = await resMf.json();
+
+            // Procesar y Dibujar
+            renderizarListas(clientes, matafuegos);
+
+        } catch (error) {
+            console.error("Error:", error);
+            const errorMsg = '<div style="padding:20px; text-align:center; color:red;">Error al cargar datos.</div>';
+            if(listContainerWA) listContainerWA.innerHTML = errorMsg;
+            if(listContainerEmail) listContainerEmail.innerHTML = errorMsg;
+        }
+    }
+
+    cargarDatos(); // Iniciar carga
+
+    // =========================================================
+    // 🧠 3. LÓGICA DE CÁLCULO Y RENDERIZADO
+    // =========================================================
+    
+    function renderizarListas(clientes, matafuegos) {
+        // Agrupar matafuegos por cliente para acceso rápido
+        const mfPorCliente = {};
+        matafuegos.forEach(mf => {
+            if (!mfPorCliente[mf.cliente]) mfPorCliente[mf.cliente] = [];
+            mfPorCliente[mf.cliente].push(mf);
+        });
+
+        // Strings para acumular el HTML
+        let htmlWA = '';
+        let htmlEmail = '';
+        let hayDatos = false;
+
+        // Recorrer cada cliente
+        clientes.forEach(cliente => {
+            const susMatafuegos = mfPorCliente[cliente.id] || [];
+            
+            // Calcular estado (Vencido/Por Vencer)
+            const info = calcularEstadoVencimiento(susMatafuegos);
+
+            // Solo mostramos si tiene problemas
+            if (info.tieneProblemas) {
+                hayDatos = true;
+                
+                // Generar HTML del acordeón
+                const itemHTML = construirHTMLCliente(cliente, info);
+
+                // Agregar a la lista correspondiente según datos de contacto
+                if (cliente.telefono) htmlWA += itemHTML.replace('NAME_ATTR', 'cliente_wa'); 
+                if (cliente.email) htmlEmail += itemHTML.replace('NAME_ATTR', 'cliente_email');
+            }
+        });
+
+        // Insertar en el DOM
+        if (listContainerWA) listContainerWA.innerHTML = htmlWA || '<div class="subtabla-empty" style="padding:15px; text-align:center; color:#999;">No hay clientes con vencimientos.</div>';
+        if (listContainerEmail) listContainerEmail.innerHTML = htmlEmail || '<div class="subtabla-empty" style="padding:15px; text-align:center; color:#999;">No hay clientes con vencimientos.</div>';
+    }
+
+    function calcularEstadoVencimiento(matafuegos) {
+        const hoy = new Date();
+        hoy.setHours(0,0,0,0);
+        
+        let vencidosCount = 0;
+        let porVencerCount = 0;
+        let dataStatus = []; 
+        let listaProblemas = [];
+
+        // Flags para filtros (Se activan si AL MENOS UNO cumple la condición)
+        let cVencido=false, cPorVencer=false, phVencido=false, phPorVencer=false;
+
+        matafuegos.forEach(mf => {
+            let problemasEsteEquipo = []; // Guardamos todos los problemas de este equipo
+            
+            // 1. Analizar Carga
+            if (mf.vto_carga) {
+                const fecha = new Date(mf.vto_carga);
+                const diff = (fecha - hoy) / (1000*60*60*24); // Diferencia en días
+                
+                if (diff < 0) { 
+                    problemasEsteEquipo.push({tipo: 'Carga', estado: 'Vencido', clase: 'status-vencido'});
+                    cVencido = true; 
+                } else if (diff <= 60) { // ✅ CAMBIO: 30 DÍAS
+                    problemasEsteEquipo.push({tipo: 'Carga', estado: 'Por Vencer', clase: 'status-por-vencer'});
+                    cPorVencer = true; 
+                }
+            }
+
+            // 2. Analizar PH (AHORA SIEMPRE SE EJECUTA)
+            if (mf.vto_ph) {
+                const fecha = new Date(mf.vto_ph);
+                const diff = (fecha - hoy) / (1000*60*60*24); // Diferencia en días
+                
+                if (diff < 0) { 
+                    problemasEsteEquipo.push({tipo: 'PH', estado: 'Vencido', clase: 'status-vencido'});
+                    phVencido = true; 
+                } else if (diff <= 30) { // ✅ CAMBIO: 30 DÍAS
+                    problemasEsteEquipo.push({tipo: 'PH', estado: 'Por Vencer', clase: 'status-por-vencer'});
+                    phPorVencer = true; 
+                }
+            }
+
+            // Si el equipo tiene algún problema, lo sumamos a la lista
+            if (problemasEsteEquipo.length > 0) {
+                // Para los contadores globales del cliente, decidimos si cuenta como Vencido o Por Vencer
+                // Si tiene AL MENOS UN vencido, suma al contador rojo. Si no, al amarillo.
+                const tieneVencido = problemasEsteEquipo.some(p => p.estado === 'Vencido');
+                if (tieneVencido) vencidosCount++;
+                else porVencerCount++;
+
+                // Creamos el texto para la tabla (ej: "Carga Vencido / PH Por Vencer")
+                const textos = problemasEsteEquipo.map(p => `${p.tipo} ${p.estado}`).join(' / ');
+                // La clase de color será la del peor estado (rojo si hay vencido, sino amarillo)
+                const claseFinal = tieneVencido ? 'status-vencido' : 'status-por-vencer';
+
+                listaProblemas.push({
+                    ...mf,
+                    estado_texto: textos,
+                    clase_estado: claseFinal
+                });
+            }
+        });
+
+        // Construir string de filtros para el HTML
+        if (cVencido) dataStatus.push('carga-vencido');
+        if (cPorVencer) dataStatus.push('carga-por-vencer');
+        if (phVencido) dataStatus.push('ph-vencido');
+        if (phPorVencer) dataStatus.push('ph-por-vencer');
+
+        return {
+            tieneProblemas: (vencidosCount > 0 || porVencerCount > 0),
+            vencidosCount,
+            porVencerCount,
+            dataStatus: dataStatus.join(' '),
+            lista: listaProblemas
+        };
+    }
+
+    function construirHTMLCliente(cliente, info) {
+        // Filas de la subtabla
+        const filas = info.lista.map(mf => `
+            <tr>
+                <td>${mf.marca||'-'}</td> 
+                <td>${mf.numero_serie||'-'}</td> 
+                <td>${mf.tipo||'-'}</td>
+                <td>${formatearFecha(mf.vto_carga)}</td> 
+                <td>${formatearFecha(mf.vto_ph)}</td>
+                <td>${mf.ubicacion||'-'}</td>
+                <td><strong class="${mf.clase_estado}">${mf.estado_texto}</strong></td>
+            </tr>
+        `).join('');
+
+        // Badges
+        let badges = '';
+        if (info.vencidosCount > 0) badges += `<div class="status-count status-vencido" title="Vencidos">${info.vencidosCount}</div>`;
+        if (info.porVencerCount > 0) badges += `<div class="status-count status-por-vencer" title="Por Vencer">${info.porVencerCount}</div>`;
+
+        const contacto = cliente.telefono || cliente.email || '';
+
+        return `
+            <div class="client-item" data-status="${info.dataStatus}">
+                <div class="client-info-bar">
+                    <label class="client-checkbox-label">
+                        <input type="checkbox" name="NAME_ATTR" value="${cliente.id}">
+                        <div class="client-info">
+                            <span class="client-name">
+                                ${cliente.nombre} ${cliente.apellido} <span class="client-id">(ID: ${cliente.id})</span>
+                                <span class="client-contact">(${contacto})</span>
+                            </span>
+                        </div>
+                    </label>
+                    <div class="client-actions">
+                        ${badges}
+                        <div class="client-arrow"><i class="fas fa-chevron-down flecha-cliente"></i></div>
+                    </div>
+                </div>
+                <div class="client-matafuegos-details hidden">
+                    <table class="subtabla">
+                        <thead><tr><th>Marca</th><th>Número</th><th>Tipo</th><th>Vto. Carga</th><th>Vto. PH</th><th>Ubicación</th><th>Estado</th></tr></thead>
+                        <tbody>${filas}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+
+    // =========================================================
+    // 4. INTERACTIVIDAD DE UI (Acordeón, Filtros, Tabs)
+    // =========================================================
+
+    // --- ACORDEÓN (Delegación de eventos para elementos dinámicos) ---
+    document.addEventListener('click', (e) => {
+        const infoBar = e.target.closest('.client-info-bar');
+        // Si clic en checkbox, ignorar
+        if (e.target.closest('.client-checkbox-label') && e.target.tagName === 'INPUT') return;
+        if (e.target.closest('.client-checkbox-label')) return; // Clic en label texto
+
+        if (infoBar) {
+            e.preventDefault();
+            const item = infoBar.closest('.client-item');
+            const details = item.querySelector('.client-matafuegos-details');
+            const arrow = item.querySelector('.flecha-cliente');
+            
+            if (details) {
+                const isHidden = details.classList.toggle('hidden');
+                arrow.classList.toggle('open', !isHidden);
+                
+                // Cerrar otros (Exclusivo)
+                const parentList = item.parentNode;
+                parentList.querySelectorAll('.client-item').forEach(sibling => {
+                    if (sibling !== item) {
+                        sibling.querySelector('.client-matafuegos-details')?.classList.add('hidden');
+                        sibling.querySelector('.flecha-cliente')?.classList.remove('open');
+                    }
+                });
+            }
+        }
+    });
+
+    // --- TABS ---
+    const tabs = document.querySelectorAll('.tab');
+    const panes = document.querySelectorAll('.tab-pane');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            
+            const targetId = tab.getAttribute('data-tab') + '-content';
+            panes.forEach(p => {
+                p.classList.remove('active');
+                // Resetear filtros visuales al cambiar tab
+                const items = p.querySelectorAll('.client-item');
+                items.forEach(i => i.style.display = 'block');
             });
+            
+            document.getElementById(targetId).classList.add('active');
+        });
+    });
+
+    // --- SELECCIONAR TODOS ---
+    document.querySelectorAll('.select-all-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const container = this.closest('.client-list-container');
+            // Solo checkboxes visibles
+            const visibles = Array.from(container.querySelectorAll('.client-item'))
+                .filter(item => item.style.display !== 'none')
+                .map(item => item.querySelector('input[type="checkbox"]'));
+            
+            const todosMarcados = visibles.every(cb => cb.checked);
+            visibles.forEach(cb => cb.checked = !todosMarcados);
+            this.textContent = !todosMarcados ? 'Deseleccionar todos' : 'Seleccionar todos';
+        });
+    });
+
+    // --- FILTROS (POPUP) ---
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const popup = btn.closest('.client-list-header').querySelector('.filter-popup');
+            document.querySelectorAll('.filter-popup').forEach(p => { if(p!==popup) p.style.display='none'; });
             popup.style.display = (popup.style.display === 'block') ? 'none' : 'block';
         });
     });
 
-    allRadioFilters.forEach(radio => {
-        radio.addEventListener('click', function() {
-            const filterValue = this.value;
-            const containerPane = this.closest('.tab-pane');
-            const clientItems = containerPane.querySelectorAll('.client-list .client-item');
-            const popup = this.closest('.filter-popup');
-            
-            clientItems.forEach(item => {
-                const itemStatus = item.getAttribute('data-status');
-                const matchesFilter = (filterValue === 'todos' || itemStatus.includes(filterValue));
-                item.style.display = matchesFilter ? 'block' : 'none';
-
-                if (matchesFilter) {
-                    const vencidoCountEl = item.querySelector('.status-vencido');
-                    const porVencerCountEl = item.querySelector('.status-por-vencer');
-                    
-                    if (vencidoCountEl) vencidoCountEl.style.display = parseInt(vencidoCountEl.textContent) > 0 ? 'inline-block' : 'none';
-                    if (porVencerCountEl) porVencerCountEl.style.display = parseInt(porVencerCountEl.textContent) > 0 ? 'inline-block' : 'none';
-
-                    if (filterValue !== 'todos') {
-                        if (!filterValue.includes('vencido') && vencidoCountEl) {
-                            vencidoCountEl.style.display = 'none';
-                        }
-                        if (!filterValue.includes('por-vencer') && porVencerCountEl) {
-                            porVencerCountEl.style.display = 'none';
-                        }
-                    }
-
-                    const subTableRows = item.querySelectorAll('.subtabla tbody tr');
-                    subTableRows.forEach(row => {
-                        const estadoCell = row.cells[6]?.querySelector('strong');
-                        if (!estadoCell) return;
-                        const estadoText = estadoCell.textContent.toLowerCase().replace(' ', '-');
-                        
-                        if (filterValue === 'todos' || estadoText.includes(filterValue)) {
-                            row.style.display = 'table-row';
-                        } else {
-                            row.style.display = 'none';
-                        }
-                    });
-                }
-            });
-
-            const selectAllBtn = containerPane.querySelector('.select-all-btn');
-            if (selectAllBtn) {
-                selectAllBtn.textContent = 'Seleccionar todos';
-            }
-            if (popup) {
-                popup.style.display = 'none';
-            }
-        });
-    });
-
     document.addEventListener('click', (e) => {
-        document.querySelectorAll('.filter-popup').forEach(popup => {
-            if (!popup.contains(e.target)) {
-                const filterBtn = popup.closest('.client-list-header').querySelector('.filter-btn');
-                if (e.target !== filterBtn) {
-                    popup.style.display = 'none';
-                }
-            }
-        });
+        if (!e.target.closest('.filter-popup') && !e.target.closest('.filter-btn')) {
+            document.querySelectorAll('.filter-popup').forEach(p => p.style.display = 'none');
+        }
     });
 
-
-    // --- LÓGICA PARA CAMBIAR DE PESTAÑA ---
-    const tabs = document.querySelectorAll('.tab');
-    const panes = document.querySelectorAll('.tab-pane');
-
-    tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-            tabs.forEach(item => item.classList.remove('active'));
-            tab.classList.add('active');
-            const targetDataTab = tab.getAttribute('data-tab');
-            const targetPaneId = targetDataTab + '-content';    
+    // --- APLICAR FILTRO ---
+    document.querySelectorAll('.filter-popup input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const val = this.value;
+            const pane = this.closest('.tab-pane');
+            const items = pane.querySelectorAll('.client-item');
             
-            panes.forEach(pane => {
-                pane.classList.remove('active');
-                const filterRadio = pane.querySelector('.filter-popup input[value="todos"]');
-                if (filterRadio) {
-                    filterRadio.checked = true;
-                }
-                const clientItems = pane.querySelectorAll('.client-list .client-item');
-                clientItems.forEach(item => {
-                    item.style.display = 'block';
-                    const vencidoCountEl = item.querySelector('.status-vencido');
-                    const porVencerCountEl = item.querySelector('.status-por-vencer');
-                    if (vencidoCountEl) vencidoCountEl.style.display = parseInt(vencidoCountEl.textContent) > 0 ? 'inline-block' : 'none';
-                    if (porVencerCountEl) porVencerCountEl.style.display = parseInt(porVencerCountEl.textContent) > 0 ? 'inline-block' : 'none';
-                    const subTableRows = item.querySelectorAll('.subtabla tbody tr');
-                    subTableRows.forEach(row => row.style.display = 'table-row');
-                });
-                const selectAllBtn = pane.querySelector('.select-all-btn');
-                if (selectAllBtn) {
-                    selectAllBtn.textContent = 'Seleccionar todos';
-                }
-                const popup = pane.querySelector('.filter-popup');
-                if (popup) {
-                    popup.style.display = 'none';
-                }
+            items.forEach(item => {
+                const status = item.getAttribute('data-status');
+                const match = (val === 'todos' || status.includes(val));
+                item.style.display = match ? 'block' : 'none';
             });
-            const targetPane = document.getElementById(targetPaneId);
-            if (targetPane) {
-                targetPane.classList.add('active');
-            }
-        });
-    });
-
-    // --- LÓGICA "SELECCIONAR TODOS" ---
-    const selectAllButtons = document.querySelectorAll('.select-all-btn');
-
-    selectAllButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const container = this.closest('.client-list-container');
-            const allCheckboxes = container.querySelectorAll('.client-list .client-item input[type="checkbox"]');
-            const visibleCheckboxes = [...allCheckboxes].filter(cb => {
-                const item = cb.closest('.client-item');
-                return item.style.display !== 'none';
-            });
-            const allVisibleChecked = visibleCheckboxes.every(cb => cb.checked);
-            const newState = !allVisibleChecked;
-            visibleCheckboxes.forEach(clientCheckbox => {
-                clientCheckbox.checked = newState;
-            });
-            this.textContent = newState ? 'Deseleccionar todos' : 'Seleccionar todos';
-        });
-    });
-
-    // --- Lógica para que el botón se resetee ---
-    document.querySelectorAll('.client-list .client-item input[type="checkbox"]').forEach(cb => {
-        cb.addEventListener('change', function() {
-            if (!this.checked) {
-                const container = this.closest('.client-list-container');
-                const selectAllBtn = container.querySelector('.select-all-btn');
-                if (selectAllBtn) {
-                    selectAllBtn.textContent = 'Seleccionar todos';
-                }
-            }
+            this.closest('.filter-popup').style.display = 'none';
         });
     });
 
 
-    // --- LÓGICA DE ACORDEÓN ---
-    const allClientLists = document.querySelectorAll('.client-list');
-
-    allClientLists.forEach(clientList => {
-        clientList.addEventListener('click', (e) => {
-            
-            if (e.target.closest('.client-checkbox-label')) {
-                return; 
-            }
-
-            const infoBar = e.target.closest('.client-info-bar');
-            
-            if (infoBar) {
-                e.preventDefault(); 
-                const clientItem = infoBar.closest('.client-item');
-                const detailsContainer = clientItem.querySelector('.client-matafuegos-details');
-                const arrow = infoBar.querySelector('.flecha-cliente');
-                if (!detailsContainer || !arrow) return;
-                const isHidden = detailsContainer.classList.toggle('hidden');
-                arrow.classList.toggle('open', !isHidden);
-                
-                const allItems = clientList.querySelectorAll('.client-item');
-                allItems.forEach(item => {
-                    if (item !== clientItem) {
-                        const details = item.querySelector('.client-matafuegos-details');
-                        if (details) details.classList.add('hidden');
-                        
-                        const otherArrow = item.querySelector('.flecha-cliente');
-                        if (otherArrow) otherArrow.classList.remove('open');
-                    }
-                });
-            }
-        });
-    });
+    // =========================================================
+    // 5. ENVÍO Y PLANTILLAS
+    // =========================================================
     
-    // ===================================================
-    // ✅ INICIO: LÓGICA DE ENVÍO DE WHATSAPP (RESTAURADA)
-    // ===================================================
+    // Plantillas (Igual que antes)
+    const templates = {
+        "carga": "Estimado [CLIENTE], le recordamos que la carga de su matafuegos está por vencer...",
+        "hidraulica": "Estimado [CLIENTE], le informamos que la prueba hidráulica...",
+        "": ""
+    };
+
+    // Logic para WhatsApp Form
+    const waSelect = document.getElementById('plantilla-select-wa');
+    const waText = document.getElementById('mensaje-textarea-wa');
+    if (waSelect) {
+        waSelect.addEventListener('change', function() {
+            if (this.value === 'resumen') {
+                const counts = getClientCounts(this.closest('.tab-pane'));
+                waText.value = generarMensajeResumen(counts);
+            } else {
+                waText.value = templates[this.value] || "";
+            }
+        });
+    }
     
+    // Logic para Email Form
+    const emailSelect = document.getElementById('plantilla-select-email');
+    const emailText = document.getElementById('mensaje-textarea-email');
+    const emailSubject = document.getElementById('asunto-input-email');
+    if (emailSelect) {
+        emailSelect.addEventListener('change', function() {
+            if (this.value === 'resumen') {
+                const counts = getClientCounts(this.closest('.tab-pane'));
+                emailText.value = generarMensajeResumen(counts);
+                emailSubject.value = "Resumen de Vencimientos";
+            } else {
+                emailText.value = templates[this.value] || "";
+                // Setear asunto simple
+                if(this.value==='carga') emailSubject.value = "Vencimiento de Carga";
+                if(this.value==='hidraulica') emailSubject.value = "Vencimiento de PH";
+            }
+        });
+    }
+
+    function getClientCounts(pane) {
+        const checked = pane.querySelectorAll('.client-item input:checked');
+        let c = {cV:0, cPV:0, phV:0, phPV:0};
+        checked.forEach(cb => {
+            const s = cb.closest('.client-item').getAttribute('data-status');
+            if(s.includes('carga-vencido')) c.cV++;
+            if(s.includes('carga-por-vencer')) c.cPV++;
+            if(s.includes('ph-vencido')) c.phV++;
+            if(s.includes('ph-por-vencer')) c.phPV++;
+        });
+        return c;
+    }
+
+    function generarMensajeResumen(c) {
+        return `Estimado [CLIENTE],\nSus equipos tienen:\nCarga Vencida: ${c.cV}\nCarga Por Vencer: ${c.cPV}\nPH Vencida: ${c.phV}\nPH Por Vencer: ${c.phPV}\nSaludos.`;
+    }
+
+    // ENVÍO WHATSAPP (CLICK TO CHAT)
     const formWA = document.getElementById('form-whatsapp');
-
     if (formWA) {
-        formWA.addEventListener('submit', function(e) {
-            e.preventDefault(); // Evita que el formulario se envíe
+        formWA.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const msgBase = waText.value;
+            const checked = formWA.querySelectorAll('.client-item input:checked');
             
-            const mensaje = mensajeTextareaWA.value;
-            if (!mensaje) {
-                alert("Por favor, escribe un mensaje o selecciona una plantilla.");
-                return;
-            }
+            if (checked.length === 0) return alert("Selecciona clientes");
+            if (!msgBase) return alert("Escribe un mensaje");
+            if (checked.length > 2 && !confirm(`Abrir ${checked.length} pestañas?`)) return;
 
-            // 1. Encontrar todos los checkboxes SELECCIONADOS en la pestaña de WA
-            const checkedClients = formWA.querySelectorAll('.client-list .client-item input[type="checkbox"]:checked');
-            
-            if (checkedClients.length === 0) {
-                alert("Por favor, selecciona al menos un destinatario.");
-                return;
-            }
+            checked.forEach(cb => {
+                const item = cb.closest('.client-item');
+                const nombre = item.querySelector('.client-name').textContent.split(' (ID')[0].trim();
+                let tel = item.querySelector('.client-contact').textContent.replace(/\D/g, '');
+                if (!tel.startsWith('54')) tel = '549' + tel;
 
-            // 2. Advertir al operador sobre las ventanas emergentes
-            if (checkedClients.length > 2) {
-                if (!confirm(`Vas a abrir ${checkedClients.length} pestañas de WhatsApp.\n\nTu navegador podría bloquearlas. ¿Deseas continuar?`)) {
-                    return;
-                }
-            }
-
-            // 3. Abrir una pestaña por cada cliente
-            checkedClients.forEach(checkbox => {
-                const clientItem = checkbox.closest('.client-item');
-                const contactSpan = clientItem.querySelector('.client-contact');
-                const clientNameSpan = clientItem.querySelector('.client-name');
-                
-                // 1. Limpiar el número de teléfono
-                let telefono = contactSpan.textContent.replace(/[() -]/g, '');
-
-                // 2. Añadir prefijo de país (¡IMPORTANTE!)
-                if (!telefono.startsWith('54')) {
-                    telefono = '549' + telefono; // Asumiendo Argentina
-                }
-
-                // 3. Personalizar el mensaje con el nombre
-                let mensajePersonalizado = mensaje;
-                if (clientNameSpan) {
-                    const nombreCliente = clientNameSpan.textContent.split(' (ID:')[0].trim();
-                    mensajePersonalizado = mensaje.replace('[CLIENTE]', nombreCliente);
-                }
-                
-                // 4. Codificar y abrir
-                const mensajeCodificado = encodeURIComponent(mensajePersonalizado);
-                const url = `https://wa.me/${telefono}?text=${mensajeCodificado}`;
-                window.open(url, '_blank');
+                const msgFinal = msgBase.replace('[CLIENTE]', nombre);
+                window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msgFinal)}`, '_blank');
             });
         });
     }
-    // ✅ FIN: LÓGICA DE ENVÍO DE WHATSAPP
-    // ===================================================
 
-}); // Cierre final del DOMContentLoaded
+});

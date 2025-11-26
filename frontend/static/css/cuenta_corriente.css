@@ -1,93 +1,412 @@
-body {
-    margin: 0;
-    padding: 0;
-    font-family: 'Roboto', sans-serif;
-    color: #fff;
-    background: url('../images/fondo.jpg') no-repeat center center;
-    background-size: cover;
-    background-attachment: fixed;
-    min-height: 100vh;
-}
-
-h1 {
-    margin-bottom: 20px;
-    padding-left: 20px;
-}
-
-/* Contenedor general de las cards */
+/* --- Estilos Cards de Resumen --- */
 .card-container {
     display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 4 cards por fila, sin espacio extra */
-    gap: 10px; /* opcional */
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
     margin: 25px;
 }
 
-/* Media queries para tablets */
 @media (max-width: 992px) {
     .card-container {
-        grid-template-columns: repeat(2, 1fr); /* 2 cards por fila */
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-/* Media queries para móviles */
 @media (max-width: 600px) {
     .card-container {
-        grid-template-columns: 1fr; /* 1 card por fila */
+        grid-template-columns: 1fr;
     }
 }
 
-/* Cada card */
-.card {                   
-    background: #1e1e1e;
-    padding: 5px 15px 0 15px;
-    height: 120px;
+/* --- Estilo de CADA Card --- */
+.card {
+    background: var(--bg-card); /* ✅ Variable */
+    padding: 20px;
     border-radius: 10px;
     text-align: left;
-    color: #fff;
+    color: var(--text-main);    /* ✅ Variable */
     box-sizing: border-box;
     position: relative;
-}
-/* Título dentro de la card */
-.card h2 {
-    font-size: 16px;
-    margin-bottom: 10px;
-    color: #ccc;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 1px solid var(--border-color); /* ✅ Borde sutil */
 }
 
-/* Número principal */
+.card h2 {
+    font-size: 16px;
+    margin: 0 0 10px 0;
+    color: var(--text-muted); /* ✅ Variable */
+}
+
 .card p {
     font-size: 32px;
     font-weight: bold;
-    margin: 0 0 10px 0;
+    margin: 0 0 5px 0;
 }
 
-/* Íconos en la esquina superior derecha */
 .card-icon {
     position: absolute;
-    top: 15px;
+    top: 20px;
     right: 20px;
     font-size: 22px;
 }
+.ingresos-icon i { color: #00ff00; }
+.gastos-icon i { color: #fe0000; }
+.balance-icon i { color: #3399ff; }
+.card .green { color: #00ff00; }
+.card .red { color: #ff0000; }
 
-/* Colores de los íconos */
-.ingresos-icon i {
-    color: #00ff00; /* verde */
+
+/* --- Estilos de la Planilla (Tabs, Botones, Tabla) --- */
+.gestion-container {
+    background-color: var(--bg-card); /* ✅ Variable */
+    padding: 20px;
+    border-radius: 12px;
+    margin: 0 25px 25px 25px;
+    border: 1px solid var(--border-color);
+    
+    /* ✅ Organización Vertical Estricta */
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-.gastos-icon i {
-    color: #fe0000; /* rojo */
+.gestion-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between; /* Extremos opuestos */
+    align-items: center; /* Centrado vertical */
+    margin: 0;
 }
 
-.balance-icon i {
-    color: #3399ff; /* celeste */
+.tabs {
+    display: flex;
+    gap: 8px;
 }
 
-/* Colores dinámicos del número */
-.card .green { 
-    color: #00ff00; 
+.tab {
+    padding: 8px 16px;
+    cursor: pointer;
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    border-radius: 6px;
+    font-size: 0.9em;
+    transition: background-color 0.2s, border-color 0.2s;
 }
 
-.card .red { 
-    color: #ff0000; 
+.tab:hover {
+    background-color: var(--border-color);
 }
 
+.tab.active {
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+    color: #fff;
+    font-weight: bold;
+}
+
+/* Botones */
+.header-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-primary {
+    background-color: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s;
+}
+.btn-primary:hover { background-color: #c00; }
+
+.btn-secondary {
+    background-color: var(--bg-secondary);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.btn-secondary:hover { background-color: var(--border-color); }
+
+/* --- Barra de Filtros --- */
+.filter-bar {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    padding: 15px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-sizing: border-box;
+}
+
+.date-inputs {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.input-group label {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+
+.input-group input[type="date"] {
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+    color: var(--text-main);
+}
+
+.quick-filters {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-filter {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background 0.2s;
+}
+.btn-filter:hover { background-color: var(--border-color); }
+
+/* --- Tabla --- */
+.tabla-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--bg-card);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead th {
+    background-color: var(--bg-secondary);
+    padding: 12px 15px;
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-color);
+}
+
+tbody tr:nth-child(even) {
+    background-color: var(--bg-secondary);
+}
+
+tbody td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-main);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.text-right { text-align: right; }
+.text-center { text-align: center; color: var(--text-muted); padding: 24px; }
+.tipo-ingreso { color: #28a745; }
+.tipo-gasto { color: #dc3545; }
+.monto-ingreso { color: #28a745; font-weight: bold; }
+.monto-gasto { color: #dc3545; font-weight: bold; }
+
+.btn-delete {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 5px;
+}
+.btn-delete:hover { color: #e60000; }
+
+/* --- Modal --- */
+.modal {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal.hidden { display: none; }
+
+.form-card {
+    background-color: var(--bg-card);
+    padding: 30px;
+    border-radius: 12px;
+    width: 550px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+}
+
+.form-card h2 {
+    margin-top: 0;
+    margin-bottom: 5px;
+    font-size: 24px;
+    color: var(--text-main);
+}
+.form-card p {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+.form-group { margin-bottom: 15px; }
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: var(--text-main);
+}
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: none;
+    background-color: var(--bg-secondary);
+    color: var(--text-main);
+    box-sizing: border-box;
+}
+.form-group-inline {
+    display: flex;
+    gap: 10px;
+}
+.form-group-inline .form-group { width: 100%; }
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+
+/* =========================================
+   🖨️ ESTILOS DE IMPRESIÓN (PDF)
+   ========================================= */
+@media print {
+    body {
+        background: none !important;
+        background-color: #fff !important;
+        color: #000 !important;
+        min-height: auto !important;
+    }
+
+    /* Ocultar elementos */
+    .nav, .header-container, .tabs, .btn-primary, .btn-secondary, 
+    .modal, .text-right button, th:last-child, td:last-child, 
+    .quick-filters {
+        display: none !important;
+    }
+
+    /* Contenedores limpios */
+    .container, .card-container, .gestion-container {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    /* Tarjetas de Resumen para papel */
+    .card-container {
+        display: flex !important;
+        justify-content: space-between;
+        margin-bottom: 20px !important;
+        gap: 20px;
+    }
+    .card {
+        border: 1px solid #ccc !important;
+        background-color: #fff !important;
+        color: #000 !important;
+        flex: 1;
+        padding: 10px !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+    }
+    .card h2 { color: #666 !important; font-size: 12px !important; }
+    .card p { font-size: 18px !important; margin-bottom: 0 !important; color: #000 !important; }
+    .card-icon { display: none; }
+
+    /* Barra de Filtros simple */
+    .filter-bar {
+        background-color: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        margin-bottom: 10px !important;
+        justify-content: flex-start !important;
+    }
+    .input-group input[type="date"] {
+        border: none !important;
+        background: none !important;
+        color: #000 !important;
+        padding: 0 !important;
+    }
+    .input-group label {
+        color: #000 !important;
+        font-weight: bold;
+    }
+
+    /* Tabla limpia */
+    .tabla-container { border: none !important; overflow: visible !important; }
+    table { width: 100% !important; font-size: 10pt !important; }
+    thead th {
+        background-color: #eee !important;
+        color: #000 !important;
+        border-bottom: 2px solid #000 !important;
+    }
+    tbody td {
+        border-bottom: 1px solid #ccc !important;
+        color: #000 !important;
+    }
+    .tipo-ingreso, .monto-ingreso, .tipo-gasto, .monto-gasto { color: #000 !important; }
+    
+    .gestion-container::before {
+        content: "Reporte de Caja - Firebuster";
+        display: block;
+        font-size: 20pt;
+        font-weight: bold;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+}
