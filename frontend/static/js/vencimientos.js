@@ -7,6 +7,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    function formatearFecha(fecha) {
+        if (!fecha || fecha === '---') return '---';
+        const [year, month, day] = fecha.split('-');
+        return `${day}-${month}-${year}`;
+    }
+
     const containerPorVencer = document.getElementById('list-por-vencer');
     const containerVencidos = document.getElementById('list-vencidos');
 
@@ -115,8 +121,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function construirClienteHTML(cliente, listaMatafuegos) {
         const filas = listaMatafuegos.map(mf => `
             <tr>
-                <td>${mf.marca||'-'}</td> <td>${mf.numero_serie||'-'}</td> <td>${mf.tipo||'-'}</td>
-                <td>${mf.vto_carga||'-'}</td> <td>${mf.vto_ph||'-'}</td> <td>${mf.ubicacion||'-'}</td>
+                <td>${mf.marca||'-'}</td> 
+                <td>${mf.numero_serie||'-'}</td> 
+                <td>${mf.tipo||'-'}</td>
+                <td>${formatearFecha(mf.vto_carga)}</td> 
+                <td>${formatearFecha(mf.vto_ph)}</td>
+                <td>${mf.ubicacion||'-'}</td>
                 <td><strong class="${mf.clase_estado}">${mf.estado_texto}</strong></td>
             </tr>
         `).join('');

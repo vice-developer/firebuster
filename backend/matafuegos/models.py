@@ -16,7 +16,7 @@ class Matafuego(models.Model):
     
     # Número de serie: Opcional, pero si existe debe ser único.
     # Usamos null=True para permitir múltiples matafuegos sin número.
-    numero_serie = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    numero_serie = models.CharField(max_length=100, null=True, blank=True)
     
     # Datos técnicos opcionales
     fecha_fabricacion = models.IntegerField(null=True, blank=True)
@@ -38,6 +38,10 @@ class Matafuego(models.Model):
 
     objects = ActivoManager()
     todos = models.Manager()
-
+    
+    class Meta:
+        # Esto dice: La pareja (cliente, numero_serie) debe ser única.
+        unique_together = ('cliente', 'numero_serie')
+        
     def __str__(self):
         return f"{self.marca} - {self.numero_serie}"

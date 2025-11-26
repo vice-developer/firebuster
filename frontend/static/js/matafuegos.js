@@ -7,7 +7,11 @@ document.addEventListener("DOMContentLoaded", function () {
         window.location.href = "/login/";
         return;
     }
-
+    function formatearFecha(fecha) {
+        if (!fecha || fecha === '---') return '---';
+        const [year, month, day] = fecha.split('-');
+        return `${day}-${month}-${year}`;
+    }
     // --- Referencias globales
     let allClientes = [];
     let allMatafuegos = [];
@@ -140,11 +144,17 @@ document.addEventListener("DOMContentLoaded", function () {
                     // Formatear fechas a DD/MM/YYYY si es necesario, o dejar YYYY-MM-DD
                     return `
                         <tr data-matafuego-id="${mfId}">
-                            <td>${mf.marca||'-'}</td> <td>${mf.numero_serie||'-'}</td> <td>${mf.tipo||'-'}</td>
-                            <td>${mf.kilos||'-'}</td> <td>${mf.fecha_fabricacion||'-'}</td>
-                            <td>${mf.fecha_carga||'-'}</td> <td>${mf.vto_carga||'-'}</td>
-                            <td>${mf.fecha_ph||'-'}</td> <td>${mf.vto_ph||'-'}</td>
+                            <td>${mf.marca||'-'}</td> 
+                            <td>${mf.numero_serie||'-'}</td> 
+                            <td>${mf.tipo||'-'}</td>
+                            <td>${mf.kilos||'-'}</td> 
+                            <td>${mf.fecha_fabricacion||'-'}</td> 
+                            <td>${formatearFecha(mf.fecha_carga)}</td> 
+                            <td>${formatearFecha(mf.vto_carga)}</td> 
+                            <td>${formatearFecha(mf.fecha_ph)}</td> 
+                            <td>${formatearFecha(mf.vto_ph)}</td>
                             <td>${mf.ubicacion||'-'}</td>
+
                             <td class="subtabla-actions">
                                 <i class="fas fa-pencil-alt action-edit" data-id="${mfId}" title="Editar"></i>
                                 <i class="fas fa-trash-alt action-delete" data-id="${mfId}" title="Eliminar"></i>
@@ -220,7 +230,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 
                 // (Opcional) Deshabilitamos el dropdown para que no lo cambien por error
                 // ya que estamos agregando a UN cliente específico.
-                clienteDropdown.disabled = true; 
+                clienteDropdown.disabled = false; 
             }
             
             modal.classList.remove("hidden");
@@ -270,7 +280,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // ===============================================
     // 4. LÓGICA DEL FORMULARIO (CREAR / EDITAR)
     // ===============================================
-    if (cancelBtn && modal) {
+if (cancelBtn && modal) {
         cancelBtn.addEventListener("click", () => {
             modal.classList.add("hidden");
             resetModalToCreateMode();
@@ -282,9 +292,17 @@ document.addEventListener("DOMContentLoaded", function () {
             e.preventDefault();
             const formData = new FormData(form);
             const data = Object.fromEntries(formData.entries());
+            
             // Limpieza de vacíos
             for (const key in data) { if (data[key] === "") delete data[key]; }
             
+            // ✅ CORRECCIÓN AQUÍ: Recuperar el ID del cliente si el select está disabled
+            // (Porque los inputs disabled no se incluyen en FormData automáticamente)
+            const selectCliente = form.querySelector("#cliente");
+            if (selectCliente && selectCliente.disabled) {
+                data.cliente = selectCliente.value;
+            }
+
             const editId = form.dataset.editId;
             let url = "http://127.0.0.1:8000/api/matafuegos/";
             let method = "POST";
@@ -292,11 +310,6 @@ document.addEventListener("DOMContentLoaded", function () {
             if (editId) {
                 url = `http://127.0.0.1:8000/api/matafuegos/${editId}/`;
                 method = "PUT";
-                // ✅ CRUCIAL: Recuperar el ID del cliente si el select está disabled
-                const selectCliente = form.querySelector("#cliente");
-                if (selectCliente && selectCliente.disabled) {
-                    data.cliente = selectCliente.value;
-                }
             }
             
             try {

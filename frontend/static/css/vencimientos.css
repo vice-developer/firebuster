@@ -1,6 +1,6 @@
 /* Contenedor Principal */
 .container {
-    max-width: 1500px;
+    /* max-width: 1500px;*/
     margin: 20px;
     background: var(--bg-card); /* ✅ Variable */
     padding: 20px;
@@ -42,9 +42,10 @@ p {
 }
 
 .tab.active {
-    background-color: var(--accent-red); /* ✅ Variable */
-    border-color: var(--accent-red);
-    color: #fff;
+    background-color: transparent; /* Fondo transparente (o usa var(--bg-card)) */
+    border: 2px solid var(--accent-red); /* Borde Rojo */
+    color: var(--accent-red); /* Texto Rojo para que combine */
+    font-weight: bold;
 }
 
 .tab:not(.active):hover {

@@ -203,7 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
         delete form.dataset.editId;
         
         modalTitle.textContent = "Nuevo Cliente";
-        modalSubmitBtn.textContent = "Agregar Cliente +";
+        modalSubmitBtn.textContent = "Aceptar";
     }
 
     function handleEditCliente(clienteId) {

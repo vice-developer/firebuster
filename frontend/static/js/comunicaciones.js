@@ -6,6 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = "/login/";
         return;
     }
+    function formatearFecha(fecha) {
+        if (!fecha || fecha === '---') return '---';
+        const [year, month, day] = fecha.split('-');
+        return `${day}-${month}-${year}`;
+    }
 
     // Referencias a los contenedores de lista
     // (Usamos querySelector para buscar dentro de cada tab específicamente)
@@ -97,46 +102,65 @@ document.addEventListener('DOMContentLoaded', () => {
         
         let vencidosCount = 0;
         let porVencerCount = 0;
-        let dataStatus = []; // Array para las clases de filtro
+        let dataStatus = []; 
         let listaProblemas = [];
 
-        // Flags para filtros
+        // Flags para filtros (Se activan si AL MENOS UNO cumple la condición)
         let cVencido=false, cPorVencer=false, phVencido=false, phPorVencer=false;
 
         matafuegos.forEach(mf => {
-            let problema = null;
-            let tipo = '';
-
-            // Analizar Carga
+            let problemasEsteEquipo = []; // Guardamos todos los problemas de este equipo
+            
+            // 1. Analizar Carga
             if (mf.vto_carga) {
                 const fecha = new Date(mf.vto_carga);
-                // Sumamos 1 día para compensar zona horaria si es necesario, o usamos UTC
-                const diff = (fecha - hoy) / (1000*60*60*24);
-                if (diff < 0) { problema = 'Vencido'; tipo='Carga'; cVencido=true; }
-                else if (diff <= 60) { problema = 'Por Vencer'; tipo='Carga'; cPorVencer=true; }
+                const diff = (fecha - hoy) / (1000*60*60*24); // Diferencia en días
+                
+                if (diff < 0) { 
+                    problemasEsteEquipo.push({tipo: 'Carga', estado: 'Vencido', clase: 'status-vencido'});
+                    cVencido = true; 
+                } else if (diff <= 60) { // ✅ CAMBIO: 30 DÍAS
+                    problemasEsteEquipo.push({tipo: 'Carga', estado: 'Por Vencer', clase: 'status-por-vencer'});
+                    cPorVencer = true; 
+                }
             }
 
-            // Analizar PH (si no tiene problema de carga ya detectado en este loop simple)
-            // Nota: Un matafuego puede tener AMBOS vencidos. Aquí simplificamos mostrando uno por fila.
-            if (!problema && mf.vto_ph) {
+            // 2. Analizar PH (AHORA SIEMPRE SE EJECUTA)
+            if (mf.vto_ph) {
                 const fecha = new Date(mf.vto_ph);
-                const diff = (fecha - hoy) / (1000*60*60*24);
-                if (diff < 0) { problema = 'Vencido'; tipo='PH'; phVencido=true; }
-                else if (diff <= 60) { problema = 'Por Vencer'; tipo='PH'; phPorVencer=true; }
+                const diff = (fecha - hoy) / (1000*60*60*24); // Diferencia en días
+                
+                if (diff < 0) { 
+                    problemasEsteEquipo.push({tipo: 'PH', estado: 'Vencido', clase: 'status-vencido'});
+                    phVencido = true; 
+                } else if (diff <= 30) { // ✅ CAMBIO: 30 DÍAS
+                    problemasEsteEquipo.push({tipo: 'PH', estado: 'Por Vencer', clase: 'status-por-vencer'});
+                    phPorVencer = true; 
+                }
             }
 
-            if (problema) {
-                if (problema === 'Vencido') vencidosCount++;
+            // Si el equipo tiene algún problema, lo sumamos a la lista
+            if (problemasEsteEquipo.length > 0) {
+                // Para los contadores globales del cliente, decidimos si cuenta como Vencido o Por Vencer
+                // Si tiene AL MENOS UN vencido, suma al contador rojo. Si no, al amarillo.
+                const tieneVencido = problemasEsteEquipo.some(p => p.estado === 'Vencido');
+                if (tieneVencido) vencidosCount++;
                 else porVencerCount++;
+
+                // Creamos el texto para la tabla (ej: "Carga Vencido / PH Por Vencer")
+                const textos = problemasEsteEquipo.map(p => `${p.tipo} ${p.estado}`).join(' / ');
+                // La clase de color será la del peor estado (rojo si hay vencido, sino amarillo)
+                const claseFinal = tieneVencido ? 'status-vencido' : 'status-por-vencer';
 
                 listaProblemas.push({
                     ...mf,
-                    estado_texto: `${tipo} ${problema}`,
-                    clase_estado: problema === 'Vencido' ? 'status-vencido' : 'status-por-vencer'
+                    estado_texto: textos,
+                    clase_estado: claseFinal
                 });
             }
         });
 
+        // Construir string de filtros para el HTML
         if (cVencido) dataStatus.push('carga-vencido');
         if (cPorVencer) dataStatus.push('carga-por-vencer');
         if (phVencido) dataStatus.push('ph-vencido');
@@ -155,8 +179,12 @@ document.addEventListener('DOMContentLoaded', () => {
         // Filas de la subtabla
         const filas = info.lista.map(mf => `
             <tr>
-                <td>${mf.marca||'-'}</td> <td>${mf.numero_serie||'-'}</td> <td>${mf.tipo||'-'}</td>
-                <td>${mf.vto_carga||'-'}</td> <td>${mf.vto_ph||'-'}</td> <td>${mf.ubicacion||'-'}</td>
+                <td>${mf.marca||'-'}</td> 
+                <td>${mf.numero_serie||'-'}</td> 
+                <td>${mf.tipo||'-'}</td>
+                <td>${formatearFecha(mf.vto_carga)}</td> 
+                <td>${formatearFecha(mf.vto_ph)}</td>
+                <td>${mf.ubicacion||'-'}</td>
                 <td><strong class="${mf.clase_estado}">${mf.estado_texto}</strong></td>
             </tr>
         `).join('');

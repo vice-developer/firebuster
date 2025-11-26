@@ -1,12 +1,12 @@
 from django.contrib import admin
 from django.urls import path, include
-
-# ✅ 1. Importamos la vista de login del frontend
+from django.shortcuts import redirect
 from usuarios.views import login_login 
+from django.views.generic.base import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-
+    path('', lambda request: redirect('login', permanent=False)),
     # ✅ 2. Agregamos la ruta DIRECTA para /login/
     path('login/', login_login, name='login'),
 
@@ -17,4 +17,5 @@ urlpatterns = [
     path('cuenta_corriente/', include('cuenta_corriente.urls')),
     path('vencimientos/', include('vencimientos.urls')),
     path('comunicaciones/', include('comunicaciones.urls')),
+    path('favicon.ico', RedirectView.as_view(url='/static/images/logo.png', permanent=True)),
 ]
