@@ -4,13 +4,12 @@ from rest_framework import status
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
 
-from firebuster.auth import TokenRequiredAuthentication
 from .models import Movimiento
 from .serializers import MovimientoSerializer
 
 
 class MovimientoListCreateAPIView(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
+    #authentication_classes = [TokenRequiredAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -30,7 +29,7 @@ class MovimientoListCreateAPIView(APIView):
 
 
 class MovimientoDetailAPIView(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
+    #authentication_classes = [TokenRequiredAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):

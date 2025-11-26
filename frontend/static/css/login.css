@@ -5,26 +5,51 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  /* Fondo con imagen */
-  background-image: url('../images/fondo.jpg'); /* tu imagen */
-  background-size: cover;       /* que cubra toda la pantalla */
-  background-position: center;  /* centrado */
-  background-repeat: no-repeat; /* no repetir */
   font-family: 'Roboto', sans-serif;
-  font-weight: 400;
-  color: #fff;
+  
+  /* ✅ Forzamos la imagen siempre */
+  background-image: url('../images/fondo.jpg') !important;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: #000; /* Respaldo negro */
 }
 
+/* 2. BOTÓN FLOTANTE (NUEVO) */
+.theme-toggle-login {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background-color: var(--bg-card); /* Usa variable */
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    transition: background-color 0.3s, color 0.3s;
+}
+.theme-toggle-login:hover {
+    background-color: var(--bg-secondary);
+}
 
+/* 3. TARJETA CENTRAL (Usa variables para cambiar de color) */
 .login-frame {
-  background-color: #1e1e1e;
+  background-color: var(--bg-card); /* ✅ Cambia negro/blanco */
   padding: 40px 30px;
   border-radius: 12px;
   width: 340px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.8); /* Sombra fuerte para contraste */
   display: flex;
   flex-direction: column;
   align-items: center;
+  border: 1px solid var(--border-color);
 }
 
 .login-frame img {
@@ -37,7 +62,7 @@ body {
   margin-bottom: 15px;
   font-size: 1.4rem;
   font-weight: 400;
-  color: #fff;
+  color: var(--text-main); /* ✅ Cambia texto */
   text-align: center;
 }
 
@@ -48,14 +73,15 @@ body {
   align-items: center;
 }
 
+/* Inputs que cambian de color */
 .login-frame input {
   width: 100%;
   padding: 12px;
   margin-bottom: 16px;
-  border: 1px solid #a9a9a9;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
-  background-color: #000;
-  color: #fff;
+  background-color: var(--bg-secondary); /* ✅ Cambia */
+  color: var(--text-main);               /* ✅ Cambia */
   box-sizing: border-box;
   font-size: 1rem;
   font-family: 'Roboto', sans-serif;
@@ -63,12 +89,12 @@ body {
 }
 
 .login-frame input::placeholder {
-  color: #a9a9a9;
+  color: var(--text-muted);
   font-weight: 400;
 }
 
 .login-frame input:focus {
-  outline: 2px solid #fa0000ff;
+  outline: 2px solid #e60000; /* Rojo Firebuster siempre */
 }
 
 .password-container {
@@ -84,7 +110,7 @@ body {
   transform: translateY(-50%);
   cursor: pointer;
   fill: none;
-  stroke: #a9a9a9;
+  stroke: var(--text-muted); /* ✅ Cambia */
   stroke-width: 2;
   width: 22px;
   height: 22px;
@@ -92,28 +118,30 @@ body {
 }
 
 .password-container svg.open path,
-.password-container svg.open circle {
-  stroke: #fa0000ff;
-}
-
+.password-container svg.open circle { stroke: #e60000; }
 .password-container svg.closed path,
-.password-container svg.closed circle {
-  stroke: #a9a9a9;
-}
+.password-container svg.closed circle { stroke: var(--text-muted); }
 
 .login-frame button {
   width: 100%;
   padding: 12px;
   border: none;
   border-radius: 6px;
-  background-color: #fa0000ff;
+  background-color: #e60000; /* Rojo siempre */
   color: #fff;
   font-size: 1rem;
   font-family: 'Roboto', sans-serif;
   font-weight: 400;
   cursor: pointer;
+  transition: background-color 0.2s;
 }
 
 .login-frame button:hover {
-  background-color: #970000ff;
+  background-color: #c00;
+}
+
+#mensaje {
+    margin-top: 15px;
+    color: var(--text-main);
+    text-align: center;
 }

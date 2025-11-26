@@ -5,14 +5,13 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.permissions import IsAuthenticated
 
-from firebuster.auth import TokenRequiredAuthentication
 from .models import Comunicacion
 from .serializers import ComunicacionSerializer
 from matafuegos.models import Matafuego
 
 
 class ListaYCreacionComunicaciones(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
+    # authentication_classes = [TokenRequiredAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -29,7 +28,7 @@ class ListaYCreacionComunicaciones(APIView):
 
 
 class DetalleComunicacion(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
+    # authentication_classes = [TokenRequiredAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):

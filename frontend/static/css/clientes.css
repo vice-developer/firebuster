@@ -1,70 +1,52 @@
-body {
-    margin: 0;
-    padding: 0;
-    font-family: 'Roboto', sans-serif;
-    color: #fff;
-    background: url('../images/fondo.jpg') no-repeat center center;
-    background-size: cover;   /* cubre toda la ventana */
-    background-attachment: fixed;
-    min-height: 100vh;        /* asegura que el fondo llegue hasta abajo *//*esta en 95 porque con 100 se*/
-}
-
-
-
-/* Título */
-h1 {
-    margin-bottom: 20px;
-    padding-left: 20px;
-}
-
-
-/* Tarjeta resumen */
 .card {
-    background: #1e1e1e;
+    background: var(--bg-card); /* ✅ Variable */
     padding: 20px;
     border-radius: 10px;
     margin: 0 20px 20px 20px;
     display: flex;            /* activa flexbox */
     flex-direction: column;   /* organiza elementos verticalmente */
     justify-content: center;  /* centra verticalmente */
-    align-items: flex-start;      /* centra horizontalmente */
-    height: 120px;            /* altura más pequeña */
+    align-items: flex-start;  /* alinea a la izquierda */
+    min-height: 120px;        /* altura mínima flexible */
     box-sizing: border-box;
+    border: 1px solid var(--border-color); /* ✅ Variable */
 }
 
 .card h2 {
     font-size: 18px;
-    color: #ccc;
-    margin-bottom: 10px;       /* pequeño espacio con el número */
+    color: var(--text-muted); /* ✅ Variable */
+    margin-bottom: 10px;      /* pequeño espacio con el número */
 }
 
 .card p {
     font-size: 35px;
     margin: 0 0 5px 0;  /* margen inferior: 15px separa el "3" del texto */
-    color: white;
+    color: var(--text-main); /* ✅ Variable */
 }
 
 .card span {
     font-size: 12px;
-    color: #999;
-    margin: 0 0 15px 0;       /* opcional, si querés más separación podés poner >0 */
+    color: var(--text-muted); /* ✅ Variable */
+    margin: 0 0 15px 0;      /* opcional */
 }
 
 /* Tabla de clientes */
 .table-container {
-    background: #1e1e1e;
+    background: var(--bg-card); /* ✅ Variable */
     padding: 20px;
     border-radius: 10px;
     margin: 0 20px;
+    border: 1px solid var(--border-color);
 }
 
 .table-container h3 {
     margin-bottom: 5px;
+    color: var(--text-main);
 }
 
 .table-container span {
     font-size: 12px;
-    color: #999;
+    color: var(--text-muted);
     display: block;
     margin-bottom: 10px;
 }
@@ -78,9 +60,9 @@ h1 {
 .search-bar input {
     height: 35px;              /* altura fija */
     border-radius: 5px;
-    border: 1px solid red;
-    background: rgba(0,0,0,0.5);
-    color: white;
+    border: 1px solid var(--accent-red); /* ✅ Usar variable de acento */
+    background: var(--bg-secondary); /* ✅ Variable */
+    color: var(--text-main);
     padding: 0 10px;           /* solo espacio horizontal */
     width: 25%;
     box-sizing: border-box;
@@ -88,10 +70,10 @@ h1 {
 
 .search-bar button {
     height: 35px;              /* misma altura que el input */
-    background: red;
+    background: var(--accent-red); /* ✅ Variable */
     border: none;
     padding: 0 20px;           /* espacio interno solo horizontal */
-    color: white;
+    color: #fff; /* Texto botón siempre blanco */
     border-radius: 5px;
     cursor: pointer;
     font-weight: bold;
@@ -105,12 +87,13 @@ table {
 th, td {
     padding: 10px;
     text-align: left;
-    border-bottom: 1px solid #444;
+    border-bottom: 1px solid var(--border-color); /* ✅ Variable */
+    color: var(--text-main);
 }
 
 th {
     font-size: 14px;
-    color: #ccc;
+    color: var(--text-muted);
 }
 
 td {
@@ -127,12 +110,12 @@ td {
 }
 
 .actions i.delete {
-    color: red;
+    color: var(--accent-red);
 }
 
 /* --- Modal flotante --- */
 .modal {
-    display: flex; /* oculto por defecto */
+    display: flex; /* oculto por defecto (toggle con JS) */
     position: fixed;
     top: 0;
     left: 0;
@@ -149,23 +132,25 @@ td {
 }
 
 .form-card {
-    background-color: #1e1e1e;
+    background-color: var(--bg-card); /* ✅ Variable */
     padding: 30px;
     border-radius: 12px;
     width: 350px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    border: 1px solid var(--border-color);
 }
 
 .form-card h2 {
     margin-top: 0;
     margin-bottom: 5px;
     font-size: 24px;
+    color: var(--text-main);
 }
 
 .form-card p {
     margin-top: 0;
     margin-bottom: 20px;
-    color: #ffffff;
+    color: var(--text-muted);
     font-size: 14px;
 }
 
@@ -177,6 +162,7 @@ td {
     display: block;
     margin-bottom: 5px;
     font-weight: bold;
+    color: var(--text-main);
 }
 
 .form-group input {
@@ -184,12 +170,13 @@ td {
     padding: 8px 10px;
     border-radius: 6px;
     border: none ;
-    background-color: #3a3a3a;
-    color: #fff;
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    color: var(--text-main);
+    box-sizing: border-box; /* Agregado para evitar desbordes */
 }
 
 .form-group input::placeholder {
-    color: #fffbfb;
+    color: var(--text-muted);
 }
 
 .form-buttons {
@@ -199,9 +186,9 @@ td {
 }
 
 #cancel-btn {
-    background-color: #444;
-    color: #fff;
-    border: none;
+    background-color: var(--bg-secondary);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
     padding: 8px 16px;
     border-radius: 6px;
     cursor: pointer;
@@ -209,11 +196,11 @@ td {
 }
 
 #cancel-btn:hover {
-    background-color: #555;
+    background-color: var(--border-color);
 }
 
 #submit-btn {
-    background-color: #ff1900;
+    background-color: var(--accent-red);
     color: #fff;
     border: none;
     padding: 8px 16px;
@@ -224,14 +211,14 @@ td {
 }
 
 #submit-btn:hover {
-    background-color: #ff5c4d;
+    background-color: #c00;
 }
 
 .form-group-inline {
     display: flex;
-    gap: 40px; /* Espacio entre los dos campos */
+    gap: 20px; /* Reducido un poco para que entre mejor */
 }
 
 .form-group-inline .form-group {
-    width: 100%; 
+    width: 100%;
 }

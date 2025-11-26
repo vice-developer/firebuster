@@ -4,13 +4,12 @@ from rest_framework import status
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
 
-from firebuster.auth import TokenRequiredAuthentication
 from .models import Matafuego
 from .serializers import MatafuegoSerializer
 
 
 class ListaYCreaMatafuego(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
+    # authentication_classes = [TokenRequiredAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -27,7 +26,7 @@ class ListaYCreaMatafuego(APIView):
 
 
 class DetalleMatafuego(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
+    # authentication_classes = [TokenRequiredAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):

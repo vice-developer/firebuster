@@ -1,10 +1,23 @@
 document.addEventListener("DOMContentLoaded", () => {
 
+    // 🔐 1. SEGURIDAD: Obtener Token
+    const token = localStorage.getItem("accessToken");
+    if (!token) {
+        window.location.href = "/login/";
+        return;
+    }
+
     // --- Referencias del DOM ---
     const elIngresos = document.getElementById('ingresosValor');
     const elGastos = document.getElementById('gastosValor');
     const elBalance = document.getElementById('balance');
-    const tableBody = document.getElementById('tabla-caja-body');
+    
+    const tableBody = document.getElementById('tabla-caja-body'); 
+    if (!tableBody) {
+        console.error("❌ Error: No se encontró la tabla en el HTML.");
+        return;
+    }
+
     const tabsContainer = document.querySelector('.tabs');
     const tabs = document.querySelectorAll('.tab');
 
@@ -27,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const fechaInput = document.getElementById('fecha');
     const btnImprimir = document.getElementById('btn-imprimir');
     
-    // Datos
+    // Datos Globales
     let allTransactions = [];
     const categorias = {
         ingreso: ["Recarga", "Prueba Hidráulica", "Venta", "Servicio", "Otro"],
@@ -38,31 +51,46 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarMovimientos();
 
     // ===================================
-    // 1. LÓGICA DE CARGA
+    // 🚀 2. LÓGICA DE CARGA (CON TOKEN)
     // ===================================
 
     async function cargarMovimientos() {
         try {
-            const response = await fetch("http://127.0.0.1:8000/api/caja/");
+            // Asegúrate de que esta URL coincida con tu backend/urls.py
+            const response = await fetch("http://127.0.0.1:8000/api/cuenta_corriente/", {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}` // 🔐
+                }
+            });
+
+            if (response.status === 401) {
+                alert("Sesión expirada. Redirigiendo al login.");
+                window.location.href = "/login/";
+                return;
+            }
+
             if (!response.ok) throw new Error('Error al cargar datos');
             
             allTransactions = await response.json();
-            aplicarFiltrosGlobales(); // ✅ Usamos la nueva función central
+            
+            // Aplicar filtros iniciales
+            aplicarFiltrosGlobales(); 
 
         } catch (error) {
             console.error("Error cargando movimientos:", error);
-            tableBody.innerHTML = '<tr><td colspan="6" class="text-center">Error al cargar datos.</td></tr>';
+            tableBody.innerHTML = '<tr><td colspan="6" class="text-center">Error de conexión al cargar datos.</td></tr>';
         }
     }
 
     // ===================================
-    // 2. LÓGICA DE FILTRADO CENTRAL
+    // 3. LÓGICA DE FILTRADO CENTRAL
     // ===================================
 
     function aplicarFiltrosGlobales() {
-        const tabActiva = document.querySelector('.tab.active').dataset.tab;
-        const fechaDesde = filtroDesde.value;
-        const fechaHasta = filtroHasta.value;
+        const tabActiva = document.querySelector('.tab.active')?.dataset.tab || 'todos';
+        const fechaDesde = filtroDesde ? filtroDesde.value : null;
+        const fechaHasta = filtroHasta ? filtroHasta.value : null;
 
         // 1. Filtrar por Fecha primero
         let transaccionesFiltradas = allTransactions.filter(t => {
@@ -71,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return true;
         });
 
-        // 2. Actualizar Tarjetas (Calculadas sobre el rango de fecha seleccionado, sin importar la pestaña)
+        // 2. Actualizar Tarjetas (Calculadas sobre el rango de fecha)
         renderizarTarjetas(transaccionesFiltradas);
 
         // 3. Filtrar por Pestaña (Ingreso/Gasto) para la tabla
@@ -83,44 +111,39 @@ document.addEventListener("DOMContentLoaded", () => {
         renderizarTabla(transaccionesFiltradas);
     }
 
-    // Listeners para los filtros de fecha
-    filtroDesde.addEventListener('change', aplicarFiltrosGlobales);
-    filtroHasta.addEventListener('change', aplicarFiltrosGlobales);
+    // Listeners de filtros
+    if (filtroDesde) filtroDesde.addEventListener('change', aplicarFiltrosGlobales);
+    if (filtroHasta) filtroHasta.addEventListener('change', aplicarFiltrosGlobales);
 
-    // Botones rápidos
-    btnMesActual.addEventListener('click', () => {
-        const date = new Date();
-        const y = date.getFullYear();
-        const m = date.getMonth();
-        const firstDay = new Date(y, m, 1);
-        const lastDay = new Date(y, m + 1, 0);
-        
-        filtroDesde.value = firstDay.toISOString().split('T')[0];
-        filtroHasta.value = lastDay.toISOString().split('T')[0];
-        aplicarFiltrosGlobales();
-    });
-
-    btnMesAnterior.addEventListener('click', () => {
-        const date = new Date();
-        const y = date.getFullYear();
-        const m = date.getMonth() - 1; // Mes anterior
-        const firstDay = new Date(y, m, 1);
-        const lastDay = new Date(y, m + 1, 0);
-
-        filtroDesde.value = firstDay.toISOString().split('T')[0];
-        filtroHasta.value = lastDay.toISOString().split('T')[0];
-        aplicarFiltrosGlobales();
-    });
-
-    btnVerTodo.addEventListener('click', () => {
-        filtroDesde.value = '';
-        filtroHasta.value = '';
-        aplicarFiltrosGlobales();
-    });
+    if (btnMesActual) {
+        btnMesActual.addEventListener('click', () => {
+            const date = new Date();
+            const y = date.getFullYear(), m = date.getMonth();
+            filtroDesde.value = new Date(y, m, 1).toISOString().split('T')[0];
+            filtroHasta.value = new Date(y, m + 1, 0).toISOString().split('T')[0];
+            aplicarFiltrosGlobales();
+        });
+    }
+    if (btnMesAnterior) {
+        btnMesAnterior.addEventListener('click', () => {
+            const date = new Date();
+            const y = date.getFullYear(), m = date.getMonth() - 1;
+            filtroDesde.value = new Date(y, m, 1).toISOString().split('T')[0];
+            filtroHasta.value = new Date(y, m + 1, 0).toISOString().split('T')[0];
+            aplicarFiltrosGlobales();
+        });
+    }
+    if (btnVerTodo) {
+        btnVerTodo.addEventListener('click', () => {
+            filtroDesde.value = '';
+            filtroHasta.value = '';
+            aplicarFiltrosGlobales();
+        });
+    }
 
 
     // ===================================
-    // 3. RENDERIZADO
+    // 4. RENDERIZADO
     // ===================================
 
     function renderizarTarjetas(transacciones) {
@@ -155,6 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         transacciones.forEach(t => {
             const esIngreso = t.tipo === 'ingreso';
+            // Asegurar formato de fecha correcto
             const [year, month, day] = t.fecha.split('-');
             const fechaFormateada = `${day}/${month}/${year}`;
 
@@ -182,26 +206,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ===================================
-    // 4. EVENTOS (Tabs, Modal, Form)
+    // 5. EVENTOS (Tabs, Modal, Form)
     // ===================================
 
-    // Tabs
+    // --- Tabs ---
     tabsContainer.addEventListener('click', (e) => {
         const tabClickeada = e.target.closest('.tab');
         if (!tabClickeada) return;
 
         tabs.forEach(t => t.classList.remove('active'));
         tabClickeada.classList.add('active');
-        
-        aplicarFiltrosGlobales(); // ✅ Usamos la función central
+
+        aplicarFiltrosGlobales();
     });
 
-    // Botón Imprimir
+    // --- Imprimir ---
     if (btnImprimir) {
         btnImprimir.addEventListener('click', () => window.print());
     }
 
-    // Modal
+    // --- Modal ---
     btnNuevo.addEventListener('click', () => {
         resetModal();
         modal.classList.remove('hidden');
@@ -214,7 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function resetModal() {
         form.reset();
         delete form.dataset.editId; 
-        // Fecha de hoy y limitar futuro a 7 días
+        
         const now = new Date();
         const todayStr = now.toISOString().split('T')[0];
         fechaInput.value = todayStr;
@@ -233,24 +257,26 @@ document.addEventListener("DOMContentLoaded", () => {
     function actualizarCategorias() {
         const tipoActual = tipoSelect.value;
         const listaCategorias = categorias[tipoActual];
-        categoriaSelect.innerHTML = '';
+        
+        categoriaSelect.innerHTML = ''; 
         listaCategorias.forEach(cat => {
             categoriaSelect.innerHTML += `<option value="${cat}">${cat}</option>`;
         });
     }
 
-    // Formulario (Crear/Editar)
+    // --- Formulario (Crear/Editar CON TOKEN) ---
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
         data.monto = parseFloat(data.monto);
 
         const editId = form.dataset.editId;
-        let url = "http://127.0.0.1:8000/api/caja/";
+        let url = "http://127.0.0.1:8000/api/cuenta_corriente/";
         let method = "POST";
         if (editId) {
-            url = `http://127.0.0.1:8000/api/caja/${editId}/`;
+            url = `http://127.0.0.1:8000/api/cuenta_corriente/${editId}/`;
             method = "PUT";
             data.tipo = tipoSelect.value;
         }
@@ -258,13 +284,19 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const response = await fetch(url, {
                 method: method,
-                headers: { "Content-Type": "application/json" },
+                headers: { 
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}` // 🔐
+                },
                 body: JSON.stringify(data),
             });
 
             if (response.ok) {
                 modal.classList.add('hidden');
                 cargarMovimientos();
+            } else if (response.status === 401) {
+                alert("Sesión expirada.");
+                window.location.href = "/login/";
             } else {
                 const errorData = await response.json();
                 alert(`Error al guardar: ${JSON.stringify(errorData)}`);
@@ -274,22 +306,32 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Tabla (Editar/Borrar)
+    // --- Borrado y Edición (CON TOKEN) ---
     tableBody.addEventListener('click', async (e) => {
         const btnBorrar = e.target.closest('.btn-delete:not(.btn-edit)');
         const btnEdit = e.target.closest('.btn-edit');
 
-        if (btnBorrar) {
+        // Borrar
+        if (btnBorrar) { 
             const id = btnBorrar.dataset.id;
             if (!confirm(`¿Estás seguro de que deseas eliminar la transacción ID ${id}?`)) return;
 
             try {
-                const response = await fetch(`http://127.0.0.1:8000/api/caja/${id}/`, { method: "DELETE" });
-                if (response.ok) cargarMovimientos();
-                else alert("Error al eliminar.");
+                const response = await fetch(`http://127.0.0.1:8000/api/cuenta_corriente/${id}/`, {
+                    method: "DELETE",
+                    headers: { 'Authorization': `Bearer ${token}` } // 🔐
+                });
+                if (response.ok) {
+                    cargarMovimientos(); 
+                } else if (response.status === 401) {
+                    alert("Sesión expirada.");
+                } else {
+                    alert("Error al eliminar.");
+                }
             } catch (error) { alert(`Error: ${error}`); }
         }
 
+        // Editar
         if (btnEdit) {
             handleEditMovimiento(btnEdit.dataset.id);
         }
@@ -305,6 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         form.querySelector("#fecha").value = mov.fecha;
         form.querySelector("#tipo").value = mov.tipo;
+        
         actualizarCategorias(); 
         form.querySelector("#categoria").value = mov.categoria;
         form.querySelector("#descripcion").value = mov.descripcion;
