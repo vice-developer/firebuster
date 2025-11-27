@@ -1,5 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
     
+    // --- 🔐 SEGURIDAD: Obtener token al inicio ---
+    const token = localStorage.getItem("accessToken");
+
+    // Si no hay token, patear al login inmediatamente
+    if (!token) {
+        window.location.href = "/login/";
+        return;
+    }
+
     // --- Referencia global para guardar los datos
     let allClientes = [];
 
@@ -17,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalSubmitBtn = modal?.querySelector('button[type="submit"]'); // ID es 'submit-btn'
 
     // ===============================================
-    // 1. Cargar la lista inicial de Clientes
+    // 1. Cargar la lista inicial de Clientes (CON TOKEN)
     // ===============================================
     async function cargarClientes() {
         if (!tableBody) {
@@ -25,13 +34,22 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         tableBody.innerHTML = '<tr><td colspan="7">Cargando clientes...</td></tr>';
-
+        console.log("Token en localStorage:", token);
+        console.log("Header que enviaré:", `Bearer ${token}`);
         try {
             const response = await fetch("http://127.0.0.1:8000/api/clientes/", {
-                method: 'GET'
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}` // 🔐 ENVIAR TOKEN
+                }
             });
 
             if (!response.ok) {
+                if (response.status === 401) {
+                    alert("Tu sesión ha expirado. Por favor, inicia sesión de nuevo.");
+                    window.location.href = "/login/";
+                    return;
+                }
                 throw new Error('Error del servidor al cargar clientes');
             }
 
@@ -105,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ===============================================
-    // 3. ✅ NUEVO: Listener para Editar y Borrar
+    // 3. Listener para Editar y Borrar
     // ===============================================
     if (tableBody) {
         tableBody.addEventListener('click', (e) => {
@@ -128,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ===============================================
-    // 4. Envío de Formulario (MODIFICADO para Editar/Crear)
+    // 4. Envío de Formulario (CON TOKEN)
     // ===============================================
     if (form && modal) {
         form.addEventListener("submit", async (e) => {
@@ -147,7 +165,10 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 const response = await fetch(url, {
                     method: method,
-                    headers: { "Content-Type": "application/json" },
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}` // 🔐 ENVIAR TOKEN
+                    },
                     body: JSON.stringify(data), 
                 });
         
@@ -157,6 +178,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     modal.classList.add("hidden");
                     resetModalToCreateMode();
                     cargarClientes(); // Recargar la tabla
+                } else if (response.status === 401) {
+                    alert("Tu sesión ha expirado. Por favor, inicia sesión de nuevo.");
+                    window.location.href = "/login/";
                 } else {
                     const errorData = await response.json();
                     alert(`❌ Error al guardar cliente: ${errorData.detail || 'Revisa los campos'}`);
@@ -169,12 +193,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ===============================================
-    // 5. ✅ NUEVO: Funciones Helper (Editar/Borrar/Resetear)
+    // 5. Funciones Helper (Editar/Borrar/Resetear)
     // ===============================================
     
-    /**
-     * Resetea el modal a su estado original (para "Crear Nuevo")
-     */
     function resetModalToCreateMode() {
         if (!form || !modalTitle || !modalSubmitBtn) return;
         
@@ -182,12 +203,9 @@ document.addEventListener("DOMContentLoaded", () => {
         delete form.dataset.editId;
         
         modalTitle.textContent = "Nuevo Cliente";
-        modalSubmitBtn.textContent = "Agregar Cliente +";
+        modalSubmitBtn.textContent = "Aceptar";
     }
 
-    /**
-     * Prepara y abre el modal para "Editar" un cliente
-     */
     function handleEditCliente(clienteId) {
         const cliente = allClientes.find(c => c.id == clienteId);
         if (!cliente) {
@@ -197,30 +215,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!form || !modalTitle || !modalSubmitBtn) return;
 
-        // 1. Poner el formulario en "Modo Edición"
         form.dataset.editId = clienteId;
-
-        // 2. Cambiar textos del modal
         modalTitle.textContent = `Editando Cliente: ${cliente.nombre} ${cliente.apellido}`;
         modalSubmitBtn.textContent = "Guardar Cambios";
 
-        // 3. Rellenar el formulario (Basado en el HTML de clientes que vi antes)
         form.querySelector("#nombre").value = cliente.nombre || '';
         form.querySelector("#apellido").value = cliente.apellido || '';
-        form.querySelector("#dni").value = cliente.dni || ''; // Asumiendo ID 'dni'
-        form.querySelector("#direccion").value = cliente.direccion || ''; // Asumiendo ID 'direccion'
+        form.querySelector("#dni").value = cliente.dni || ''; 
+        form.querySelector("#direccion").value = cliente.direccion || ''; 
         form.querySelector("#telefono").value = cliente.telefono || '';
         form.querySelector("#email").value = cliente.email || '';
 
-        // 4. Abrir el modal
         modal.classList.remove("hidden");
     }
 
-    /**
-     * Maneja el borrado de un cliente
-     */
     async function handleDeleteCliente(clienteId) {
-        // ⚠️ ¡ADVERTENCIA SOBRE CASCADE!
         if (!confirm('¿Estás seguro de que deseas eliminar este cliente?\n\n¡¡ATENCIÓN!! Esto borrará PERMANENTEMENTE todos los matafuegos asociados a este cliente.')) {
             return;
         }
@@ -228,11 +237,17 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const response = await fetch(`http://127.0.0.1:8000/api/clientes/${clienteId}/`, {
                 method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}` // 🔐 ENVIAR TOKEN
+                }
             });
 
             if (response.status === 204) {
                 alert("✅ Cliente y sus matafuegos asociados eliminados.");
-                cargarClientes(); // Recargar la tabla
+                cargarClientes(); 
+            } else if (response.status === 401) {
+                alert("Tu sesión ha expirado. Por favor, inicia sesión de nuevo.");
+                window.location.href = "/login/";
             } else {
                 alert("❌ Error: No se pudo eliminar el cliente.");
             }

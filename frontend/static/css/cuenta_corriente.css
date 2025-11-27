@@ -1,23 +1,6 @@
-body {
-    margin: 0;
-    padding: 0;
-    font-family: 'Roboto', sans-serif;
-    color: #fff;
-    background: url('../images/fondo.jpg') no-repeat center center;
-    background-size: cover;
-    background-attachment: fixed;
-    min-height: 100vh;
-}
-
-h1 {
-    margin-bottom: 20px;
-    padding-left: 20px;
-}
-
 /* --- Estilos Cards de Resumen --- */
 .card-container {
     display: grid;
-    /* 3 Columnas (Ingresos, Gastos, Balance) */
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
     margin: 25px;
@@ -37,23 +20,24 @@ h1 {
 
 /* --- Estilo de CADA Card --- */
 .card {
-    background: #1e1e1e;
+    background: var(--bg-card); /* ✅ Variable */
     padding: 20px;
     border-radius: 10px;
     text-align: left;
-    color: #fff;
+    color: var(--text-main);    /* ✅ Variable */
     box-sizing: border-box;
     position: relative;
     min-height: 100px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    border: 1px solid var(--border-color); /* ✅ Borde sutil */
 }
 
 .card h2 {
     font-size: 16px;
     margin: 0 0 10px 0;
-    color: #ccc;
+    color: var(--text-muted); /* ✅ Variable */
 }
 
 .card p {
@@ -77,18 +61,18 @@ h1 {
 
 /* --- Estilos de la Planilla (Tabs, Botones, Tabla) --- */
 .gestion-container {
-    background-color: #1e1e1e;
+    background-color: var(--bg-card); /* ✅ Variable */
     padding: 20px;
     border-radius: 12px;
     margin: 0 25px 25px 25px;
+    border: 1px solid var(--border-color);
     
-    /* Organización Vertical */
+    /* ✅ Organización Vertical Estricta */
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
-/* ✅ CORRECCIÓN AQUÍ: Header Horizontal */
 .gestion-header {
     width: 100%;
     display: flex;
@@ -105,21 +89,22 @@ h1 {
 .tab {
     padding: 8px 16px;
     cursor: pointer;
-    background-color: #333;
-    border: 1px solid #555;
-    color: #fff;
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
     border-radius: 6px;
     font-size: 0.9em;
     transition: background-color 0.2s, border-color 0.2s;
 }
 
 .tab:hover {
-    background-color: #444;
+    background-color: var(--border-color);
 }
 
 .tab.active {
-    background-color: #e60000;
-    border-color: #e60000;
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+    color: #fff;
     font-weight: bold;
 }
 
@@ -130,7 +115,7 @@ h1 {
 }
 
 .btn-primary {
-    background-color: #e60000;
+    background-color: var(--accent-red);
     color: #fff;
     border: none;
     padding: 10px 16px;
@@ -145,15 +130,15 @@ h1 {
 .btn-primary:hover { background-color: #c00; }
 
 .btn-secondary {
-    background-color: #444;
-    color: #fff;
-    border: none;
+    background-color: var(--bg-secondary);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
     padding: 10px 16px;
     border-radius: 6px;
     cursor: pointer;
     transition: background-color 0.2s;
 }
-.btn-secondary:hover { background-color: #555; }
+.btn-secondary:hover { background-color: var(--border-color); }
 
 /* --- Barra de Filtros --- */
 .filter-bar {
@@ -163,10 +148,10 @@ h1 {
     justify-content: space-between;
     align-items: center;
     
-    background-color: #2a2a2a;
+    background-color: var(--bg-secondary); /* ✅ Variable */
     padding: 15px 20px;
     border-radius: 8px;
-    border: 1px solid #444;
+    border: 1px solid var(--border-color);
     box-sizing: border-box;
 }
 
@@ -184,7 +169,7 @@ h1 {
 
 .input-group label {
     margin: 0;
-    color: #ccc;
+    color: var(--text-muted);
     font-size: 0.9em;
     white-space: nowrap;
 }
@@ -192,9 +177,9 @@ h1 {
 .input-group input[type="date"] {
     padding: 6px 10px;
     border-radius: 5px;
-    border: 1px solid #555;
-    background-color: #1e1e1e;
-    color: #fff;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+    color: var(--text-main);
 }
 
 .quick-filters {
@@ -203,24 +188,24 @@ h1 {
 }
 
 .btn-filter {
-    background-color: #444;
-    color: #fff;
-    border: 1px solid #555;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
     padding: 6px 12px;
     border-radius: 5px;
     cursor: pointer;
     font-size: 0.9em;
     transition: background 0.2s;
 }
-.btn-filter:hover { background-color: #555; border-color: #777; }
+.btn-filter:hover { background-color: var(--border-color); }
 
 /* --- Tabla --- */
 .tabla-container {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid #444;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
-    background-color: #1e1e1e;
+    background-color: var(--bg-card);
 }
 
 table {
@@ -229,21 +214,22 @@ table {
 }
 
 thead th {
-    background-color: #333;
+    background-color: var(--bg-secondary);
     padding: 12px 15px;
     text-align: left;
     font-weight: 500;
-    color: #ccc;
-    border-bottom: 1px solid #555;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-color);
 }
 
 tbody tr:nth-child(even) {
-    background-color: #2a2a2a;
+    background-color: var(--bg-secondary);
 }
 
 tbody td {
     padding: 12px 15px;
-    border-bottom: 1px solid #444;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-main);
 }
 
 tbody tr:last-child td {
@@ -251,7 +237,7 @@ tbody tr:last-child td {
 }
 
 .text-right { text-align: right; }
-.text-center { text-align: center; color: #999; padding: 24px; }
+.text-center { text-align: center; color: var(--text-muted); padding: 24px; }
 .tipo-ingreso { color: #28a745; }
 .tipo-gasto { color: #dc3545; }
 .monto-ingreso { color: #28a745; font-weight: bold; }
@@ -260,7 +246,7 @@ tbody tr:last-child td {
 .btn-delete {
     background: none;
     border: none;
-    color: #999;
+    color: var(--text-muted);
     cursor: pointer;
     padding: 5px;
 }
@@ -283,24 +269,26 @@ tbody tr:last-child td {
 .modal.hidden { display: none; }
 
 .form-card {
-    background-color: #1e1e1e;
+    background-color: var(--bg-card);
     padding: 30px;
     border-radius: 12px;
     width: 550px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     max-height: 90vh;
     overflow-y: auto;
+    border: 1px solid var(--border-color);
 }
 
 .form-card h2 {
     margin-top: 0;
     margin-bottom: 5px;
     font-size: 24px;
+    color: var(--text-main);
 }
 .form-card p {
     margin-top: 0;
     margin-bottom: 20px;
-    color: #ffffff;
+    color: var(--text-muted);
     font-size: 14px;
 }
 .form-group { margin-bottom: 15px; }
@@ -308,14 +296,15 @@ tbody tr:last-child td {
     display: block;
     margin-bottom: 5px;
     font-weight: bold;
+    color: var(--text-main);
 }
 .form-group input, .form-group select {
     width: 100%;
     padding: 8px 10px;
     border-radius: 6px;
     border: none;
-    background-color: #3a3a3a;
-    color: #fff;
+    background-color: var(--bg-secondary);
+    color: var(--text-main);
     box-sizing: border-box;
 }
 .form-group-inline {

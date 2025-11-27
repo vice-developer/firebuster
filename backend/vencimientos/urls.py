@@ -7,11 +7,12 @@ from .views import (
 )
 
 urlpatterns = [
-    # Endpoints para Estados
+    # Endpoint: /api/vencimientos/estados/
     path('estados/', ListaYCreaEstado.as_view(), name='estados-lista'),
     path('estados/<int:pk>/', DetalleEstado.as_view(), name='estado-detalle'),
 
-    # Endpoints para Vencimientos
-    path('vencimientos/', ListaYCreaVencimiento.as_view(), name='vencimientos-lista'),
-    path('vencimientos/<int:pk>/', DetalleVencimiento.as_view(), name='vencimiento-detalle'),
+    # Endpoint: /api/vencimientos/
+    # (Quitamos el prefijo 'vencimientos/' para evitar duplicados)
+    path('', ListaYCreaVencimiento.as_view(), name='vencimientos-lista'),
+    path('<int:pk>/', DetalleVencimiento.as_view(), name='vencimiento-detalle'),
 ]

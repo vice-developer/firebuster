@@ -1,56 +1,65 @@
-from rest_framework import serializers                   # Importa los serializers de DRF
-from django.contrib.auth.hashers import make_password, check_password       # Importa función para hashear contraseñas
-from .models import Usuario                                 # Importa tu modelo Usuario
+from rest_framework import serializers
+from django.contrib.auth.hashers import make_password, check_password
+from .models import Usuario
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
-class UsuarioSerializer(serializers.ModelSerializer):                   # Creamos un serializer para el modelo Usuario
-    password = serializers.CharField(write_only=True, required=True)    # Campo de contraseña que solo se usa para escribir (nunca sedevuelve en JSON)
+class UsuarioSerializer(serializers.ModelSerializer):
+    # Campo de contraseña solo escritura
+    password = serializers.CharField(write_only=True, required=True)
 
     class Meta:
         model = Usuario
         fields = [
             'id', 'nombre', 'apellido', 'email',
-            'password', # solo para entrada (write_only)
-            'token', # se mostrará en la respuesta
+            'rol',       # ✅ AÑADIDO: Para poder asignar roles al crear
+            'password', 
             'creado', 'actualizado'
+            # ❌ ELIMINADO: 'token' (ya no existe en el modelo)
         ]
-        read_only_fields = ['id', 'token', 'creado', 'actualizado']             # Estos campos no se pueden modificar desde Postman/cliente
+        read_only_fields = ['id', 'creado', 'actualizado']
 
-    def create(self, validated_data):                                       # Método para crear unusuario
-        password = validated_data.pop('password')                           # Sacamos la contraseña en texto plano
-        validated_data['password_hash'] = make_password(password)           # La convertimos en hash y guardamos en password_hash
-        return Usuario.objects.create(**validated_data)                     # Creamos el usuario en la DB
+    def create(self, validated_data):
+        password = validated_data.pop('password')
+        validated_data['password_hash'] = make_password(password)
+        return Usuario.objects.create(**validated_data)
 
-
-    def update(self, instance, validated_data):                             # Método para actualizar un usuario
+    def update(self, instance, validated_data):
         password = validated_data.pop('password', None)
         if password:
-            instance.password_hash = make_password(password)                # Si se envía nueva contraseña, la hasheamos
-        for attr, value in validated_data.items():                          # Actualizamos el resto de los campos
+            instance.password_hash = make_password(password)
+        
+        for attr, value in validated_data.items():
             setattr(instance, attr, value)
-            instance.save()
+            
+        instance.save()
         return instance
-    
+
 
 class UsuarioTokenObtainPairSerializer(TokenObtainPairSerializer):
-    username_field = "email" # le decimos que el "username" en nuestro modelo es el email
+    username_field = "email"
+
     def validate(self, attrs):
         email = attrs.get("email")
         password = attrs.get("password")
+
         try:
             usuario = Usuario.objects.get(email=email)
         except Usuario.DoesNotExist:
-            raise serializers.ValidationError("Credenciales inválidas")     # verificamos la contraseña hasheada
+            raise serializers.ValidationError("Credenciales inválidas")
+
         if not check_password(password, usuario.password_hash):
-            raise serializers.ValidationError("Credenciales inválidas")    # si todo ok, generamos tokens
+            raise serializers.ValidationError("Credenciales inválidas")
+
         refresh = RefreshToken.for_user(usuario)
+
         return {
             "access": str(refresh.access_token),
             "refresh": str(refresh),
             "usuario": {
                 "id": usuario.id,
                 "nombre": usuario.nombre,
-                "correo": usuario.email,
+                "email": usuario.email,
+                "rol": usuario.rol, # ✅ ¡ESTO ERA LO QUE FALTABA!
             }
         }

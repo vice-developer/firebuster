@@ -5,13 +5,12 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 
-from firebuster.auth import TokenRequiredAuthentication
 from .models import Usuario
 from .serializers import UsuarioSerializer, UsuarioTokenObtainPairSerializer
 
 
 class ListaYCreaUsuario(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
+    #authentication_classes = [TokenRequiredAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -28,7 +27,7 @@ class ListaYCreaUsuario(APIView):
 
 
 class DetalleUsuario(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
+    #authentication_classes = [TokenRequiredAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):

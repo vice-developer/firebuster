@@ -1,20 +1,22 @@
 document.addEventListener("DOMContentLoaded", function () {
     
-    // ===============================
-    // 1. OBTENER DATOS Y ELEMENTOS
-    // ===============================
-    
+    // 🔐 1. SEGURIDAD: Obtener Token
+    const token = localStorage.getItem("accessToken");
+    if (!token) {
+        console.warn("No hay token, redirigiendo al login...");
+        window.location.href = "/login/";
+        return;
+    }
+    function formatearFecha(fecha) {
+        if (!fecha || fecha === '---') return '---';
+        const [year, month, day] = fecha.split('-');
+        return `${day}-${month}-${year}`;
+    }
+    // --- Referencias globales
     let allClientes = [];
     let allMatafuegos = [];
-    
-    try {
-        allClientes = JSON.parse(document.getElementById('clientes-data')?.textContent || '[]');
-        allMatafuegos = JSON.parse(document.getElementById('matafuegos-data')?.textContent || '[]');
-    } catch (e) {
-        console.error("Error parsing data from Django:", e);
-    }
-    
-    // Elementos del DOM
+
+    // --- Elementos del DOM
     const searchInput = document.getElementById("search");
     const clientResultsContainer = document.getElementById("client-search-results");
     const searchPrompt = document.getElementById("search-prompt");
@@ -24,11 +26,85 @@ document.addEventListener("DOMContentLoaded", function () {
     const cancelBtn = document.getElementById("cancel-btn");
     const form = document.getElementById("nuevo-matafuego-form");
     const modalTitle = modal?.querySelector('h2');
-    const modalSubmitBtn = modal?.querySelector('button[type="submit"]'); // ID es 'submit-btn', no 'modalSubmitBtn'
+    const modalSubmitBtn = modal?.querySelector('button[type="submit"]');
 
-    // ===============================
-    // 2. LÓGICA DE BÚSQUEDA (Sin cambios)
-    // ===============================
+    // ===============================================
+    // 🚀 2. CARGAR DATOS INICIALES (CON TOKEN)
+    // ===============================================
+    async function cargarDatosIniciales() {
+        try {
+            const headers = { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}` 
+            };
+
+            // Pedimos Clientes y Matafuegos en paralelo
+            const [resClientes, resMatafuegos] = await Promise.all([
+                fetch("http://127.0.0.1:8000/api/clientes/", { headers }),
+                fetch("http://127.0.0.1:8000/api/matafuegos/", { headers })
+            ]);
+
+            if (resClientes.status === 401 || resMatafuegos.status === 401) {
+                alert("Sesión expirada. Redirigiendo al login.");
+                window.location.href = "/login/";
+                return;
+            }
+
+            if (!resClientes.ok || !resMatafuegos.ok) throw new Error('Error en la API');
+
+            allClientes = await resClientes.json();
+            allMatafuegos = await resMatafuegos.json();
+
+            // Actualizar las Cards de estadísticas
+            actualizarCards(allMatafuegos);
+            
+            // Opcional: Mostrar mensaje inicial o lista vacía
+            if (searchPrompt) searchPrompt.style.display = 'block';
+
+        } catch (error) {
+            console.error("Error cargando datos:", error);
+            if (searchPrompt) searchPrompt.innerText = "Error de conexión al cargar datos.";
+        }
+    }
+
+    // Llamamos a la función al iniciar
+    cargarDatosIniciales();
+
+
+    // ===============================================
+    // 3. LÓGICA DE UI (Búsqueda, Acordeón, Cards)
+    // ===============================================
+
+    function actualizarCards(matafuegos) {
+        let stats = { total: matafuegos.length, vigentes: 0, por_vencer: 0, vencidos: 0 };
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+
+        matafuegos.forEach(mf => {
+            let estado = 'vigente';
+            const fechas = [];
+            if(mf.vto_carga) fechas.push(new Date(mf.vto_carga));
+            if(mf.vto_ph) fechas.push(new Date(mf.vto_ph));
+            
+            // Si no tiene fechas, sigue vigente. Si tiene, calculamos la peor.
+            for(let f of fechas) {
+                const diff = (f - hoy) / (1000*60*60*24);
+                if(diff < 0) { estado = 'vencido'; break; }
+                if(diff <= 60 && estado !== 'vencido') estado = 'por_vencer';
+            }
+            
+            if(estado === 'vencido') stats.vencidos++;
+            else if(estado === 'por_vencer') stats.por_vencer++;
+            else stats.vigentes++;
+        });
+
+        if(document.querySelector('.card.total p')) document.querySelector('.card.total p').textContent = stats.total;
+        if(document.querySelector('.card.vigentes p')) document.querySelector('.card.vigentes p').textContent = stats.vigentes;
+        if(document.querySelector('.card.por-vencer p')) document.querySelector('.card.por-vencer p').textContent = stats.por_vencer;
+        if(document.querySelector('.card.vencidos p')) document.querySelector('.card.vencidos p').textContent = stats.vencidos;
+    }
+
+    // --- BUSCADOR ---
     searchInput.addEventListener("input", () => {
         const term = searchInput.value.toLowerCase().trim();
         if (term.length === 0) {
@@ -50,9 +126,7 @@ document.addEventListener("DOMContentLoaded", function () {
         displayClientResults(matchingClients);
     });
 
-    // ===============================
-    // 3. LÓGICA DE DISPLAY (Sin cambios)
-    // ===============================
+    // --- DIBUJAR RESULTADOS (ACORDEÓN) ---
     function displayClientResults(clients) {
         clientResultsContainer.innerHTML = ''; 
         if (clients.length === 0) {
@@ -62,137 +136,154 @@ document.addEventListener("DOMContentLoaded", function () {
         clients.forEach(cliente => {
             const clientMatafuegos = allMatafuegos.filter(mf => mf.cliente === cliente.id);
             let matafuegosHtml = '';
+            
             if (clientMatafuegos.length > 0) {
-                matafuegosHtml = '<table class="subtabla">'; 
-                matafuegosHtml += `
-                    <thead>
-                        <tr>
-                            <th>Marca</th> <th>Número</th> <th>Tipo</th> <th>Kilos</th>
-                            <th>Año Fab.</th> <th>F. Carga</th> <th>Vto. Carga</th>
-                            <th>F. PH</th> <th>Vto. PH</th> <th>Ubicación</th>
-                            <th>Acciones</th> 
-                        </tr>
-                    </thead>
-                    <tbody>
-                `;
-                clientMatafuegos.forEach(mf => {
+                // Construir filas
+                const rows = clientMatafuegos.map(mf => {
                     const mfId = mf.id_matafuego; 
-                    matafuegosHtml += `
-                        <tr data-matafuego-id="${mfId}"> 
-                            <td>${mf.marca || '---'}</td> <td>${mf.numero_serie || '---'}</td>
-                            <td>${mf.tipo || '---'}</td> <td>${mf.kilos || '---'}</td>
-                            <td>${mf.fecha_fabricacion || '---'}</td> <td>${mf.fecha_carga || '---'}</td>
-                            <td>${mf.vto_carga || '---'}</td> <td>${mf.fecha_ph || '---'}</td>
-                            <td>${mf.vto_ph || '---'}</td> <td>${mf.ubicacion || '---'}</td>
+                    // Formatear fechas a DD/MM/YYYY si es necesario, o dejar YYYY-MM-DD
+                    return `
+                        <tr data-matafuego-id="${mfId}">
+                            <td>${mf.marca||'-'}</td> 
+                            <td>${mf.numero_serie||'-'}</td> 
+                            <td>${mf.tipo||'-'}</td>
+                            <td>${mf.kilos||'-'}</td> 
+                            <td>${mf.fecha_fabricacion||'-'}</td> 
+                            <td>${formatearFecha(mf.fecha_carga)}</td> 
+                            <td>${formatearFecha(mf.vto_carga)}</td> 
+                            <td>${formatearFecha(mf.fecha_ph)}</td> 
+                            <td>${formatearFecha(mf.vto_ph)}</td>
+                            <td>${mf.ubicacion||'-'}</td>
+
                             <td class="subtabla-actions">
-                                <i class="fas fa-pencil-alt action-edit" data-id="${mfId}" title="Editar Matafuego"></i>
-                                <i class="fas fa-trash-alt action-delete" data-id="${mfId}" title="Eliminar Matafuego"></i>
+                                <i class="fas fa-pencil-alt action-edit" data-id="${mfId}" title="Editar"></i>
+                                <i class="fas fa-trash-alt action-delete" data-id="${mfId}" title="Eliminar"></i>
                             </td>
-                        </tr>
-                    `;
-                });
-                matafuegosHtml += '</tbody></table>';
+                        </tr>`;
+                }).join('');
+
+                matafuegosHtml = `
+                    <table class="subtabla">
+                        <thead>
+                            <tr>
+                                <th>Marca</th><th>Número</th><th>Tipo</th><th>Kilos</th><th>Año Fab.</th>
+                                <th>F. Carga</th><th>Vto. Carga</th><th>F. PH</th><th>Vto. PH</th>
+                                <th>Ubicación</th><th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>`;
             } else {
                 matafuegosHtml = '<div class="subtabla-empty">Este cliente no tiene matafuegos registrados.</div>';
             }
-            matafuegosHtml += `
-                <button class="btn-agregar-mf-a-cliente" data-cliente-id="${cliente.id}">
-                    + Agregar Matafuego a este Cliente
-                </button>
-            `;
+            
+            // Botón agregar
+            matafuegosHtml += `<button class="btn-agregar-mf-a-cliente" data-cliente-id="${cliente.id}">+ Agregar Matafuego a este Cliente</button>`;
+
+            // Item Cliente
             const item = document.createElement('div');
             item.className = 'client-result-item';
             item.innerHTML = `
-                <div class="client-info-bar"> 
+                <div class="client-info-bar">
                     <div class="client-info">
                         <strong>${cliente.nombre} ${cliente.apellido}</strong>
-                        <span>ID: ${cliente.id} | DNI: ${cliente.dni || '---'} | Tel: ${cliente.telefono || '---'}</span>
+                        <span>ID: ${cliente.id} | DNI: ${cliente.dni||'-'}</span>
                     </div>
                     <div class="client-actions">
-                        <div class="client-mf-count">
-                            Cant: ${clientMatafuegos.length}
-                        </div>
-                        <div class="client-arrow">
-                            <i class="fas fa-chevron-down flecha-cliente"></i>
-                        </div>
+                        <div class="client-mf-count">Cant: ${clientMatafuegos.length}</div>
+                        <div class="client-arrow"><i class="fas fa-chevron-down flecha-cliente"></i></div>
                     </div>
                 </div>
-                <div class="client-matafuegos-details hidden"> 
-                    ${matafuegosHtml}
-                </div>
+                <div class="client-matafuegos-details hidden">${matafuegosHtml}</div>
             `;
             clientResultsContainer.appendChild(item);
         });
     }
 
-    // ===============================
-    // 4. MANEJO DE CLICS (Con Editar y Borrar)
-    // ===============================
+    // --- DELEGACIÓN DE EVENTOS (Clics en botones y acordeón) ---
     clientResultsContainer.addEventListener('click', (e) => {
         
-        // --- Escenario 1: Clic en "+ Agregar" ---
+        // 1. Botón "+ Agregar"
         const addButton = e.target.closest('.btn-agregar-mf-a-cliente');
         if (addButton && modal) {
             e.stopPropagation(); 
             const clienteId = addButton.dataset.clienteId; 
+            
+            resetModalToCreateMode();
+            
             const clienteDropdown = modal.querySelector("#cliente");
-            
-            resetModalToCreateMode(); // ✅ LLAMA A LA FUNCIÓN QUE LIMPIA
-            
             if (clienteDropdown) {
-                clienteDropdown.value = clienteId; // Pre-selecciona el cliente
+                // ✅ Llenamos el dropdown si está vacío (o solo tiene la opción por defecto)
+                // Esto es crucial porque el HTML ya no trae la lista.
+                if (clienteDropdown.options.length <= 1) {
+                    clienteDropdown.innerHTML = '<option value="">Seleccione un cliente...</option>'; // Limpiar
+                    allClientes.forEach(c => {
+                        const option = document.createElement('option');
+                        option.value = c.id;
+                        option.textContent = `${c.nombre} ${c.apellido}`;
+                        clienteDropdown.appendChild(option);
+                    });
+                }
+                
+                // Seleccionamos el cliente correcto
+                clienteDropdown.value = clienteId;
+                
+                // (Opcional) Deshabilitamos el dropdown para que no lo cambien por error
+                // ya que estamos agregando a UN cliente específico.
+                clienteDropdown.disabled = false; 
             }
+            
             modal.classList.remove("hidden");
             return; 
         }
 
-        // --- Escenario 2: Clic en "Borrar" ---
+        // 2. Botón "Borrar"
         const deleteButton = e.target.closest('.action-delete');
         if (deleteButton) {
             e.stopPropagation();
-            const matafuegoId = deleteButton.dataset.id;
-            handleDeleteMatafuego(matafuegoId);
+            handleDeleteMatafuego(deleteButton.dataset.id);
             return;
         }
 
-        // --- Escenario 3: Clic en "Editar" ---
+        // 3. Botón "Editar"
         const editButton = e.target.closest('.action-edit');
         if (editButton && modal) {
             e.stopPropagation();
-            const matafuegoId = editButton.dataset.id;
-            handleEditMatafuego(matafuegoId);
+            handleEditMatafuego(editButton.dataset.id);
             return;
         }
 
-        // --- Escenario 4: Clic en la barra de info (Acordeón) ---
+        // 4. Barra del Acordeón (Abrir/Cerrar)
         const infoBar = e.target.closest('.client-info-bar');
         if (infoBar) {
             const clientItem = infoBar.closest('.client-result-item');
-            const detailsContainer = clientItem.querySelector('.client-matafuegos-details');
+            const details = clientItem.querySelector('.client-matafuegos-details');
             const arrow = infoBar.querySelector('.flecha-cliente');
-
-            if (!detailsContainer || !arrow) return;
-
-            const isHidden = detailsContainer.classList.toggle('hidden');
-            arrow.classList.toggle('open', !isHidden);
-            
-            document.querySelectorAll('.client-result-item').forEach(item => {
-                if (item !== clientItem) {
-                    item.querySelector('.client-matafuegos-details')?.classList.add('hidden');
-                    item.querySelector('.flecha-cliente')?.classList.remove('open');
-                }
-            });
+            if (details && arrow) {
+                const isHidden = details.classList.toggle('hidden');
+                arrow.classList.toggle('open', !isHidden);
+                
+                // Cerrar otros (opcional)
+                /*
+                document.querySelectorAll('.client-result-item').forEach(item => {
+                    if (item !== clientItem) {
+                        item.querySelector('.client-matafuegos-details')?.classList.add('hidden');
+                        item.querySelector('.flecha-cliente')?.classList.remove('open');
+                    }
+                });
+                */
+            }
         }
     });
 
-    // ===============================
-    // 5. LÓGICA DEL MODAL (Limpia, sin seguridad)
-    // ===============================
 
-    if (cancelBtn && modal) {
+    // ===============================================
+    // 4. LÓGICA DEL FORMULARIO (CREAR / EDITAR)
+    // ===============================================
+if (cancelBtn && modal) {
         cancelBtn.addEventListener("click", () => {
             modal.classList.add("hidden");
-            resetModalToCreateMode(); // ✅ Limpia el modal al cancelar
+            resetModalToCreateMode();
         });
     }
     
@@ -201,124 +292,121 @@ document.addEventListener("DOMContentLoaded", function () {
             e.preventDefault();
             const formData = new FormData(form);
             const data = Object.fromEntries(formData.entries());
+            
+            // Limpieza de vacíos
             for (const key in data) { if (data[key] === "") delete data[key]; }
-
-// --- Lógica de Edición/Creación ---
-            const editId = form.dataset.editId; // Verifica si estamos en modo edición
-            let url = "http://127.0.0.1:8000/api/matafuegos/";
-            let method = "POST";
-
-            if (editId) {
-                url = `http://127.0.0.1:8000/api/matafuegos/${editId}/`; 
-                method = "PUT";
-
-                // ✅ ¡LA SOLUCIÓN!
-                // Volvemos a añadir el ID del cliente que el 'disabled' eliminó.
-                data.cliente = form.querySelector("#cliente").value; 
+            
+            // ✅ CORRECCIÓN AQUÍ: Recuperar el ID del cliente si el select está disabled
+            // (Porque los inputs disabled no se incluyen en FormData automáticamente)
+            const selectCliente = form.querySelector("#cliente");
+            if (selectCliente && selectCliente.disabled) {
+                data.cliente = selectCliente.value;
             }
 
+            const editId = form.dataset.editId;
+            let url = "http://127.0.0.1:8000/api/matafuegos/";
+            let method = "POST";
+            
+            if (editId) {
+                url = `http://127.0.0.1:8000/api/matafuegos/${editId}/`;
+                method = "PUT";
+            }
+            
             try {
                 const response = await fetch(url, {
                     method: method,
-                    headers: { "Content-Type": "application/json" }, 
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}` // 🔐
+                    }, 
                     body: JSON.stringify(data),
                 });
                 
                 if (response.ok) {
-                    const alertMsg = editId ? "✅ Matafuego actualizado correctamente" : "✅ Matafuego agregado correctamente";
-                    alert(alertMsg);
+                    alert(editId ? "✅ Matafuego actualizado" : "✅ Matafuego agregado");
                     location.reload(); 
+                } else if (response.status === 401) {
+                    alert("Tu sesión ha expirado. Inicia sesión nuevamente.");
+                    window.location.href = "/login/";
                 } else {
                     const errorData = await response.json();
-                    alert(`❌ Error al guardar: ${errorData.detail || 'Revisa los campos'}`);
+                    alert(`❌ Error: ${JSON.stringify(errorData)}`);
                 }
             } catch (error) {
                 console.error("Error de red:", error);
-                alert("❌ Error de conexión con el servidor.");
+                alert("❌ Error de conexión.");
             }
         });
     }
 
-    // ===============================
-    // 6. FUNCIONES HELPER (¡AQUÍ ESTÁ LA SOLUCIÓN!)
-    // ===============================
-
-    /**
-     * Resetea el modal a su estado original (para "Crear Nuevo")
-     */
+    // ===============================================
+    // 5. FUNCIONES HELPER
+    // ===============================================
     function resetModalToCreateMode() {
         if (!form || !modalTitle || !modalSubmitBtn) return;
-        
-        form.reset(); // ✅ ¡ESTA LÍNEA LIMPIA EL FORMULARIO!
-        delete form.dataset.editId; // Quita el ID de edición
-        
+        form.reset(); 
+        delete form.dataset.editId;
         modalTitle.textContent = "Nuevo Matafuego";
         modalSubmitBtn.textContent = "Agregar Matafuego +";
-        
-        const clienteDropdown = form.querySelector("#cliente");
-        if (clienteDropdown) {
-            clienteDropdown.disabled = false; // Habilita el dropdown de cliente
-        }
+        const clienteSelect = form.querySelector("#cliente");
+        if(clienteSelect) clienteSelect.disabled = false;
     }
 
-    /**
-     * Prepara y abre el modal para "Editar" un matafuego
-     */
     function handleEditMatafuego(matafuegoId) {
         const mf = allMatafuegos.find(m => m.id_matafuego == matafuegoId);
-        if (!mf) {
-            alert("Error: No se encontraron los datos del matafuego.");
-            return;
-        }
+        if (!mf) { alert("Error: Datos no encontrados."); return; }
 
-        if (!form || !modalTitle || !modalSubmitBtn) return;
-
-        // 1. Poner el formulario en "Modo Edición"
+        if (!form || !modalTitle) return;
         form.dataset.editId = matafuegoId;
-
-        // 2. Cambiar textos del modal
         modalTitle.textContent = `Editando Matafuego (N/S: ${mf.numero_serie})`;
         modalSubmitBtn.textContent = "Guardar Cambios";
-
-        // 3. Rellenar el formulario (¡VERIFICA ESTOS IDs!)
-        //    Estos IDs coinciden con el HTML que me pasaste.
-        form.querySelector("#cliente").value = mf.cliente;
-        form.querySelector("#cliente").disabled = true; // No dejamos cambiar el cliente
-        form.querySelector("#marca").value = mf.marca || '';
-        form.querySelector("#numero_serie").value = mf.numero_serie || '';
-        form.querySelector("#tipo").value = mf.tipo || '';
-        form.querySelector("#kilos").value = mf.kilos || '';
-        form.querySelector("#fecha_fabricacion").value = mf.fecha_fabricacion || '';
-        form.querySelector("#fecha_carga").value = mf.fecha_carga || '';
-        form.querySelector("#fecha_ph").value = mf.fecha_ph || '';
-        form.querySelector("#ubicacion").value = mf.ubicacion || '';
-
-        // 4. Abrir el modal
+        
+        // Poblar campos
+        const map = {
+            "#cliente": mf.cliente, "#marca": mf.marca, "#numero_serie": mf.numero_serie,
+            "#tipo": mf.tipo, "#kilos": mf.kilos, "#fecha_fabricacion": mf.fecha_fabricacion,
+            "#fecha_carga": mf.fecha_carga, "#fecha_ph": mf.fecha_ph, "#ubicacion": mf.ubicacion
+        };
+        for(let sel in map) {
+            const input = form.querySelector(sel);
+            if(input) input.value = map[sel] || '';
+        }
+        
+        // Llenar dropdown de clientes si está vacío (importante para que .value funcione)
+        const clienteDropdown = form.querySelector("#cliente");
+        if (clienteDropdown && clienteDropdown.options.length <= 1) {
+             allClientes.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.id;
+                option.textContent = `${c.nombre} ${c.apellido}`;
+                clienteDropdown.appendChild(option);
+            });
+        }
+        if(clienteDropdown) {
+            clienteDropdown.value = mf.cliente;
+            clienteDropdown.disabled = true; // No cambiar dueño al editar
+        }
+        
         modal.classList.remove("hidden");
     }
 
-    /**
-     * Maneja el borrado de un matafuego (Limpio)
-     */
     async function handleDeleteMatafuego(matafuegoId) {
-        if (!confirm('¿Estás seguro de que deseas eliminar este matafuego? Esta acción no se puede deshacer.')) {
-            return;
-        }
-
+        if (!confirm('¿Eliminar este matafuego?')) return;
         try {
             const response = await fetch(`http://127.0.0.1:8000/api/matafuegos/${matafuegoId}/`, {
                 method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` } // 🔐
             });
-
             if (response.status === 204) {
-                alert("✅ Matafuego eliminado correctamente.");
+                alert("✅ Eliminado.");
                 location.reload();
+            } else if (response.status === 401) {
+                alert("Sesión expirada.");
             } else {
-                alert("❌ Error: No se pudo eliminar el matafuego.");
+                alert("❌ Error al eliminar.");
             }
         } catch (error) {
-            console.error("Error de red al eliminar:", error);
-            alert("❌ Error de conexión con el servidor.");
+            alert("❌ Error de conexión.");
         }
     }
 });

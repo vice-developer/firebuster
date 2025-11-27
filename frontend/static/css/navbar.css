@@ -1,13 +1,70 @@
+/* 1. DEFINICIÓN DE VARIABLES (TEMA OSCURO POR DEFECTO) */
+:root {
+    /* Colores de Fondo */
+    --bg-body: #121212;       /* Fondo general muy oscuro */
+    --bg-card: #1e1e1e;       /* Fondo de tarjetas/contenedores */
+    --bg-secondary: #2a2a2a;  /* Fondo de items, inputs, subtablas */
+    
+    /* Colores de Texto */
+    --text-main: #ffffff;     /* Texto principal */
+    --text-muted: #cccccc;    /* Texto secundario */
+    
+    /* Bordes */
+    --border-color: #444444;
+    
+    /* Acentos (El rojo Firebuster se mantiene igual en ambos modos) */
+    --accent-red: #e60000;
+}
+
+/* 2. DEFINICIÓN DEL TEMA CLARO (Se activa con la clase .light-mode en body) */
+body.light-mode {
+    /* Colores de Fondo Invertidos */
+    --bg-body: #e0e0e0;       /* Gris claro de fondo */
+    --bg-card: #ffffff;       /* Blanco para las tarjetas */
+    --bg-secondary: #f0f0f0;  /* Gris muy suave para inputs */
+    
+    /* Colores de Texto Invertidos */
+    --text-main: #1a1a1a;     /* Casi negro */
+    --text-muted: #555555;    /* Gris medio */
+    
+    /* Bordes */
+    --border-color: #cccccc;
+}
+
+/* 3. ESTILOS GENERALES USANDO VARIABLES */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    
+    /* ✅ Usamos las variables aquí */
+    background-color: var(--bg-body); 
+    color: var(--text-main);
+    
+    /* Quitamos la imagen de fondo para el sistema interno */
+    background-image: none; 
+    min-height: 100vh;
+    /* transition: background-color 0.3s, color 0.3s;  */
+}
+
+h1 {
+    margin-bottom: 20px;
+    padding-left: 20px;
+    color: var(--text-main);
+}
+
+/* --- Navbar --- */
 .nav {
     width: calc(100% - 40px);
     margin: 0px 20px 20px 20px;
     padding: 10px 20px;
-    background: #1e1e1e;
+    background: var(--bg-card); /* Variable */
     display: flex;
     justify-content: space-around;
     align-items: center;
     border-radius: 10px;
     box-sizing: border-box;
+    border: 1px solid var(--border-color);
 }
 
 .nav a {
@@ -15,9 +72,9 @@
     text-align: center;
     padding: 15px 0;
     font-size: 18px;
-    color: white;
-    background: #000;
-    border: 1px solid #5e5d5d;
+    color: var(--text-main); /* Variable */
+    background: var(--bg-secondary); /* Variable */
+    border: 1px solid var(--border-color);
     border-radius: 5px;
     text-decoration: none;
     transition: all 0.2s ease;
@@ -25,30 +82,28 @@
 }
 
 .nav a.active {
-    border-color: red;
+    border-color: var(--accent-red);
 }
 
 .nav a:hover {
-    background: rgb(40, 40, 40);
+    background: var(--bg-body);
+    color: var(--text-main);
 }
 
+/* --- Header y Menú de Usuario --- */
 .header-container {
     display: flex;
-    justify-content: space-between; /* H1 a la izquierda, Menú a la derecha */
+    justify-content: space-between;
     align-items: center;
-    padding: 0 20px; /* Coincide con el padding de la navbar */
+    padding: 0 20px;
 }
 
-
-/* --- NUEVO: Estilos del Menú de Usuario --- */
-.user-menu-container {
-    position: relative; /* Contenedor padre para el dropdown */
-}
+.user-menu-container { position: relative; }
 
 .user-menu-button {
-    background-color: #333;
-    color: #fff;
-    border: 1px solid #555;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
     border-radius: 6px;
     padding: 8px 12px;
     cursor: pointer;
@@ -56,54 +111,163 @@
     align-items: center;
     font-size: 0.9em;
 }
+.user-menu-button i { margin-right: 8px; font-size: 1.2em; color: var(--text-muted); }
+.user-menu-button:hover { background-color: var(--bg-secondary); }
 
-.user-menu-button i {
-    margin-right: 8px;
-    font-size: 1.2em;
-    color: #ccc;
-}
-
-.user-menu-button:hover {
-    background-color: #444;
-}
-
-/* El menú desplegable */
 .user-menu-dropdown {
     position: absolute;
-    top: 100%; /* Justo debajo del botón */
-    right: 0;  /* Alineado a la derecha */
-    background-color: #1e1e1e;
-    border: 1px solid #555;
+    top: 100%;
+    right: 0;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 6px;
     width: 160px;
     z-index: 1001;
-    overflow: hidden; /* Para que los bordes redondeados se apliquen a los 'a' */
+    overflow: hidden;
 }
-
 .user-menu-dropdown a {
     display: block;
-    color: #fff;
+    color: var(--text-main);
     text-decoration: none;
     padding: 10px 15px;
     font-size: 0.9em;
 }
-
 .user-menu-dropdown a:hover {
-    background-color: #e60000; /* El rojo de Firebuster */
+    background-color: var(--accent-red);
+    color: #fff; /* Texto blanco siempre sobre rojo */
 }
 
-/* El botón de cerrar sesión puede tener un estilo diferente */
-#logout-btn {
-    border-top: 1px solid #444;
-    color: #ff8a8a; /* Un rojo claro para "Cerrar Sesión" */
+#logout-btn { border-top: 1px solid var(--border-color); color: #ff8a8a; }
+#logout-btn:hover { background-color: #c00; color: #fff; }
+
+.hidden { display: none; }
+
+/* --- BOTÓN DE TEMA (NUEVO) --- */
+.theme-toggle-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2em;
+    cursor: pointer;
+    padding: 5px 10px;
+    margin-right: 10px;
+    transition: color 0.2s;
+}
+.theme-toggle-btn:hover {
+    color: var(--text-main);
 }
 
-#logout-btn:hover {
-    background-color: #c00; /* Rojo oscuro al pasar el mouse */
-    color: #fff;
+@media (max-width: 768px) {
+    /* 1. Header: Título y Usuario en la misma línea */
+    .header-container {
+        padding: 10px 15px;
+    }
+    
+    h1 {
+        font-size: 1.5rem; /* Achicar título */
+        margin-bottom: 10px;
+    }
+
+    /* 2. Navegación: Deslizable horizontalmente (estilo Instagram) */
+    .nav {
+        display: flex;
+        flex-wrap: nowrap; /* No bajar a la siguiente línea */
+        overflow-x: auto;  /* Scroll horizontal con el dedo */
+        white-space: nowrap;
+        justify-content: flex-start;
+        padding: 10px;
+        margin: 0 10px 15px 10px;
+        width: calc(100% - 20px);
+        
+        /* Ocultar barra de scroll fea */
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; 
+    }
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav a {
+        flex: 0 0 auto; /* Tamaño automático según texto */
+        padding: 8px 15px;
+        font-size: 14px;
+        margin-right: 10px;
+    }
+
+    /* 3. Botón de usuario compacto */
+    .user-menu-button span {
+        display: none; /* Ocultar "Hola, Juan" en móvil */
+    }
+    .user-menu-button {
+        padding: 8px;
+    }
+    .user-menu-button i {
+        margin: 0;
+        font-size: 1.4em;
+    }
+    .hide-on-mobile {
+        display: none !important;
+    }
 }
 
-/* Clase de utilidad para ocultar */
-.hidden {
-    display: none;
+.main-footer {
+    background-color: var(--bg-card); /* Se adapta al tema */
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    margin-top: 50px; /* Separación del contenido principal */
+    padding: 40px 20px 20px;
+    font-size: 0.9rem;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.footer-section h3 {
+    color: var(--accent-red);
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.footer-section h4 {
+    color: var(--text-main);
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.footer-section p {
+    margin-bottom: 10px;
+}
+
+.footer-section i {
+    margin-right: 8px;
+    color: var(--accent-red);
+}
+
+.footer-section a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-section a:hover {
+    color: var(--accent-red);
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* Responsive para el footer */
+@media (max-width: 768px) {
+    .footer-content {
+        text-align: center;
+    }
 }

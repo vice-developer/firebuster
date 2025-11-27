@@ -1,86 +1,66 @@
-/* --- Estilos Base y Título --- */
-body {
-    margin: 0;
-    padding: 0;
-    font-family: 'Roboto', sans-serif;
-    color: #fff;
-    background: url('../images/fondo.jpg') no-repeat center center;
-    background-size: cover;
-    background-attachment: fixed;
-    min-height: 100vh;
-}
-
-h1 {
-    margin-bottom: 20px;
-    padding-left: 20px;
-}
-
-
-/* --- Estilos Cards de Resumen (CORREGIDO) --- */
 .card-container {
     display: grid;
-    /* 1. Define 4 columnas que crecen y se achican por igual */
+    /* 4 columnas que crecen y se achican por igual */
     grid-template-columns: repeat(4, 1fr); 
     gap: 10px;
     margin: 25px;
 }
 
-/* 2. Regla para pantallas medianas (tablets) */
 @media (max-width: 992px) {
     .card-container {
         grid-template-columns: repeat(2, 1fr); 
     }
 }
 
-/* 3. Regla para pantallas chicas (móviles) */
 @media (max-width: 600px) {
     .card-container {
         grid-template-columns: 1fr; 
     }
 }
 
-
-/* --- Estilos de CADA Card (CORREGIDO) --- */
+/* --- Estilo de CADA Card --- */
 .card {
-    background: #1e1e1e;
-    padding: 20px; /* Padding uniforme */
+    background: var(--bg-card); /* ✅ Variable */
+    padding: 20px;
     border-radius: 10px;
     text-align: left;
-    color: #fff;
+    color: var(--text-main);    /* ✅ Variable */
     box-sizing: border-box;
-    position: relative; /* Para el icono */
-    
-    /* 4. Arreglo de altura y texto: */
+    position: relative;
     display: flex; 
     flex-direction: column; 
-    justify-content: center; 
-    /* Quitamos cualquier altura fija (height o min-height) */
+    justify-content: center;
+    border: 1px solid var(--border-color); /* ✅ Variable */
+    min-height: 100px;
 }
 
 .card h2 {
     font-size: 16px;
-    margin: 0 0 10px 0; /* Márgenes limpios */
-    color: #ccc;
+    margin: 0 0 10px 0;
+    color: var(--text-muted);   /* ✅ Variable */
 }
 
 .card p {
     font-size: 32px;
     font-weight: bold;
-    margin: 0 0 5px 0; /* Márgenes limpios */
+    margin: 0 0 5px 0;
 }
 
 .card span {
     font-size: 12px;
-    color: #999;
-    margin: 0; /* Márgenes limpios */
+    color: var(--text-muted);   /* ✅ Variable */
+    margin: 0; 
 }
+
 .card-icon {
     position: absolute;
     top: 20px;
     right: 20px;
     font-size: 15px;
 }
-.total .card-icon { color: #fff; }
+
+/* Colores de estado (se mantienen fijos) */
+.total .card-icon { color: var(--text-main); }
 .vigentes .card-icon { color: #00ff00; }
 .por-vencer .card-icon { color: #ffcc00; }
 .vencidos .card-icon { color: #ff3333; }
@@ -91,14 +71,14 @@ h1 {
 
 /* --- Estilos Gestión (Buscador y Botón) --- */
 .gestion-matafuegos {
-    background-color: #1e1e1e;
+    background-color: var(--bg-card); /* ✅ Variable */
     padding: 20px;
     border-radius: 12px;
     margin: 0 25px;
-    /* max-width: 1500px; */
-    color: #fff;
+    color: var(--text-main);          /* ✅ Variable */
     font-family: 'Roboto', sans-serif;
     box-sizing: border-box;
+    border: 1px solid var(--border-color);
 }
 
 .top-bar {
@@ -112,9 +92,9 @@ h1 {
     width: 335px;
     padding: 10px;
     border-radius: 5px;
-    border: 1px solid #ff0000;
-    background-color: #000000;
-    color: #fff;
+    border: 1px solid var(--accent-red);
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    color: var(--text-main);               /* ✅ Variable */
     box-sizing: border-box;
     margin-right: 10px;
 }
@@ -139,25 +119,27 @@ h1 {
 }
 
 .form-card {
-    background-color: #1e1e1e;
+    background-color: var(--bg-card); /* ✅ Variable */
     padding: 30px;
     border-radius: 12px;
     width: 550px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     max-height: 90vh;
     overflow-y: auto;
+    border: 1px solid var(--border-color);
 }
 
 .form-card h2 {
     margin-top: 0;
     margin-bottom: 5px;
     font-size: 24px;
+    color: var(--text-main);
 }
 
 .form-card p {
     margin-top: 0;
     margin-bottom: 20px;
-    color: #ffffff;
+    color: var(--text-muted);
     font-size: 14px;
 }
 
@@ -169,6 +151,7 @@ h1 {
     display: block;
     margin-bottom: 5px;
     font-weight: bold;
+    color: var(--text-main);
 }
 
 .form-group input,
@@ -177,8 +160,8 @@ h1 {
     padding: 8px 10px;
     border-radius: 6px;
     border: none ;
-    background-color: #3a3a3a;
-    color: #fff;
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    color: var(--text-main);               /* ✅ Variable */
     box-sizing: border-box;
 }
 
@@ -198,9 +181,9 @@ h1 {
 }
 
 #cancel-btn {
-    background-color: #444;
-    color: #fff;
-    border: none;
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
     padding: 8px 16px;
     border-radius: 6px;
     cursor: pointer;
@@ -208,11 +191,11 @@ h1 {
 }
 
 #cancel-btn:hover {
-    background-color: #555;
+    background-color: var(--border-color);
 }
 
 #submit-btn {
-    background-color: #ff1900;
+    background-color: var(--accent-red);
     color: #fff;
     border: none;
     padding: 8px 16px;
@@ -223,45 +206,42 @@ h1 {
 }
 
 #submit-btn:hover {
-    background-color: #ff5c4d;
+    background-color: #c00;
 }
 
 /* --- ESTILOS DE BÚSQUEDA Y ACORDEÓN --- */
 
-/* Mensaje inicial "Escribe para buscar..." */
 #search-prompt {
     text-align: center;
-    color: #999;
+    color: var(--text-muted);
     font-size: 1.1em;
     padding: 30px 0;
 }
 
-/* Contenedor de la lista de clientes */
 #client-search-results {
     border-radius: 5px;
     overflow: hidden;
     margin-bottom: 20px;
-    border: 1px solid #333;
+    border: 1px solid var(--border-color); /* ✅ Variable */
 }
 
-/* 1. Item de cliente (es el contenedor del acordeón) */
+/* Item de cliente */
 .client-result-item {
-    background-color: #2a2a2a;
-    border-bottom: 1px solid #444;
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    border-bottom: 1px solid var(--border-color);
 }
 
 .client-result-item:last-child {
     border-bottom: none;
 }
 
-/* Mensaje "No se encontraron..." */
 .client-result-item.no-match {
     justify-content: center;
-    color: #999;
+    color: var(--text-muted);
     padding: 15px;
 }
 
-/* 2. Barra superior clickeable del acordeón */
+/* Barra superior clickeable */
 .client-info-bar {
     display: flex;
     justify-content: space-between;
@@ -272,10 +252,9 @@ h1 {
 }
 
 .client-result-item:hover .client-info-bar {
-    background-color: #3a3a3a;
+    background-color: var(--border-color); /* ✅ Variable */
 }
 
-/* 3. Info del cliente (ID, DNI, Tel) */
 .client-info {
     display: flex;
     flex-direction: column;
@@ -283,104 +262,99 @@ h1 {
 }
 .client-info strong {
     font-size: 1.1em;
-    color: #fff;
+    color: var(--text-main); /* ✅ Variable */
 }
 .client-info span {
     font-size: 0.9em;
-    color: #ccc;
+    color: var(--text-muted); /* ✅ Variable */
 }
 
 .client-arrow {
-    padding: 0; /* Quita el padding de 10px */
-    cursor: default; /* Quita el cursor pointer */
+    padding: 0; 
+    cursor: default;
     display: flex;
     align-items: center;
 }
 .flecha-cliente {
     font-size: 20px;
-    color: #fff;
+    color: var(--text-main); /* ✅ Variable */
     transition: transform 0.3s;
 }
 .flecha-cliente.open {
     transform: rotate(180deg);
 }
 
-/* 4. Contenedor de matafuegos (oculto por defecto) */
+/* Contenedor de matafuegos (oculto) */
 .client-matafuegos-details {
     padding: 15px;
-    background-color: #222; /* Fondo más oscuro */
-    border-top: 1px solid #444;
+    background-color: var(--bg-card); /* ✅ Variable */
+    border-top: 1px solid var(--border-color);
 }
 
-/* 5. Estilos para la sub-tabla de matafuegos */
+/* Subtabla */
 .subtabla {
     width: 100%;
     border-collapse: collapse;
-    background-color: #2a2a2a;
+    background-color: var(--bg-secondary); /* ✅ Variable */
     border-radius: 5px;
     margin: 0;
 }
 .subtabla thead tr {
-    background-color: #333;
+    background-color: var(--bg-secondary);
 }
 .subtabla th, .subtabla td {
     padding: 8px 12px;
     text-align: left;
-    border-bottom: 1px solid #444;
+    border-bottom: 1px solid var(--border-color); /* ✅ Variable */
     font-size: 0.9em;
 }
 .subtabla th {
-    color: #fff;
+    color: var(--text-main);
+    font-weight: bold;
 }
 .subtabla td {
-    color: #ddd;
+    color: var(--text-main);
 }
 .subtabla tbody tr:hover {
-    background-color: #3a3a3a;
+    background-color: var(--border-color);
 }
 
-/* 6. Estilo para "sin matafuegos" */
 .subtabla-empty {
     padding: 15px;
     text-align: center;
-    color: #999;
+    color: var(--text-muted);
 }
 
-/* Clase genérica para ocultar (usada por el modal y JS) */
 .hidden {
     display: none;
 }
 
-/* --- Estilos para el contador de Matafuegos --- */
-
-/* 1. Contenedor para alinear Cantidad y Flecha */
+/* Contador */
 .client-actions {
     display: flex;
     align-items: center;
-    gap: 15px; /* Espacio entre el contador y la flecha */
+    gap: 15px;
 }
 
-/* 2. El "recuadro" para la cantidad */
 .client-mf-count {
-    background-color: #333; /* Fondo oscuro */
-    color: #fff;
+    background-color: var(--bg-card); /* ✅ Variable */
+    color: var(--text-main);
     font-size: 0.9em;
     font-weight: bold;
     padding: 5px 10px;
     border-radius: 5px;
-    border: 1px solid #555;
-    white-space: nowrap; /* Evita que "Cant: 3" se parta en dos líneas */
+    border: 1px solid var(--border-color);
+    white-space: nowrap;
 }
 
-/* --- Estilo para el botón "+ Agregar Matafuego" dentro del acordeón --- */
+/* Botón Agregar Matafuego en Acordeón */
 .btn-agregar-mf-a-cliente {
     display: block;
     width: auto;
     margin-top: 15px;
     margin-left: auto;
     margin-right: 0;
-    
-    background-color: #e60000; /* ✅ Color rojo (el del botón viejo) */
+    background-color: var(--accent-red);
     color: #fff;
     border: none;
     padding: 8px 12px;
@@ -392,34 +366,146 @@ h1 {
 }
 
 .btn-agregar-mf-a-cliente:hover {
-    background-color: #c00; /* ✅ Un rojo más oscuro para el hover */
+    background-color: #c00;
 }
 
-
-/* --- Estilos para Acciones (Editar/Borrar) en la Subtabla --- */
-
+/* Acciones */
 .subtabla td.subtabla-actions {
-    text-align: center; /* Centrar los iconos */
-    white-space: nowrap; /* Evitar que los iconos se separen */
+    text-align: center;
+    white-space: nowrap;
 }
 
 .subtabla-actions i {
     cursor: pointer;
-    margin: 0 5px; /* Espacio entre iconos */
-    font-size: 1.1em; /* Tamaño del icono */
+    margin: 0 5px;
+    font-size: 1.1em;
     transition: color 0.2s;
 }
 
 .subtabla-actions i.action-edit {
-    color: #4e5fff; /* Azul */
+    color: #4e5fff;
 }
 .subtabla-actions i.action-edit:hover {
-    color: #8a97ff; /* Azul más claro */
+    color: #8a97ff;
 }
 
 .subtabla-actions i.action-delete {
-    color: #e60000; /* Rojo */
+    color: var(--accent-red);
 }
 .subtabla-actions i.action-delete:hover {
-    color: #ff4d4d; /* Rojo más claro */
+    color: #ff4d4d;
+}
+
+@media (max-width: 768px) {
+
+    /* 1. Tarjetas (ya las tenías, pero reforzamos) */
+    .card-container {
+        grid-template-columns: 1fr;
+    }
+
+    /* 2. Buscador full width */
+    .top-bar {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .buscar-cliente {
+        width: 100%;
+        margin: 0;
+    }
+    /* Ocultamos el botón de nuevo matafuego si ya lo borraste del HTML */
+
+    /* 3. Acordeón más "táctil" */
+    .client-info-bar {
+        padding: 15px 10px; /* Más área de toque */
+    }
+    .client-info strong {
+        font-size: 1em;
+        display: block; /* Nombre arriba */
+    }
+    .client-info span {
+        font-size: 0.8em; /* ID/DNI abajo */
+    }
+
+    /* 4. Subtabla Simplificada */
+    /* Ocultamos: Tipo(3), Kilos(4), AñoFab(5), Fechas Viejas(6,8), Ubicación(10) */
+    /* Dejamos: Marca, Numero, Vto Carga, Vto PH, Acciones */
+    .subtabla th:nth-child(3), .subtabla td:nth-child(3),
+    .subtabla th:nth-child(4), .subtabla td:nth-child(4),
+    .subtabla th:nth-child(5), .subtabla td:nth-child(5),
+    .subtabla th:nth-child(6), .subtabla td:nth-child(6),
+    .subtabla th:nth-child(8), .subtabla td:nth-child(8),
+    .subtabla th:nth-child(10), .subtabla td:nth-child(10) {
+        display: none;
+    }
+
+    .subtabla th, .subtabla td {
+        font-size: 0.75em; /* Letra chica para que entre */
+        padding: 8px 2px;
+    }
+    
+    /* 5. Botón "+ Agregar" dentro del acordeón */
+    .btn-agregar-mf-a-cliente {
+        width: 100%;
+        padding: 15px;
+        margin-top: 10px;
+    }
+
+    /* 6. Modal (Igual que clientes) */
+    .form-card {
+        width: 90%;
+        max-height: 85vh;
+    }
+    .form-group-inline {
+        flex-direction: column;
+        gap: 0;
+    }
+    .form-buttons {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+    .form-buttons button {
+        width: 100%;
+        padding: 15px;
+    }
+    .gestion-matafuegos {
+        padding: 10px 0; /* Quitamos padding lateral (era 20px) */
+        background-color: transparent; /* Quitamos el fondo gris del contenedor mayor */
+        border: none; /* Quitamos el borde */
+        margin: 10px; /* Usamos todo el ancho */
+    }
+
+    /* 2. Estilizar el Cliente como una "Tarjeta" individual */
+    .client-item {
+        margin-bottom: 15px;
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+        /* En móvil, a veces queda mejor sin bordes laterales para ganar espacio */
+    }
+
+    /* 3. ELIMINAR EL ESPACIO MUERTO del Acordeón */
+    .client-matafuegos-details {
+        padding: 0; /* 👈 CLAVE: Eliminamos el relleno interno (era 15px) */
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* 4. Tabla que ocupa el 100% absoluto */
+    .subtabla {
+        width: 100%;
+        border-radius: 0; /* Quitamos bordes redondeados */
+        margin: 0;
+    }
+
+    /* 5. Ajuste fino de celdas para ganar espacio */
+    .subtabla th, .subtabla td {
+        padding: 10px 5px; /* Menos aire lateral en cada celda */
+        font-size: 0.85rem; /* Letra un poco más chica */
+    }
+
+    /* 6. Botón "+ Agregar" Full Width y Pegado */
+    .btn-agregar-mf-a-cliente {
+        margin: 0;
+        border-radius: 0; /* Botón cuadrado que ocupa todo el ancho */
+        width: 100%;
+        padding: 15px;
+    }
 }

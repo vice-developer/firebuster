@@ -1,380 +1,395 @@
-// Espera a que todo el contenido del HTML se cargue
 document.addEventListener('DOMContentLoaded', (event) => {
 
-    // --- LÓGICA DE AUTOCOMPLETAR PLANTILLAS (REDISEÑADA) ---
-
-    // --- Formulario de WhatsApp ---
-    const plantillaSelectWA = document.getElementById('plantilla-select-wa');
-    const mensajeTextareaWA = document.getElementById('mensaje-textarea-wa');
-
-    if (plantillaSelectWA) {
-        plantillaSelectWA.addEventListener('change', function() {
-            const valorSeleccionado = this.value;
-            const pane = this.closest('.tab-pane');
-            const counts = getClientCounts(pane); // Obtenemos los contadores
-            
-            // Generamos el mensaje dinámicamente
-            mensajeTextareaWA.value = generarMensaje(valorSeleccionado, counts);
-        });
+    // 🔐 1. SEGURIDAD
+    const token = localStorage.getItem("accessToken");
+    if (!token) {
+        window.location.href = "/login/";
+        return;
     }
 
-    // --- Formulario de Email ---
-    const plantillaSelectEmail = document.getElementById('plantilla-select-email');
-    const mensajeTextareaEmail = document.getElementById('mensaje-textarea-email');
-    const asuntoInputEmail = document.getElementById('asunto-input-email'); 
-
-    if (plantillaSelectEmail) {
-        plantillaSelectEmail.addEventListener('change', function() {
-            const valorSeleccionado = this.value;
-            const pane = this.closest('.tab-pane');
-            const counts = getClientCounts(pane); // Obtenemos los contadores
-
-            // Generamos el mensaje Y el asunto
-            mensajeTextareaEmail.value = generarMensaje(valorSeleccionado, counts);
-            asuntoInputEmail.value = generarAsunto(valorSeleccionado, counts);
-        });
-    }
-
-    /**
-     * Genera el asunto del email dinámicamente
-     */
-    function generarAsunto(valor) {
-        switch (valor) {
-            case "resumen":
-                return "Resumen de Vencimientos de Equipos";
-            case "carga":
-                return "Aviso de Vencimiento de Carga";
-            case "hidraulica":
-                return "Aviso de Vencimiento de Prueba Hidráulica";
-            default:
-                return "";
-        }
-    }
-
-    /**
-     * Genera el cuerpo del mensaje dinámicamente
-     */
-    function generarMensaje(valor, counts) {
-        const saludo = "Estimado [CLIENTE],\n\n";
-        const despedida = "\n\nQuedamos a disposición.\nSaludos,\nFirebuster.";
-
-        switch (valor) {
-            case "resumen": {
-                let partes = [];
-                if (counts.cargaVencido > 0) partes.push("carga vencida");
-                if (counts.cargaPorVencer > 0) partes.push("carga por vencer");
-                if (counts.phVencido > 0) partes.push("PH vencido");
-                if (counts.phPorVencer > 0) partes.push("PH por vencer");
-
-                if (partes.length === 0) {
-                    return saludo + "Le informamos que todos sus equipos se encuentran al día." + despedida;
-                }
-                return saludo + `Le informamos que su/s equipo/s tienen ${partes.join(' y ')}.` + despedida;
-            }
-                
-            case "carga": {
-                let totalCarga = counts.cargaVencido + counts.cargaPorVencer;
-                if (totalCarga === 0) {
-                    return saludo + "Le informamos que las cargas de sus equipos se encuentran al día." + despedida;
-                }
-                let estadoCarga = [];
-                if (counts.cargaVencido > 0) estadoCarga.push("vencida");
-                if (counts.cargaPorVencer > 0) estadoCarga.push("por vencer");
-                
-                return saludo + `Le queremos informar que tiene ${totalCarga} matafuego/s con la carga ${estadoCarga.join(' y ')}. Contáctenos para programar el servicio.` + despedida;
-            }
-
-            case "hidraulica": {
-                let totalPH = counts.phVencido + counts.phPorVencer;
-                if (totalPH === 0) {
-                    return saludo + "Le informamos que las pruebas hidráulicas (PH) de sus equipos se encuentran al día." + despedida;
-                }
-                let estadoPH = [];
-                if (counts.phVencido > 0) estadoPH.push("vencida");
-                if (counts.phPorVencer > 0) estadoPH.push("por vencer");
-
-                return saludo + `Le queremos informar que tiene ${totalPH} matafuego/s con la prueba hidráulica ${estadoPH.join(' y ')}. Contáctenos para programar el servicio.` + despedida;
-            }
-                
-            default:
-                return ""; // Si selecciona "Seleccionar plantilla"
-        }
-    }
-
-
-    /**
-     * Cuenta los vencimientos de TODOS los clientes SELECCIONADOS en un panel
-     */
-    function getClientCounts(pane) {
-        const checkedClients = pane.querySelectorAll('.client-item input[type="checkbox"]:checked');
-        let counts = { cargaVencido: 0, cargaPorVencer: 0, phVencido: 0, phPorVencer: 0 };
-        
-        checkedClients.forEach(cb => {
-            const item = cb.closest('.client-item');
-            const dataStatus = item.getAttribute('data-status');
-            
-            if (dataStatus.includes('carga-vencido')) counts.cargaVencido++;
-            if (dataStatus.includes('carga-por-vencer')) counts.cargaPorVencer++;
-            if (dataStatus.includes('ph-vencido')) counts.phVencido++;
-            if (dataStatus.includes('ph-por-vencer')) counts.phPorVencer++;
-        });
-        return counts;
-    }
-
-
-    // --- LÓGICA DE FILTRADO DE CLIENTES ---
+    const listContainerWA = document.querySelector('#whatsapp-content .client-list');
+    const listContainerEmail = document.querySelector('#email-content .client-list');
     
-    const allFilterBtns = document.querySelectorAll('.filter-btn');
-    const allRadioFilters = document.querySelectorAll('.filter-popup input[type="radio"]');
+    // --- CARGA DE DATOS ---
+    async function cargarDatos() {
+        try {
+            const headers = { 'Authorization': `Bearer ${token}` };
+            const [resClientes, resMatafuegos] = await Promise.all([
+                fetch("http://127.0.0.1:8000/api/clientes/", { headers }),
+                fetch("http://127.0.0.1:8000/api/matafuegos/", { headers })
+            ]);
 
-    allFilterBtns.forEach(button => {
-        button.addEventListener('click', (e) => {
-            e.stopPropagation(); 
-            const popup = button.closest('.client-list-header').querySelector('.filter-popup');
-            document.querySelectorAll('.filter-popup').forEach(p => {
-                if (p !== popup) p.style.display = 'none';
-            });
-            popup.style.display = (popup.style.display === 'block') ? 'none' : 'block';
+            if (resClientes.status === 401 || resMatafuegos.status === 401) {
+                alert("Sesión expirada."); window.location.href = "/login/"; return;
+            }
+            if (!resClientes.ok || !resMatafuegos.ok) throw new Error("Error API");
+
+            const clientes = await resClientes.json();
+            const matafuegos = await resMatafuegos.json();
+            renderizarListas(clientes, matafuegos);
+        } catch (error) {
+            console.error(error);
+            const msg = '<div class="text-center" style="padding:20px;color:#999">Error al cargar datos.</div>';
+            if (listContainerWA) listContainerWA.innerHTML = msg;
+            if (listContainerEmail) listContainerEmail.innerHTML = msg;
+        }
+    }
+    cargarDatos();
+
+    // =========================================================
+    // 🎨 RENDERIZADO (MODIFICADO PARA MOSTRAR DATOS)
+    // =========================================================
+    function renderizarListas(clientes, matafuegos) {
+        const mfPorCliente = {};
+        matafuegos.forEach(mf => {
+            if (!mfPorCliente[mf.cliente]) mfPorCliente[mf.cliente] = [];
+            mfPorCliente[mf.cliente].push(mf);
         });
-    });
 
-    allRadioFilters.forEach(radio => {
-        radio.addEventListener('click', function() {
-            const filterValue = this.value;
-            const containerPane = this.closest('.tab-pane');
-            const clientItems = containerPane.querySelectorAll('.client-list .client-item');
-            const popup = this.closest('.filter-popup');
-            
-            clientItems.forEach(item => {
-                const itemStatus = item.getAttribute('data-status');
-                const matchesFilter = (filterValue === 'todos' || itemStatus.includes(filterValue));
-                item.style.display = matchesFilter ? 'block' : 'none';
+        let htmlWA = '', htmlEmail = '';
+        
+        clientes.forEach(cliente => {
+            const info = calcularEstadoVencimiento(mfPorCliente[cliente.id] || []);
+            if (info.tieneProblemas) {
+                
+                // ✅ 1. Generamos HTML específico para WhatsApp (con Teléfono)
+                if (cliente.telefono) {
+                    htmlWA += construirHTMLCliente(cliente, info, 'wa');
+                }
 
-                if (matchesFilter) {
-                    const vencidoCountEl = item.querySelector('.status-vencido');
-                    const porVencerCountEl = item.querySelector('.status-por-vencer');
-                    
-                    if (vencidoCountEl) vencidoCountEl.style.display = parseInt(vencidoCountEl.textContent) > 0 ? 'inline-block' : 'none';
-                    if (porVencerCountEl) porVencerCountEl.style.display = parseInt(porVencerCountEl.textContent) > 0 ? 'inline-block' : 'none';
+                // ✅ 2. Generamos HTML específico para Email (con Correo)
+                if (cliente.email) {
+                    htmlEmail += construirHTMLCliente(cliente, info, 'email');
+                }
+            }
+        });
 
-                    if (filterValue !== 'todos') {
-                        if (!filterValue.includes('vencido') && vencidoCountEl) {
-                            vencidoCountEl.style.display = 'none';
-                        }
-                        if (!filterValue.includes('por-vencer') && porVencerCountEl) {
-                            porVencerCountEl.style.display = 'none';
-                        }
-                    }
+        const vacio = '<div class="text-center" style="padding:20px;color:#999">No hay vencimientos pendientes.</div>';
+        if (listContainerWA) listContainerWA.innerHTML = htmlWA || vacio;
+        if (listContainerEmail) listContainerEmail.innerHTML = htmlEmail || vacio;
+        
+        activarEventosUI();
+    }
 
-                    const subTableRows = item.querySelectorAll('.subtabla tbody tr');
-                    subTableRows.forEach(row => {
-                        const estadoCell = row.cells[6]?.querySelector('strong');
-                        if (!estadoCell) return;
-                        const estadoText = estadoCell.textContent.toLowerCase().replace(' ', '-');
-                        
-                        if (filterValue === 'todos' || estadoText.includes(filterValue)) {
-                            row.style.display = 'table-row';
-                        } else {
-                            row.style.display = 'none';
+    function formatearFecha(fecha) {
+        if (!fecha || fecha === '---') return '---';
+        const [year, month, day] = fecha.split('-');
+        return `${day}/${month}/${year}`;
+    }
+
+    function calcularEstadoVencimiento(matafuegos) {
+        const hoy = new Date(); hoy.setHours(0,0,0,0);
+        let vC=0, pvC=0, dataStatus=[], lista=[];
+        let cV=false, cPV=false, phV=false, phPV=false;
+
+        matafuegos.forEach(mf => {
+            let prob=null, tipo='', clase='';
+            if (mf.vto_carga) {
+                const diff = (new Date(mf.vto_carga) - hoy) / 86400000;
+                if (diff < 0) { prob='Vencido'; tipo='Carga'; clase='status-vencido'; cV=true; }
+                else if (diff <= 30) { prob='Por Vencer'; tipo='Carga'; clase='status-por-vencer'; cPV=true; }
+            }
+            if (mf.vto_ph) {
+                const diff = (new Date(mf.vto_ph) - hoy) / 86400000;
+                if (diff < 0) { 
+                    prob = prob ? prob + ' / Vencido' : 'Vencido'; 
+                    tipo = tipo ? tipo + ' / PH' : 'PH';
+                    clase = 'status-vencido'; 
+                    phV=true; 
+                }
+                else if (diff <= 30) { 
+                     if (!prob || prob === 'Por Vencer') { // Solo si no es Vencido ya
+                        prob = 'Por Vencer'; tipo = tipo ? tipo + ' / PH' : 'PH'; clase='status-por-vencer'; 
+                     }
+                     phPV=true; 
+                }
+            }
+
+            if (prob) {
+                if (clase.includes('status-vencido')) vC++; else pvC++;
+                lista.push({...mf, estado_texto: `${tipo} ${prob}`, clase_estado: clase});
+            }
+        });
+
+        if(cV) dataStatus.push('carga-vencido');
+        if(cPV) dataStatus.push('carga-por-vencer');
+        if(phV) dataStatus.push('ph-vencido');
+        if(phPV) dataStatus.push('ph-por-vencer');
+
+        return { tieneProblemas: (vC>0 || pvC>0), vencidosCount: vC, porVencerCount: pvC, dataStatus: dataStatus.join(' '), lista };
+    }
+
+    // ✅ MODIFICADO: Acepta 'tipo' para mostrar el dato correcto
+    function construirHTMLCliente(cliente, info, tipo) {
+        const filas = info.lista.map(mf => `
+            <tr data-estado="${mf.estado_texto}">
+                <td>${mf.marca||'-'}</td><td>${mf.numero_serie||'-'}</td><td>${mf.tipo||'-'}</td>
+                <td>${formatearFecha(mf.vto_carga)}</td><td>${formatearFecha(mf.vto_ph)}</td><td>${mf.ubicacion||'-'}</td>
+                <td><strong class="${mf.clase_estado}">${mf.estado_texto}</strong></td>
+            </tr>`).join('');
+        
+        let badges = '';
+        if(info.vencidosCount>0) badges+=`<div class="status-count status-vencido" title="Vencidos">${info.vencidosCount}</div>`;
+        if(info.porVencerCount>0) badges+=`<div class="status-count status-por-vencer" title="Por Vencer">${info.porVencerCount}</div>`;
+
+        // Definir qué dato mostrar y el nombre del input
+        let contactoMostrar = "Sin registro";
+        let inputName = "";
+        
+        if (tipo === 'wa') {
+            contactoMostrar = cliente.telefono ? `<i class="fab fa-whatsapp"></i> ${cliente.telefono}` : "Sin teléfono";
+            inputName = "cliente_wa";
+        } else {
+            contactoMostrar = cliente.email ? `<i class="fas fa-envelope"></i> ${cliente.email}` : "Sin email";
+            inputName = "cliente_email";
+        }
+
+        return `
+        <div class="client-item" data-status="${info.dataStatus}">
+            <div class="client-info-bar">
+                <label class="client-checkbox-label">
+                    <input type="checkbox" name="${inputName}" value="${cliente.id}">
+                    <div class="client-info">
+                        <span class="client-name">${cliente.nombre} ${cliente.apellido}</span>
+                        <span class="client-contact" style="margin-left:10px; color:#aaa; font-size:0.9em;">
+                            ${contactoMostrar}
+                        </span>
+                    </div>
+                </label>
+                <div class="client-actions">${badges}<div class="client-arrow"><i class="fas fa-chevron-down flecha-cliente"></i></div></div>
+            </div>
+            <div class="client-matafuegos-details hidden"><table class="subtabla"><thead><tr><th>Marca</th><th>Nro</th><th>Tipo</th><th>Vto. Carga</th><th>Vto. PH</th><th>Ubic.</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table></div>
+        </div>`;
+    }
+
+    // =========================================================
+    // INTERFAZ (Acordeón, Filtros) - SIN CAMBIOS
+    // =========================================================
+    function activarEventosUI() {
+        document.querySelectorAll('.client-list').forEach(list => {
+            const newList = list.cloneNode(true);
+            list.parentNode.replaceChild(newList, list);
+            newList.addEventListener('click', (e) => {
+                if (e.target.closest('.client-checkbox-label')) return;
+                const bar = e.target.closest('.client-info-bar');
+                if (bar) {
+                    e.preventDefault();
+                    const item = bar.closest('.client-item');
+                    const det = item.querySelector('.client-matafuegos-details');
+                    const arr = item.querySelector('.flecha-cliente');
+                    if(det) det.classList.toggle('hidden');
+                    if(arr) arr.classList.toggle('open');
+                    newList.querySelectorAll('.client-item').forEach(sib => {
+                        if(sib !== item) {
+                            sib.querySelector('.client-matafuegos-details')?.classList.add('hidden');
+                            sib.querySelector('.flecha-cliente')?.classList.remove('open');
                         }
                     });
                 }
             });
-
-            const selectAllBtn = containerPane.querySelector('.select-all-btn');
-            if (selectAllBtn) {
-                selectAllBtn.textContent = 'Seleccionar todos';
-            }
-            if (popup) {
-                popup.style.display = 'none';
-            }
         });
-    });
+        setupFiltersAndSelectAll();
+    }
 
-    document.addEventListener('click', (e) => {
-        document.querySelectorAll('.filter-popup').forEach(popup => {
-            if (!popup.contains(e.target)) {
-                const filterBtn = popup.closest('.client-list-header').querySelector('.filter-btn');
-                if (e.target !== filterBtn) {
-                    popup.style.display = 'none';
-                }
-            }
-        });
-    });
-
-
-    // --- LÓGICA PARA CAMBIAR DE PESTAÑA ---
-    const tabs = document.querySelectorAll('.tab');
-    const panes = document.querySelectorAll('.tab-pane');
-
-    tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-            tabs.forEach(item => item.classList.remove('active'));
-            tab.classList.add('active');
-            const targetDataTab = tab.getAttribute('data-tab');
-            const targetPaneId = targetDataTab + '-content';    
-            
-            panes.forEach(pane => {
-                pane.classList.remove('active');
-                const filterRadio = pane.querySelector('.filter-popup input[value="todos"]');
-                if (filterRadio) {
-                    filterRadio.checked = true;
-                }
-                const clientItems = pane.querySelectorAll('.client-list .client-item');
-                clientItems.forEach(item => {
-                    item.style.display = 'block';
-                    const vencidoCountEl = item.querySelector('.status-vencido');
-                    const porVencerCountEl = item.querySelector('.status-por-vencer');
-                    if (vencidoCountEl) vencidoCountEl.style.display = parseInt(vencidoCountEl.textContent) > 0 ? 'inline-block' : 'none';
-                    if (porVencerCountEl) porVencerCountEl.style.display = parseInt(porVencerCountEl.textContent) > 0 ? 'inline-block' : 'none';
-                    const subTableRows = item.querySelectorAll('.subtabla tbody tr');
-                    subTableRows.forEach(row => row.style.display = 'table-row');
-                });
-                const selectAllBtn = pane.querySelector('.select-all-btn');
-                if (selectAllBtn) {
-                    selectAllBtn.textContent = 'Seleccionar todos';
-                }
-                const popup = pane.querySelector('.filter-popup');
-                if (popup) {
-                    popup.style.display = 'none';
-                }
-            });
-            const targetPane = document.getElementById(targetPaneId);
-            if (targetPane) {
-                targetPane.classList.add('active');
-            }
-        });
-    });
-
-    // --- LÓGICA "SELECCIONAR TODOS" ---
-    const selectAllButtons = document.querySelectorAll('.select-all-btn');
-
-    selectAllButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const container = this.closest('.client-list-container');
-            const allCheckboxes = container.querySelectorAll('.client-list .client-item input[type="checkbox"]');
-            const visibleCheckboxes = [...allCheckboxes].filter(cb => {
-                const item = cb.closest('.client-item');
-                return item.style.display !== 'none';
-            });
-            const allVisibleChecked = visibleCheckboxes.every(cb => cb.checked);
-            const newState = !allVisibleChecked;
-            visibleCheckboxes.forEach(clientCheckbox => {
-                clientCheckbox.checked = newState;
-            });
-            this.textContent = newState ? 'Deseleccionar todos' : 'Seleccionar todos';
-        });
-    });
-
-    // --- Lógica para que el botón se resetee ---
-    document.querySelectorAll('.client-list .client-item input[type="checkbox"]').forEach(cb => {
-        cb.addEventListener('change', function() {
-            if (!this.checked) {
+    function setupFiltersAndSelectAll() {
+        document.querySelectorAll('.select-all-btn').forEach(btn => {
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            newBtn.addEventListener('click', function() {
                 const container = this.closest('.client-list-container');
-                const selectAllBtn = container.querySelector('.select-all-btn');
-                if (selectAllBtn) {
-                    selectAllBtn.textContent = 'Seleccionar todos';
-                }
-            }
+                const checkboxes = container.querySelectorAll('.client-item:not([style*="display: none"]) input[type="checkbox"]');
+                const allChecked = [...checkboxes].every(c => c.checked);
+                checkboxes.forEach(c => c.checked = !allChecked);
+                this.textContent = !allChecked ? 'Deseleccionar todos' : 'Seleccionar todos';
+            });
         });
-    });
 
-
-    // --- LÓGICA DE ACORDEÓN ---
-    const allClientLists = document.querySelectorAll('.client-list');
-
-    allClientLists.forEach(clientList => {
-        clientList.addEventListener('click', (e) => {
-            
-            if (e.target.closest('.client-checkbox-label')) {
-                return; 
-            }
-
-            const infoBar = e.target.closest('.client-info-bar');
-            
-            if (infoBar) {
-                e.preventDefault(); 
-                const clientItem = infoBar.closest('.client-item');
-                const detailsContainer = clientItem.querySelector('.client-matafuegos-details');
-                const arrow = infoBar.querySelector('.flecha-cliente');
-                if (!detailsContainer || !arrow) return;
-                const isHidden = detailsContainer.classList.toggle('hidden');
-                arrow.classList.toggle('open', !isHidden);
-                
-                const allItems = clientList.querySelectorAll('.client-item');
-                allItems.forEach(item => {
-                    if (item !== clientItem) {
-                        const details = item.querySelector('.client-matafuegos-details');
-                        if (details) details.classList.add('hidden');
-                        
-                        const otherArrow = item.querySelector('.flecha-cliente');
-                        if (otherArrow) otherArrow.classList.remove('open');
-                    }
+        document.querySelectorAll('.filter-popup input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const val = this.value;
+                const pane = this.closest('.tab-pane');
+                const items = pane.querySelectorAll('.client-item');
+                items.forEach(item => {
+                    const status = item.getAttribute('data-status');
+                    const match = (val === 'todos' || status.includes(val));
+                    item.style.display = match ? 'block' : 'none';
                 });
+                this.closest('.filter-popup').style.display = 'none';
+            });
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            newBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const popup = newBtn.closest('.client-list-header').querySelector('.filter-popup');
+                document.querySelectorAll('.filter-popup').forEach(p=>p.style.display='none');
+                popup.style.display = popup.style.display==='block'?'none':'block';
+            });
+        });
+    }
+    
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.filter-popup') && !e.target.closest('.filter-btn')) {
+            document.querySelectorAll('.filter-popup').forEach(p => p.style.display = 'none');
+        }
+    });
+
+    // =========================================================
+    // LOGICA DE ENVÍO Y PLANTILLAS
+    // =========================================================
+    const templates = {
+        "carga": "Estimado [CLIENTE], le recordamos que la carga de su matafuegos está por vencer...",
+        "hidraulica": "Estimado [CLIENTE], le informamos que la prueba hidráulica...",
+        "": ""
+    };
+
+    // --- WhatsApp Logic ---
+    const selectWA = document.getElementById('plantilla-select-wa');
+    const textWA = document.getElementById('mensaje-textarea-wa');
+    if(selectWA) {
+        selectWA.addEventListener('change', function() {
+            if (this.value === 'resumen') {
+                textWA.value = " SE GENERARÁ UN RESUMEN AUTOMÁTICO AL ENVIAR ";
+                textWA.disabled = true; 
+            } else {
+                textWA.disabled = false;
+                textWA.value = templates[this.value] || ""; // Usa las plantillas simples
             }
         });
-    });
+    }
     
-    // ===================================================
-    // ✅ INICIO: LÓGICA DE ENVÍO DE WHATSAPP (RESTAURADA)
-    // ===================================================
-    
+    // --- Email Logic ---
+    const selectEmail = document.getElementById('plantilla-select-email');
+    const textEmail = document.getElementById('mensaje-textarea-email');
+    const subjEmail = document.getElementById('asunto-input-email');
+    if (selectEmail) {
+        selectEmail.addEventListener('change', function() {
+            if (this.value === 'resumen') {
+                textEmail.value = " SE GENERARÁ UN RESUMEN AUTOMÁTICO AL ENVIAR ";
+                textEmail.disabled = true;
+                subjEmail.value = "Resumen de Vencimientos";
+            } else {
+                textEmail.disabled = false;
+                textEmail.value = templates[this.value] || "";
+                if(this.value==='carga') subjEmail.value = "Vencimiento de Carga";
+                if(this.value==='hidraulica') subjEmail.value = "Vencimiento de PH";
+            }
+        });
+    }
+
+    function generarResumenDesdeHTML(clientItem) {
+        let c = { cV:0, cPV:0, phV:0, phPV:0 };
+        const filas = clientItem.querySelectorAll('.subtabla tbody tr');
+        filas.forEach(row => {
+            const estadoTexto = row.getAttribute('data-estado') || ""; 
+            if (estadoTexto.includes('Carga Vencido')) c.cV++;
+            if (estadoTexto.includes('Carga Por Vencer')) c.cPV++;
+            if (estadoTexto.includes('PH Vencido')) c.phV++;
+            if (estadoTexto.includes('PH Por Vencer')) c.phPV++;
+        });
+
+        let líneas = [];
+        if (c.cV > 0) líneas.push(`- Carga Vencida: ${c.cV}`);
+        if (c.cPV > 0) líneas.push(`- Carga Por Vencer: ${c.cPV}`);
+        if (c.phV > 0) líneas.push(`- PH Vencida: ${c.phV}`);
+        if (c.phPV > 0) líneas.push(`- PH Por Vencer: ${c.phPV}`);
+
+        if (líneas.length === 0) return "Sus equipos se encuentran al día.";
+        return "Le informamos el estado de sus equipos:\n" + líneas.join('\n');
+    }
+
+    // --- ENVÍO WHATSAPP ---
     const formWA = document.getElementById('form-whatsapp');
-
     if (formWA) {
-        formWA.addEventListener('submit', function(e) {
-            e.preventDefault(); // Evita que el formulario se envíe
+        formWA.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const plantilla = selectWA.value;
+            const msgBase = textWA.value;
             
-            const mensaje = mensajeTextareaWA.value;
-            if (!mensaje) {
-                alert("Por favor, escribe un mensaje o selecciona una plantilla.");
-                return;
-            }
+            const checked = formWA.querySelectorAll('.client-item input:checked');
+            if (checked.length === 0) return alert("Selecciona destinatarios.");
+            if (!plantilla && !msgBase) return alert("Selecciona plantilla o escribe mensaje.");
+            if (checked.length > 2 && !confirm(`Se abrirán ${checked.length} pestañas. ¿Continuar?`)) return;
 
-            // 1. Encontrar todos los checkboxes SELECCIONADOS en la pestaña de WA
-            const checkedClients = formWA.querySelectorAll('.client-list .client-item input[type="checkbox"]:checked');
+            checked.forEach(cb => {
+                const item = cb.closest('.client-item');
+                const nombre = item.querySelector('.client-name').textContent.trim();
+                let tel = item.querySelector('.client-contact').textContent.replace(/\D/g, '');
+                if (!tel.startsWith('54')) tel = '549' + tel;
+
+                let mensajeFinal = "";
+                if (plantilla === 'resumen') {
+                    const detalle = generarResumenDesdeHTML(item);
+                    mensajeFinal = `Estimado ${nombre},\n${detalle}\n\nSaludos,\n*Firebuster*.`;
+                } else {
+                    mensajeFinal = msgBase.replace('[CLIENTE]', nombre);
+                }
+                window.open(`https://wa.me/${tel}?text=${encodeURIComponent(mensajeFinal)}`, '_blank');
+            });
+        });
+    }
+
+    // =========================================================
+    // ✅ 7. ENVÍO EMAIL (GMAIL CLICK-TO-CHAT)
+    // =========================================================
+    const formEmail = document.getElementById('form-email');
+    if (formEmail) {
+        formEmail.addEventListener('submit', (e) => {
+            e.preventDefault();
             
-            if (checkedClients.length === 0) {
-                alert("Por favor, selecciona al menos un destinatario.");
-                return;
-            }
+            const plantilla = selectEmail.value;
+            const msgBase = textEmail.value;
+            const asuntoBase = subjEmail.value || "Aviso de Firebuster";
 
-            // 2. Advertir al operador sobre las ventanas emergentes
-            if (checkedClients.length > 2) {
-                if (!confirm(`Vas a abrir ${checkedClients.length} pestañas de WhatsApp.\n\nTu navegador podría bloquearlas. ¿Deseas continuar?`)) {
-                    return;
-                }
-            }
+            const checked = formEmail.querySelectorAll('.client-item input:checked');
+            if (checked.length === 0) return alert("Selecciona destinatarios.");
+            if (!plantilla && !msgBase) return alert("Selecciona plantilla o escribe mensaje.");
+            if (checked.length > 1 && !confirm(`Se abrirán ${checked.length} pestañas de Gmail. ¿Continuar?`)) return;
 
-            // 3. Abrir una pestaña por cada cliente
-            checkedClients.forEach(checkbox => {
-                const clientItem = checkbox.closest('.client-item');
-                const contactSpan = clientItem.querySelector('.client-contact');
-                const clientNameSpan = clientItem.querySelector('.client-name');
+            checked.forEach(cb => {
+                const item = cb.closest('.client-item');
+                const nombre = item.querySelector('.client-name').textContent.trim();
+                // Extraemos solo el email del texto (que ahora tiene icono)
+                let emailDestino = item.querySelector('.client-contact').textContent.trim();
                 
-                // 1. Limpiar el número de teléfono
-                let telefono = contactSpan.textContent.replace(/[() -]/g, '');
+                let mensajeFinal = "";
 
-                // 2. Añadir prefijo de país (¡IMPORTANTE!)
-                if (!telefono.startsWith('54')) {
-                    telefono = '549' + telefono; // Asumiendo Argentina
+                // Lógica de Resumen o Plantilla
+                if (plantilla === 'resumen') {
+                    const detalle = generarResumenDesdeHTML(item);
+                    mensajeFinal = `Estimado ${nombre},\n\n${detalle}\n\nSaludos,\nFirebuster.`;
+                } else {
+                    mensajeFinal = msgBase.replace('[CLIENTE]', nombre);
                 }
 
-                // 3. Personalizar el mensaje con el nombre
-                let mensajePersonalizado = mensaje;
-                if (clientNameSpan) {
-                    const nombreCliente = clientNameSpan.textContent.split(' (ID:')[0].trim();
-                    mensajePersonalizado = mensaje.replace('[CLIENTE]', nombreCliente);
-                }
+                // ✅ Generar Link de Gmail
+                // encodeURIComponent asegura que los saltos de línea y espacios funcionen
+                const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${emailDestino}&su=${encodeURIComponent(asuntoBase)}&body=${encodeURIComponent(mensajeFinal)}`;
                 
-                // 4. Codificar y abrir
-                const mensajeCodificado = encodeURIComponent(mensajePersonalizado);
-                const url = `https://wa.me/${telefono}?text=${mensajeCodificado}`;
                 window.open(url, '_blank');
             });
         });
     }
-    // ✅ FIN: LÓGICA DE ENVÍO DE WHATSAPP
-    // ===================================================
 
-}); // Cierre final del DOMContentLoaded
+    // --- TABS LOGIC ---
+    const tabs = document.querySelectorAll('.tab');
+    const panes = document.querySelectorAll('.tab-pane');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const targetId = tab.getAttribute('data-tab') + '-content';
+            panes.forEach(p => {
+                p.classList.remove('active');
+                if(p.id !== targetId) {
+                    p.querySelectorAll('.client-item').forEach(i => i.style.display = 'block');
+                    p.querySelectorAll('.filter-popup').forEach(fp => fp.style.display = 'none');
+                }
+            });
+            document.getElementById(targetId).classList.add('active');
+        });
+    });
+
+});

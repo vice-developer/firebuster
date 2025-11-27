@@ -3,14 +3,12 @@ from rest_framework.response import Response
 from rest_framework import status, viewsets
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
-
-from firebuster.auth import TokenRequiredAuthentication
+from usuarios.permissions import IsAdminUser
 from .models import Cliente
 from .serializers import ClienteSerializer
 
 
 class ClientesListCreateAPIView(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -27,8 +25,16 @@ class ClientesListCreateAPIView(APIView):
 
 
 class ClientesDetailAPIView(APIView):
-    authentication_classes = [TokenRequiredAuthentication]
-    permission_classes = [IsAuthenticated]
+    
+    # ✅ 2. LÓGICA DINÁMICA DE PERMISOS
+    def get_permissions(self):
+        """
+        DELETE = Solo Admin
+        GET/PUT = Cualquier usuario logueado
+        """
+        if self.request.method == 'DELETE':
+            return [IsAdminUser()]
+        return [IsAuthenticated()]
 
     def get(self, request, pk):
         cliente = get_object_or_404(Cliente, pk=pk)
@@ -45,14 +51,6 @@ class ClientesDetailAPIView(APIView):
 
     def delete(self, request, pk):
         cliente = get_object_or_404(Cliente, pk=pk)
-        cliente.activo = False
+        cliente.activo = False 
         cliente.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class ClienteViewSet(viewsets.ModelViewSet):
-    queryset = Cliente.objects.all()
-    serializer_class = ClienteSerializer
-
-    authentication_classes = [TokenRequiredAuthentication]
-    permission_classes = [IsAuthenticated]
