@@ -156,3 +156,118 @@ h1 {
 .theme-toggle-btn:hover {
     color: var(--text-main);
 }
+
+@media (max-width: 768px) {
+    /* 1. Header: Título y Usuario en la misma línea */
+    .header-container {
+        padding: 10px 15px;
+    }
+    
+    h1 {
+        font-size: 1.5rem; /* Achicar título */
+        margin-bottom: 10px;
+    }
+
+    /* 2. Navegación: Deslizable horizontalmente (estilo Instagram) */
+    .nav {
+        display: flex;
+        flex-wrap: nowrap; /* No bajar a la siguiente línea */
+        overflow-x: auto;  /* Scroll horizontal con el dedo */
+        white-space: nowrap;
+        justify-content: flex-start;
+        padding: 10px;
+        margin: 0 10px 15px 10px;
+        width: calc(100% - 20px);
+        
+        /* Ocultar barra de scroll fea */
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; 
+    }
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav a {
+        flex: 0 0 auto; /* Tamaño automático según texto */
+        padding: 8px 15px;
+        font-size: 14px;
+        margin-right: 10px;
+    }
+
+    /* 3. Botón de usuario compacto */
+    .user-menu-button span {
+        display: none; /* Ocultar "Hola, Juan" en móvil */
+    }
+    .user-menu-button {
+        padding: 8px;
+    }
+    .user-menu-button i {
+        margin: 0;
+        font-size: 1.4em;
+    }
+    .hide-on-mobile {
+        display: none !important;
+    }
+}
+
+.main-footer {
+    background-color: var(--bg-card); /* Se adapta al tema */
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    margin-top: 50px; /* Separación del contenido principal */
+    padding: 40px 20px 20px;
+    font-size: 0.9rem;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.footer-section h3 {
+    color: var(--accent-red);
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.footer-section h4 {
+    color: var(--text-main);
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.footer-section p {
+    margin-bottom: 10px;
+}
+
+.footer-section i {
+    margin-right: 8px;
+    color: var(--accent-red);
+}
+
+.footer-section a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-section a:hover {
+    color: var(--accent-red);
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* Responsive para el footer */
+@media (max-width: 768px) {
+    .footer-content {
+        text-align: center;
+    }
+}

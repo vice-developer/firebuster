@@ -29,6 +29,6 @@
     <a href="{% url 'clientes' %}" class="{% if active_page == 'clientes' %}active{% endif %}">Clientes</a>
     <a href="{% url 'matafuegos' %}" class="{% if active_page == 'matafuegos' %}active{% endif %}">Matafuegos</a>
     <a href="{% url 'vencimientos' %}" class="{% if active_page == 'vencimientos' %}active{% endif %}">Vencimientos</a>
-    <a href="{% url 'comunicaciones' %}" class="{% if active_page == 'comunicaciones' %}active{% endif %}">Comunicaciones</a>
-    <a href="{% url 'cuenta_corriente' %}" class="{% if active_page == 'cuenta_corriente' %}active{% endif %}">Cuenta Corriente</a>
+    <a href="{% url 'comunicaciones' %}" class="{% if active_page == 'comunicaciones' %}active{% endif %} hide-on-mobile">Comunicaciones</a>
+    <a href="{% url 'cuenta_corriente' %}" class="{% if active_page == 'cuenta_corriente' %}active{% endif %} hide-on-mobile">Cuenta Corriente</a>
 </div>

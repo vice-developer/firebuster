@@ -395,3 +395,117 @@
 .subtabla-actions i.action-delete:hover {
     color: #ff4d4d;
 }
+
+@media (max-width: 768px) {
+
+    /* 1. Tarjetas (ya las tenías, pero reforzamos) */
+    .card-container {
+        grid-template-columns: 1fr;
+    }
+
+    /* 2. Buscador full width */
+    .top-bar {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .buscar-cliente {
+        width: 100%;
+        margin: 0;
+    }
+    /* Ocultamos el botón de nuevo matafuego si ya lo borraste del HTML */
+
+    /* 3. Acordeón más "táctil" */
+    .client-info-bar {
+        padding: 15px 10px; /* Más área de toque */
+    }
+    .client-info strong {
+        font-size: 1em;
+        display: block; /* Nombre arriba */
+    }
+    .client-info span {
+        font-size: 0.8em; /* ID/DNI abajo */
+    }
+
+    /* 4. Subtabla Simplificada */
+    /* Ocultamos: Tipo(3), Kilos(4), AñoFab(5), Fechas Viejas(6,8), Ubicación(10) */
+    /* Dejamos: Marca, Numero, Vto Carga, Vto PH, Acciones */
+    .subtabla th:nth-child(3), .subtabla td:nth-child(3),
+    .subtabla th:nth-child(4), .subtabla td:nth-child(4),
+    .subtabla th:nth-child(5), .subtabla td:nth-child(5),
+    .subtabla th:nth-child(6), .subtabla td:nth-child(6),
+    .subtabla th:nth-child(8), .subtabla td:nth-child(8),
+    .subtabla th:nth-child(10), .subtabla td:nth-child(10) {
+        display: none;
+    }
+
+    .subtabla th, .subtabla td {
+        font-size: 0.75em; /* Letra chica para que entre */
+        padding: 8px 2px;
+    }
+    
+    /* 5. Botón "+ Agregar" dentro del acordeón */
+    .btn-agregar-mf-a-cliente {
+        width: 100%;
+        padding: 15px;
+        margin-top: 10px;
+    }
+
+    /* 6. Modal (Igual que clientes) */
+    .form-card {
+        width: 90%;
+        max-height: 85vh;
+    }
+    .form-group-inline {
+        flex-direction: column;
+        gap: 0;
+    }
+    .form-buttons {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+    .form-buttons button {
+        width: 100%;
+        padding: 15px;
+    }
+    .gestion-matafuegos {
+        padding: 10px 0; /* Quitamos padding lateral (era 20px) */
+        background-color: transparent; /* Quitamos el fondo gris del contenedor mayor */
+        border: none; /* Quitamos el borde */
+        margin: 10px; /* Usamos todo el ancho */
+    }
+
+    /* 2. Estilizar el Cliente como una "Tarjeta" individual */
+    .client-item {
+        margin-bottom: 15px;
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+        /* En móvil, a veces queda mejor sin bordes laterales para ganar espacio */
+    }
+
+    /* 3. ELIMINAR EL ESPACIO MUERTO del Acordeón */
+    .client-matafuegos-details {
+        padding: 0; /* 👈 CLAVE: Eliminamos el relleno interno (era 15px) */
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* 4. Tabla que ocupa el 100% absoluto */
+    .subtabla {
+        width: 100%;
+        border-radius: 0; /* Quitamos bordes redondeados */
+        margin: 0;
+    }
+
+    /* 5. Ajuste fino de celdas para ganar espacio */
+    .subtabla th, .subtabla td {
+        padding: 10px 5px; /* Menos aire lateral en cada celda */
+        font-size: 0.85rem; /* Letra un poco más chica */
+    }
+
+    /* 6. Botón "+ Agregar" Full Width y Pegado */
+    .btn-agregar-mf-a-cliente {
+        margin: 0;
+        border-radius: 0; /* Botón cuadrado que ocupa todo el ancho */
+        width: 100%;
+        padding: 15px;
+    }
+}
