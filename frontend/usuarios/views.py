@@ -10,3 +10,6 @@ class CustomLoginView(LoginView):
 # Vista para renderizar login (fuera de clases)
 def login_login(request):
     return render(request, "usuarios/login.html")
+
+def crear_usuario(request):
+    return render(request, 'usuarios/crear_usuario.html')

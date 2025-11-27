@@ -222,3 +222,59 @@ td {
 .form-group-inline .form-group {
     width: 100%;
 }
+
+@media (max-width: 768px) {
+    
+    /* 1. Tabla "Diet": Ocultar columnas secundarias */
+    /* Ocultamos: ID(1), Dirección(4), Email(6), Fecha(7) */
+    /* Dejamos: Nombre, DNI, Teléfono, Acciones */
+    table th:nth-child(1), table td:nth-child(1),
+    table th:nth-child(4), table td:nth-child(4),
+    table th:nth-child(6), table td:nth-child(6),
+    table th:nth-child(7), table td:nth-child(7) {
+        display: none;
+    }
+    
+    /* Ajustar tamaño de letra para que entre */
+    table th, table td {
+        padding: 10px 5px;
+        font-size: 0.85em;
+    }
+
+    /* 2. Buscador apilado */
+    .search-bar {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .search-bar input, .search-bar button {
+        width: 100%;
+    }
+
+    /* 3. Tarjetas de Resumen en 1 columna */
+    .card-container {
+        grid-template-columns: 1fr; /* Una debajo de otra */
+    }
+    
+    /* 4. Modal Adaptable */
+    .form-card {
+        width: 90%; /* Ocupar casi toda la pantalla */
+        padding: 20px;
+        max-height: 85vh;
+    }
+    
+    /* Campos del formulario uno abajo del otro */
+    .form-group-inline {
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    /* Botones grandes para dedos */
+    .form-buttons {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+    .form-buttons button {
+        width: 100%;
+        padding: 15px;
+    }
+}

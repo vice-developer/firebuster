@@ -84,41 +84,39 @@
         </select>
       </div>
 
-      <div class="form-group-inline">
-        <div class="form-group">
-          <label for="marca">Marca</label>
-          <input type="text" id="marca" name="marca">
-        </div>
-        <div class="form-group">
-          <label for="numero_serie">Número Serie</label>
-          <input type="text" id="numero_serie" name="numero_serie">
-        </div>
+      <div class="form-group">
+        <label for="marca">Marca</label>
+        <input type="text" id="marca" name="marca">
       </div>
 
-      <div class="form-group-inline">
-        <div class="form-group">
-          <label for="tipo">Tipo</label>
-          <input type="text" id="tipo" name="tipo" placeholder="Ej: ABC, CO2, K">
-        </div>
-        <div class="form-group">
-          <label for="kilos">Kilos</label>
-          <input type="number" step="0.01" min="0" id="kilos" name="kilos" placeholder="Ej: 5.00">
-        </div>
-        <div class="form-group">
-          <label for="fecha_fabricacion">Año Fab.</label>
-          <input type="number" min="1900" max="2200" step="1" id="fecha_fabricacion" name="fecha_fabricacion" placeholder="Ej: 2025">
-        </div>
+      <div class="form-group">
+        <label for="numero_serie">Número Serie</label>
+        <input type="text" id="numero_serie" name="numero_serie">
+      </div>
+
+      <div class="form-group">
+        <label for="tipo">Tipo</label>
+        <input type="text" id="tipo" name="tipo" placeholder="Ej: ABC, CO2, K">
+      </div>
+
+      <div class="form-group">
+        <label for="kilos">Kilos</label>
+        <input type="number" step="0.01" min="0" id="kilos" name="kilos" placeholder="Ej: 5.00">
+      </div>
+
+      <div class="form-group">
+        <label for="fecha_fabricacion">Año Fab.</label>
+        <input type="number" min="1900" max="2200" step="1" id="fecha_fabricacion" name="fecha_fabricacion" placeholder="Ej: 2025">
       </div>
       
-      <div class="form-group-inline">
-          <div class="form-group">
-              <label for="fecha_carga">Fecha Carga</label>
-              <input type="date" id="fecha_carga" name="fecha_carga">
-          </div>
-          <div class="form-group">
-              <label for="fecha_ph">Fecha PH</label>
-              <input type="date" id="fecha_ph" name="fecha_ph">
-          </div>
+      <div class="form-group">
+          <label for="fecha_carga">Fecha Carga</label>
+          <input type="date" id="fecha_carga" name="fecha_carga">
+      </div>
+
+      <div class="form-group">
+          <label for="fecha_ph">Fecha PH</label>
+          <input type="date" id="fecha_ph" name="fecha_ph">
       </div>
 
       <div class="form-group">
@@ -133,5 +131,7 @@
     </form>
   </div>
 </div>
+    {% include 'includes/footer.html' %}
+    
 </body>
 </html>

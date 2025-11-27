@@ -202,3 +202,34 @@ p {
     color: var(--text-muted);
     padding: 24px;
 }
+
+@media (max-width: 768px) {
+
+    /* 1. Pestañas grandes */
+    .tabs {
+        gap: 5px;
+    }
+    .tab {
+        padding: 10px 5px;
+        font-size: 0.9em;
+        text-align: center;
+    }
+
+    /* 2. Acordeón */
+    .client-info-bar {
+        padding: 15px 10px;
+    }
+    
+    /* 3. Subtabla Vencimientos */
+    /* Ocultamos: Tipo(3), Ubicación(6) */
+    /* Dejamos: Marca, Numero, Vto Carga, Vto PH */
+    .subtabla th:nth-child(3), .subtabla td:nth-child(3),
+    .subtabla th:nth-child(6), .subtabla td:nth-child(6) {
+        display: none;
+    }
+
+    .subtabla th, .subtabla td {
+        font-size: 0.8em;
+        padding: 8px 4px;
+    }
+}
