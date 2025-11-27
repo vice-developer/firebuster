@@ -1,4 +1,20 @@
 {% load static %}
+<script>
+    (function() {
+        try {
+            // Leemos la preferencia antes de que la página se muestre
+            const localTheme = localStorage.getItem('theme');
+            
+            // Si es 'light', forzamos la clase inmediatamente
+            if (localTheme === 'light') {
+                document.body.classList.add('light-mode');
+            }
+        } catch (e) {
+            console.error("Error al aplicar tema instantáneo:", e);
+        }
+    })();
+</script>
+
 <script src="{% static 'js/navbar.js' %}" defer></script>
 
 <div class="header-container">
