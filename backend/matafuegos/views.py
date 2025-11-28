@@ -46,3 +46,26 @@ class DetalleMatafuego(APIView):
         matafuego = get_object_or_404(Matafuego, pk=pk)
         matafuego.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class VencimientosAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        estado = request.query_params.get('estado')
+        
+        if estado == 'vencido':
+            qs = Matafuego.objects.vencidos()
+        elif estado == 'por_vencer':
+            qs = Matafuego.objects.por_vencer()
+        else:
+            return Response(
+                {"error": "Debes especificar ?estado=vencido o ?estado=por_vencer"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+            
+        # Optimización: select_related para traer el cliente en la misma consulta
+        qs = qs.select_related('cliente').order_by('cliente__apellido', 'cliente__nombre')
+        
+        serializer = MatafuegoSerializer(qs, many=True)
+        return Response(serializer.data)

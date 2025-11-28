@@ -1,9 +1,46 @@
 from django.db import models
+from django.db.models import Q
+from datetime import date, timedelta
 from clientes.models import Cliente
+
+class MatafuegoQuerySet(models.QuerySet):
+    def vencidos(self):
+        hoy = date.today()
+        limite_carga = hoy - timedelta(days=365) # 1 año
+        limite_ph = hoy - timedelta(days=365*5) # 5 años
+        
+        return self.filter(
+            Q(fecha_carga__lt=limite_carga) | 
+            Q(fecha_ph__lt=limite_ph)
+        )
+
+    def por_vencer(self, dias=60):
+        hoy = date.today()
+        futuro = hoy + timedelta(days=dias)
+        
+        # Rangos para "Por Vencer" (Desde HOY hasta HOY+60)
+        # Carga: Vence entre hoy y futuro => fecha_carga entre (hoy-1año) y (futuro-1año)
+        inicio_rango_carga = hoy - timedelta(days=365)
+        fin_rango_carga = futuro - timedelta(days=365)
+        
+        # PH: Vence entre hoy y futuro => fecha_ph entre (hoy-5años) y (futuro-5años)
+        inicio_rango_ph = hoy - timedelta(days=365*5)
+        fin_rango_ph = futuro - timedelta(days=365*5)
+        
+        return self.filter(
+            Q(fecha_carga__gte=inicio_rango_carga, fecha_carga__lte=fin_rango_carga) |
+            Q(fecha_ph__gte=inicio_rango_ph, fecha_ph__lte=fin_rango_ph)
+        ).distinct()
 
 class ActivoManager(models.Manager):
     def get_queryset(self):
-        return super().get_queryset().filter(activo=True)
+        return MatafuegoQuerySet(self.model, using=self._db).filter(activo=True)
+
+    def vencidos(self):
+        return self.get_queryset().vencidos()
+
+    def por_vencer(self, dias=60):
+        return self.get_queryset().por_vencer(dias)
 
 class Matafuego(models.Model):
     id_matafuego = models.AutoField(primary_key=True)
