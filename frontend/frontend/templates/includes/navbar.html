@@ -42,6 +42,7 @@
 </div>
 
 <div class="nav">
+    <a href="{% url 'dashboard' %}" class="{% if active_page == 'dashboard' %}active{% endif %}">Inicio</a>
     <a href="{% url 'clientes' %}" class="{% if active_page == 'clientes' %}active{% endif %}">Clientes</a>
     <a href="{% url 'matafuegos' %}" class="{% if active_page == 'matafuegos' %}active{% endif %}">Matafuegos</a>
     <a href="{% url 'vencimientos' %}"

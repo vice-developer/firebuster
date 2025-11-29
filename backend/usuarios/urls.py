@@ -9,6 +9,5 @@ urlpatterns = [
     path('<int:pk>/', DetalleUsuario.as_view(), name='usuario-detalle'),
 
     # ✅ Ruta para: /api/usuarios/login/ (Login específico)
-    # (Aunque ya tenemos una global, dejamos esta por orden interno de la app)
     path('login/', LoginView.as_view(), name='login'),
 ]

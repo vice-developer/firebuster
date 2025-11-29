@@ -51,3 +51,6 @@ class DetalleUsuario(APIView):
 
 class LoginView(TokenObtainPairView):
     serializer_class = UsuarioTokenObtainPairSerializer
+
+
+
