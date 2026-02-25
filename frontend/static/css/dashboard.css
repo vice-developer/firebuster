@@ -100,9 +100,62 @@
 }
 
 /* Responsive Design */
+
+/* Tablet (max-width: 1024px) */
+@media (max-width: 1024px) {
+    .dashboard-container {
+        grid-template-columns: repeat(2, 1fr);
+        /* 2 columns for tablets */
+    }
+
+    /* KPIs take 1 slot each, so they wrap nicely into 2 rows of 2 */
+    .kpi-clientes {
+        grid-column: auto;
+    }
+
+    .kpi-matafuegos {
+        grid-column: auto;
+    }
+
+    .kpi-vencidos {
+        grid-column: auto;
+    }
+
+    .kpi-caja {
+        grid-column: auto;
+    }
+
+    /* Charts take full width in tablet to be readable */
+    .chart-torta {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+
+    .chart-barras {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+}
+
+/* Mobile (max-width: 768px) */
 @media (max-width: 768px) {
     .dashboard-container {
         grid-template-columns: 1fr;
+        /* 1 column for mobile */
+        gap: 15px;
+        padding: 0 15px 15px 15px;
+    }
+
+    .kpi-card {
+        padding: 20px;
+        /* Reduce padding on mobile */
+        min-height: auto;
+        /* Let content define height */
+    }
+
+    .kpi-card .value {
+        font-size: 2.5rem;
+        /* Slightly smaller numbers */
     }
 
     .kpi-clientes,
@@ -112,5 +165,11 @@
     .chart-torta,
     .chart-barras {
         grid-column: 1 / -1;
+    }
+
+    .chart-torta,
+    .chart-barras {
+        min-height: 300px;
+        /* Smaller charts on mobile */
     }
 }

@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
-    
+
     // 🔐 1. SEGURIDAD: Obtener Token
     const token = localStorage.getItem("accessToken");
     if (!token) {
@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const searchInput = document.getElementById("search");
     const clientResultsContainer = document.getElementById("client-search-results");
     const searchPrompt = document.getElementById("search-prompt");
-    
+
     // Referencias del Modal
     const modal = document.getElementById("nuevo-matafuego-modal");
     const cancelBtn = document.getElementById("cancel-btn");
@@ -33,9 +33,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // ===============================================
     async function cargarDatosIniciales() {
         try {
-            const headers = { 
+            const headers = {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}` 
+                'Authorization': `Bearer ${token}`
             };
 
             // Pedimos Clientes y Matafuegos en paralelo
@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // Actualizar las Cards de estadísticas
             actualizarCards(allMatafuegos);
-            
+
             // Opcional: Mostrar mensaje inicial o lista vacía
             if (searchPrompt) searchPrompt.style.display = 'block';
 
@@ -83,25 +83,25 @@ document.addEventListener("DOMContentLoaded", function () {
         matafuegos.forEach(mf => {
             let estado = 'vigente';
             const fechas = [];
-            if(mf.vto_carga) fechas.push(new Date(mf.vto_carga));
-            if(mf.vto_ph) fechas.push(new Date(mf.vto_ph));
-            
+            if (mf.vto_carga) fechas.push(new Date(mf.vto_carga));
+            if (mf.vto_ph) fechas.push(new Date(mf.vto_ph));
+
             // Si no tiene fechas, sigue vigente. Si tiene, calculamos la peor.
-            for(let f of fechas) {
-                const diff = (f - hoy) / (1000*60*60*24);
-                if(diff < 0) { estado = 'vencido'; break; }
-                if(diff <= 60 && estado !== 'vencido') estado = 'por_vencer';
+            for (let f of fechas) {
+                const diff = (f - hoy) / (1000 * 60 * 60 * 24);
+                if (diff < 0) { estado = 'vencido'; break; }
+                if (diff <= 60 && estado !== 'vencido') estado = 'por_vencer';
             }
-            
-            if(estado === 'vencido') stats.vencidos++;
-            else if(estado === 'por_vencer') stats.por_vencer++;
+
+            if (estado === 'vencido') stats.vencidos++;
+            else if (estado === 'por_vencer') stats.por_vencer++;
             else stats.vigentes++;
         });
 
-        if(document.querySelector('.card.total p')) document.querySelector('.card.total p').textContent = stats.total;
-        if(document.querySelector('.card.vigentes p')) document.querySelector('.card.vigentes p').textContent = stats.vigentes;
-        if(document.querySelector('.card.por-vencer p')) document.querySelector('.card.por-vencer p').textContent = stats.por_vencer;
-        if(document.querySelector('.card.vencidos p')) document.querySelector('.card.vencidos p').textContent = stats.vencidos;
+        if (document.querySelector('.card.total p')) document.querySelector('.card.total p').textContent = stats.total;
+        if (document.querySelector('.card.vigentes p')) document.querySelector('.card.vigentes p').textContent = stats.vigentes;
+        if (document.querySelector('.card.por-vencer p')) document.querySelector('.card.por-vencer p').textContent = stats.por_vencer;
+        if (document.querySelector('.card.vencidos p')) document.querySelector('.card.vencidos p').textContent = stats.vencidos;
     }
 
     // --- BUSCADOR ---
@@ -113,14 +113,14 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
         searchPrompt.style.display = 'none';
-        
+
         const matchingClients = allClientes.filter(cliente => {
             const nombre = (cliente.nombre || '').toLowerCase();
             const apellido = (cliente.apellido || '').toLowerCase();
             const dni = (cliente.dni || '').toLowerCase();
             const fullName = `${nombre} ${apellido}`;
             const telefono = (cliente.telefono || '').toLowerCase();
-            const id = (cliente.id || '').toString().toLowerCase(); 
+            const id = (cliente.id || '').toString().toLowerCase();
             return fullName.includes(term) || dni.includes(term) || telefono.includes(term) || id.includes(term);
         });
         displayClientResults(matchingClients);
@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // --- DIBUJAR RESULTADOS (ACORDEÓN) ---
     function displayClientResults(clients) {
-        clientResultsContainer.innerHTML = ''; 
+        clientResultsContainer.innerHTML = '';
         if (clients.length === 0) {
             clientResultsContainer.innerHTML = '<div class="client-result-item no-match">No se encontraron clientes.</div>';
             return;
@@ -136,24 +136,24 @@ document.addEventListener("DOMContentLoaded", function () {
         clients.forEach(cliente => {
             const clientMatafuegos = allMatafuegos.filter(mf => mf.cliente === cliente.id);
             let matafuegosHtml = '';
-            
+
             if (clientMatafuegos.length > 0) {
                 // Construir filas
                 const rows = clientMatafuegos.map(mf => {
-                    const mfId = mf.id_matafuego; 
+                    const mfId = mf.id_matafuego;
                     // Formatear fechas a DD/MM/YYYY si es necesario, o dejar YYYY-MM-DD
                     return `
                         <tr data-matafuego-id="${mfId}">
-                            <td>${mf.marca||'-'}</td> 
-                            <td>${mf.numero_serie||'-'}</td> 
-                            <td>${mf.tipo||'-'}</td>
-                            <td>${mf.kilos||'-'}</td> 
-                            <td>${mf.fecha_fabricacion||'-'}</td> 
+                            <td>${mf.marca || '-'}</td> 
+                            <td>${mf.numero_serie || '-'}</td> 
+                            <td>${mf.tipo || '-'}</td>
+                            <td>${mf.kilos || '-'}</td> 
+                            <td>${mf.fecha_fabricacion || '-'}</td> 
                             <td>${formatearFecha(mf.fecha_carga)}</td> 
                             <td>${formatearFecha(mf.vto_carga)}</td> 
                             <td>${formatearFecha(mf.fecha_ph)}</td> 
                             <td>${formatearFecha(mf.vto_ph)}</td>
-                            <td>${mf.ubicacion||'-'}</td>
+                            <td>${mf.ubicacion || '-'}</td>
 
                             <td class="subtabla-actions">
                                 <i class="fas fa-pencil-alt action-edit" data-id="${mfId}" title="Editar"></i>
@@ -167,7 +167,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         <thead>
                             <tr>
                                 <th>Marca</th><th>Número</th><th>Tipo</th><th>Kilos</th><th>Año Fab.</th>
-                                <th>F. Carga</th><th>Vto. Carga</th><th>F. PH</th><th>Vto. PH</th>
+                                <th>Fecha Carga</th><th>Vto. Carga</th><th>Fecha PH</th><th>Vto. PH</th>
                                 <th>Ubicación</th><th>Acciones</th>
                             </tr>
                         </thead>
@@ -176,7 +176,7 @@ document.addEventListener("DOMContentLoaded", function () {
             } else {
                 matafuegosHtml = '<div class="subtabla-empty">Este cliente no tiene matafuegos registrados.</div>';
             }
-            
+
             // Botón agregar
             matafuegosHtml += `<button class="btn-agregar-mf-a-cliente" data-cliente-id="${cliente.id}">+ Agregar Matafuego a este Cliente</button>`;
 
@@ -187,7 +187,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <div class="client-info-bar">
                     <div class="client-info">
                         <strong>${cliente.nombre} ${cliente.apellido}</strong>
-                        <span>ID: ${cliente.id} | DNI: ${cliente.dni||'-'}</span>
+                        <span>ID: ${cliente.id} | DNI: ${cliente.dni || '-'}</span>
                     </div>
                     <div class="client-actions">
                         <div class="client-mf-count">Cant: ${clientMatafuegos.length}</div>
@@ -202,15 +202,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // --- DELEGACIÓN DE EVENTOS (Clics en botones y acordeón) ---
     clientResultsContainer.addEventListener('click', (e) => {
-        
+
         // 1. Botón "+ Agregar"
         const addButton = e.target.closest('.btn-agregar-mf-a-cliente');
         if (addButton && modal) {
-            e.stopPropagation(); 
-            const clienteId = addButton.dataset.clienteId; 
-            
+            e.stopPropagation();
+            const clienteId = addButton.dataset.clienteId;
+
             resetModalToCreateMode();
-            
+
             const clienteDropdown = modal.querySelector("#cliente");
             if (clienteDropdown) {
                 // ✅ Llenamos el dropdown si está vacío (o solo tiene la opción por defecto)
@@ -224,17 +224,17 @@ document.addEventListener("DOMContentLoaded", function () {
                         clienteDropdown.appendChild(option);
                     });
                 }
-                
+
                 // Seleccionamos el cliente correcto
                 clienteDropdown.value = clienteId;
-                
+
                 // (Opcional) Deshabilitamos el dropdown para que no lo cambien por error
                 // ya que estamos agregando a UN cliente específico.
-                clienteDropdown.disabled = false; 
+                clienteDropdown.disabled = false;
             }
-            
+
             modal.classList.remove("hidden");
-            return; 
+            return;
         }
 
         // 2. Botón "Borrar"
@@ -262,7 +262,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (details && arrow) {
                 const isHidden = details.classList.toggle('hidden');
                 arrow.classList.toggle('open', !isHidden);
-                
+
                 // Cerrar otros (opcional)
                 /*
                 document.querySelectorAll('.client-result-item').forEach(item => {
@@ -280,22 +280,22 @@ document.addEventListener("DOMContentLoaded", function () {
     // ===============================================
     // 4. LÓGICA DEL FORMULARIO (CREAR / EDITAR)
     // ===============================================
-if (cancelBtn && modal) {
+    if (cancelBtn && modal) {
         cancelBtn.addEventListener("click", () => {
             modal.classList.add("hidden");
             resetModalToCreateMode();
         });
     }
-    
+
     if (form && modal) {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
             const formData = new FormData(form);
             const data = Object.fromEntries(formData.entries());
-            
+
             // Limpieza de vacíos
             for (const key in data) { if (data[key] === "") delete data[key]; }
-            
+
             // ✅ CORRECCIÓN AQUÍ: Recuperar el ID del cliente si el select está disabled
             // (Porque los inputs disabled no se incluyen en FormData automáticamente)
             const selectCliente = form.querySelector("#cliente");
@@ -306,25 +306,25 @@ if (cancelBtn && modal) {
             const editId = form.dataset.editId;
             let url = "http://127.0.0.1:8000/api/matafuegos/";
             let method = "POST";
-            
+
             if (editId) {
                 url = `http://127.0.0.1:8000/api/matafuegos/${editId}/`;
                 method = "PUT";
             }
-            
+
             try {
                 const response = await fetch(url, {
                     method: method,
                     headers: {
                         "Content-Type": "application/json",
                         "Authorization": `Bearer ${token}` // 🔐
-                    }, 
+                    },
                     body: JSON.stringify(data),
                 });
-                
+
                 if (response.ok) {
                     alert(editId ? "✅ Matafuego actualizado" : "✅ Matafuego agregado");
-                    location.reload(); 
+                    location.reload();
                 } else if (response.status === 401) {
                     alert("Tu sesión ha expirado. Inicia sesión nuevamente.");
                     window.location.href = "/login/";
@@ -344,12 +344,12 @@ if (cancelBtn && modal) {
     // ===============================================
     function resetModalToCreateMode() {
         if (!form || !modalTitle || !modalSubmitBtn) return;
-        form.reset(); 
+        form.reset();
         delete form.dataset.editId;
         modalTitle.textContent = "Nuevo Matafuego";
         modalSubmitBtn.textContent = "Agregar Matafuego +";
         const clienteSelect = form.querySelector("#cliente");
-        if(clienteSelect) clienteSelect.disabled = false;
+        if (clienteSelect) clienteSelect.disabled = false;
     }
 
     function handleEditMatafuego(matafuegoId) {
@@ -360,33 +360,33 @@ if (cancelBtn && modal) {
         form.dataset.editId = matafuegoId;
         modalTitle.textContent = `Editando Matafuego (N/S: ${mf.numero_serie})`;
         modalSubmitBtn.textContent = "Guardar Cambios";
-        
+
         // Poblar campos
         const map = {
             "#cliente": mf.cliente, "#marca": mf.marca, "#numero_serie": mf.numero_serie,
             "#tipo": mf.tipo, "#kilos": mf.kilos, "#fecha_fabricacion": mf.fecha_fabricacion,
             "#fecha_carga": mf.fecha_carga, "#fecha_ph": mf.fecha_ph, "#ubicacion": mf.ubicacion
         };
-        for(let sel in map) {
+        for (let sel in map) {
             const input = form.querySelector(sel);
-            if(input) input.value = map[sel] || '';
+            if (input) input.value = map[sel] || '';
         }
-        
+
         // Llenar dropdown de clientes si está vacío (importante para que .value funcione)
         const clienteDropdown = form.querySelector("#cliente");
         if (clienteDropdown && clienteDropdown.options.length <= 1) {
-             allClientes.forEach(c => {
+            allClientes.forEach(c => {
                 const option = document.createElement('option');
                 option.value = c.id;
                 option.textContent = `${c.nombre} ${c.apellido}`;
                 clienteDropdown.appendChild(option);
             });
         }
-        if(clienteDropdown) {
+        if (clienteDropdown) {
             clienteDropdown.value = mf.cliente;
             clienteDropdown.disabled = true; // No cambiar dueño al editar
         }
-        
+
         modal.classList.remove("hidden");
     }
 

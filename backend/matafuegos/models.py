@@ -34,7 +34,7 @@ class MatafuegoQuerySet(models.QuerySet):
 
 class ActivoManager(models.Manager):
     def get_queryset(self):
-        return MatafuegoQuerySet(self.model, using=self._db).filter(activo=True)
+        return MatafuegoQuerySet(self.model, using=self._db).filter(activo=True, cliente__activo=True)
 
     def vencidos(self):
         return self.get_queryset().vencidos()
