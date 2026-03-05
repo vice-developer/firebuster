@@ -9,9 +9,30 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     function formatearFecha(fecha) {
         if (!fecha || fecha === '---') return '---';
-        const [year, month, day] = fecha.split('-');
-        return `${day}-${month}-${year}`;
+        const parts = fecha.split('-');
+        if (parts.length >= 2) {
+            const year = parts[0];
+            const month = parts[1];
+            return `${month}-${year}`; // Retorna MM-YYYY
+        }
+        return fecha;
     }
+    function poblarAnios() {
+        const currentYear = new Date().getFullYear();
+        const selectAnioCarga = document.getElementById('anio_carga');
+        const selectAnioPh = document.getElementById('anio_ph');
+        if (!selectAnioCarga || !selectAnioPh) return;
+
+        // Llenar desde Año Actual hacia abajo hasta 1980
+        for (let y = currentYear; y >= 1980; y--) {
+            const optionCarga = new Option(y, y);
+            const optionPh = new Option(y, y);
+            selectAnioCarga.add(optionCarga);
+            selectAnioPh.add(optionPh);
+        }
+    }
+    poblarAnios();
+
     // --- Referencias globales
     let allClientes = [];
     let allMatafuegos = [];
@@ -70,7 +91,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // Llamamos a la función al iniciar
     cargarDatosIniciales();
 
-
     // ===============================================
     // 3. LÓGICA DE UI (Búsqueda, Acordeón, Cards)
     // ===============================================
@@ -121,7 +141,16 @@ document.addEventListener("DOMContentLoaded", function () {
             const fullName = `${nombre} ${apellido}`;
             const telefono = (cliente.telefono || '').toLowerCase();
             const id = (cliente.id || '').toString().toLowerCase();
-            return fullName.includes(term) || dni.includes(term) || telefono.includes(term) || id.includes(term);
+
+            // Buscar si algún matafuego de este cliente coincide por ubicación/patente, nro serie, etc
+            const clientMatafuegos = allMatafuegos.filter(mf => mf.cliente === cliente.id);
+            const hasMatchingMatafuego = clientMatafuegos.some(mf => {
+                const ubicacion = (mf.ubicacion || '').toLowerCase();
+                const numeroSerie = (mf.numero_serie || '').toLowerCase();
+                return ubicacion.includes(term) || numeroSerie.includes(term);
+            });
+
+            return fullName.includes(term) || dni.includes(term) || telefono.includes(term) || id.includes(term) || hasMatchingMatafuego;
         });
         displayClientResults(matchingClients);
     });
@@ -296,12 +325,53 @@ document.addEventListener("DOMContentLoaded", function () {
             // Limpieza de vacíos
             for (const key in data) { if (data[key] === "") delete data[key]; }
 
+            // Manejo de checkbox y select explícito
+            const prestamoCheck = form.querySelector("#prestamo");
+            if (prestamoCheck) {
+                data.prestamo = prestamoCheck.checked;
+            }
+
             // ✅ CORRECCIÓN AQUÍ: Recuperar el ID del cliente si el select está disabled
             // (Porque los inputs disabled no se incluyen en FormData automáticamente)
             const selectCliente = form.querySelector("#cliente");
             if (selectCliente && selectCliente.disabled) {
                 data.cliente = selectCliente.value;
             }
+
+            // Combinar selectores de Mes y Año en una sola fecha YYYY-MM-DD para el backend
+            if (data.mes_carga && data.anio_carga) {
+                data.fecha_carga = `${data.anio_carga}-${data.mes_carga}-01`;
+            } else {
+                delete data.fecha_carga;
+            }
+            if (data.mes_ph && data.anio_ph) {
+                data.fecha_ph = `${data.anio_ph}-${data.mes_ph}-01`;
+            } else {
+                delete data.fecha_ph;
+            }
+
+            // Validar que las fechas no sean futuras
+            const anioActual = new Date().getFullYear();
+            const mesActual = new Date().getMonth() + 1; // Enero = 0, por lo que sumamos 1
+
+            if (data.mes_carga && data.anio_carga) {
+                if (parseInt(data.anio_carga) > anioActual || (parseInt(data.anio_carga) === anioActual && parseInt(data.mes_carga) > mesActual)) {
+                    alert("❌ Error: La fecha de Carga no puede ser una fecha futura.");
+                    return; // Detener envío
+                }
+            }
+            if (data.mes_ph && data.anio_ph) {
+                if (parseInt(data.anio_ph) > anioActual || (parseInt(data.anio_ph) === anioActual && parseInt(data.mes_ph) > mesActual)) {
+                    alert("❌ Error: La fecha de PH no puede ser una fecha futura.");
+                    return; // Detener envío
+                }
+            }
+
+            // Limpiar los campos sueltos para no mandarlos al servidor
+            delete data.mes_carga;
+            delete data.anio_carga;
+            delete data.mes_ph;
+            delete data.anio_ph;
 
             const editId = form.dataset.editId;
             let url = "http://127.0.0.1:8000/api/matafuegos/";
@@ -361,15 +431,34 @@ document.addEventListener("DOMContentLoaded", function () {
         modalTitle.textContent = `Editando Matafuego (N/S: ${mf.numero_serie})`;
         modalSubmitBtn.textContent = "Guardar Cambios";
 
+        // Separar fechas a mano para llenar los selects
+        let mesCarga = '', anioCarga = '', mesPh = '', anioPh = '';
+        if (mf.fecha_carga) {
+            anioCarga = mf.fecha_carga.substring(0, 4);
+            mesCarga = mf.fecha_carga.substring(5, 7);
+        }
+        if (mf.fecha_ph) {
+            anioPh = mf.fecha_ph.substring(0, 4);
+            mesPh = mf.fecha_ph.substring(5, 7);
+        }
+
         // Poblar campos
         const map = {
             "#cliente": mf.cliente, "#marca": mf.marca, "#numero_serie": mf.numero_serie,
             "#tipo": mf.tipo, "#kilos": mf.kilos, "#fecha_fabricacion": mf.fecha_fabricacion,
-            "#fecha_carga": mf.fecha_carga, "#fecha_ph": mf.fecha_ph, "#ubicacion": mf.ubicacion
+            "#mes_carga": mesCarga, "#anio_carga": anioCarga,
+            "#mes_ph": mesPh, "#anio_ph": anioPh,
+            "#ubicacion": mf.ubicacion,
+            "#estado_pago": mf.estado_pago || "NO PAGO", "#observaciones": mf.observaciones
         };
         for (let sel in map) {
             const input = form.querySelector(sel);
             if (input) input.value = map[sel] || '';
+        }
+
+        const prestamoCheck = form.querySelector("#prestamo");
+        if (prestamoCheck) {
+            prestamoCheck.checked = mf.prestamo === true;
         }
 
         // Llenar dropdown de clientes si está vacío (importante para que .value funcione)

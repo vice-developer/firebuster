@@ -66,12 +66,25 @@ class Matafuego(models.Model):
     
     ubicacion = models.CharField(max_length=200, blank=True, default="")
     observaciones = models.TextField(blank=True, default="")
+    
+    prestamo = models.BooleanField(default=False)
+    
+    class EstadoPago(models.TextChoices):
+        PAGADO = 'PAGADO', 'Pagado'
+        NO_PAGO = 'NO PAGO', 'No Pago'
+        
+    estado_pago = models.CharField(
+        max_length=20,
+        choices=EstadoPago.choices,
+        default=EstadoPago.NO_PAGO,
+    )
 
     creado = models.DateTimeField(auto_now_add=True)
     actualizado = models.DateTimeField(auto_now=True)
     
     # Borrado lógico
     activo = models.BooleanField(default=True, db_index=True)
+    eliminado_en = models.DateTimeField(null=True, blank=True)
 
     objects = ActivoManager()
     todos = models.Manager()
@@ -82,3 +95,26 @@ class Matafuego(models.Model):
         
     def __str__(self):
         return f"{self.marca} - {self.numero_serie}"
+
+class HistorialMatafuego(models.Model):
+    matafuego = models.ForeignKey(Matafuego, on_delete=models.CASCADE, related_name="historial")
+    fecha_hora = models.DateTimeField(auto_now_add=True)
+    
+    class Acciones(models.TextChoices):
+        CREACION = 'CREACION', 'Creación'
+        MODIFICACION = 'MODIFICACION', 'Modificación'
+        ELIMINACION = 'ELIMINACION', 'Eliminación (Baja)'
+        
+    accion = models.CharField(max_length=20, choices=Acciones.choices)
+    
+    # Campo para guardar un resumen de los cambios (ej. "Kilos pasó de 5 a 10")
+    detalles = models.TextField(blank=True, default="")
+    
+    # Opcional: Podríamos vincularlo al Usuario que hizo el cambio, 
+    # pero como el request en views a veces es anónimo o complejo, lo dejaremos como registro del evento.
+    
+    class Meta:
+        ordering = ['-fecha_hora']
+
+    def __str__(self):
+        return f"{self.matafuego} - {self.accion} ({self.fecha_hora})"

@@ -53,4 +53,25 @@ class LoginView(TokenObtainPairView):
     serializer_class = UsuarioTokenObtainPairSerializer
 
 
+class UsuarioMeView(APIView):
+    permission_classes = [IsAuthenticated]
 
+    def get(self, request):
+        serializer = UsuarioSerializer(request.user)
+        return Response(serializer.data)
+
+
+class UsuarioMeModificarView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request):
+        usuario = request.user
+        serializer = UsuarioSerializer(usuario, data=request.data, partial=True)
+        if serializer.is_valid():
+            # If the password is being updated, we need to hash it.
+            if 'password' in request.data:
+                usuario.set_password(request.data['password'])
+            
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

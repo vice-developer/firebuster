@@ -254,6 +254,12 @@ h1 {
         font-size: 1.4em;
     }
 
+    #user-menu-dropdown a[href="/usuarios/crear/"],
+    #user-menu-dropdown a[href="/usuarios/modificar/"] {
+        display: none;
+        /* Ocultar opciones de admin en el móvil para limpiar UI */
+    }
+
     .hide-on-mobile {
         display: none !important;
     }

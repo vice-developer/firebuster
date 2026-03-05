@@ -22,6 +22,7 @@ class MatafuegoSerializer(serializers.ModelSerializer):
             'marca', 'numero_serie', 'fecha_fabricacion',
             'kilos', 'tipo', 'fecha_carga', 'vto_carga',
             'fecha_ph', 'vto_ph', 'ubicacion', 'observaciones',
+            'prestamo', 'estado_pago',
             'creado', 'actualizado', 'activo'
         ]
         read_only_fields = [

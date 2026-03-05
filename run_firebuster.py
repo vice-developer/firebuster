@@ -13,7 +13,7 @@ def run_firebuster():
     backend_manage = os.path.join(base_dir, 'backend', 'manage.py')
     frontend_manage = os.path.join(base_dir, 'frontend', 'manage.py')
 
-    print("🔥 Iniciando Firebuster...")
+    print("[*] Iniciando Firebuster...")
 
     # Comando para el Backend (Puerto 8000)
     # Usamos 'start' de Windows para abrir una nueva ventana
@@ -24,23 +24,23 @@ def run_firebuster():
     frontend_cmd = f'start "Firebuster Frontend" cmd /k "python {frontend_manage} runserver 8001"'
 
     try:
-        print("🚀 Levantando Backend en puerto 8000...")
+        print("[*] Levantando Backend en puerto 8000...")
         subprocess.Popen(backend_cmd, shell=True)
         
-        print("🎨 Levantando Frontend en puerto 8001...")
+        print("[*] Levantando Frontend en puerto 8001...")
         subprocess.Popen(frontend_cmd, shell=True)
 
-        print("⏳ Esperando a que los servidores inicien...")
+        print("[*] Esperando a que los servidores inicien...")
         time.sleep(5) # Esperar un poco para asegurar que los servidores estén listos
 
         url = "http://127.0.0.1:8001"
-        print(f"🌍 Abriendo navegador en {url}...")
+        print(f"[*] Abriendo navegador en {url}...")
         webbrowser.open(url)
 
-        print("✅ Todo listo. Cierra las ventanas de terminal para detener los servidores.")
+        print("[OK] Todo listo. Cierra las ventanas de terminal para detener los servidores.")
 
     except Exception as e:
-        print(f"❌ Error al iniciar: {e}")
+        print(f"[X] Error al iniciar: {e}")
         input("Presiona Enter para salir...")
 
 if __name__ == "__main__":

@@ -11,6 +11,9 @@
 
   <script src="{% static 'js/matafuegos.js' %}" defer></script>
 
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
@@ -49,12 +52,19 @@
   </div>
 
 
+
   <div class="gestion-matafuegos">
     <h2>Gestión de Matafuegos</h2>
     <p>Gestiona la información de tus matafuegos</p>
 
     <div class="top-bar">
-      <input type="text" id="search" class="buscar-cliente" placeholder="Buscar cliente por nombre, DNI, Tel o ID...">
+      <div class="search-wrapper">
+        <input type="text" id="search" class="buscar-cliente"
+          placeholder="Buscar cliente por nombre, DNI, o Patente del matafuego...">
+        <button type="button" id="btn-qr-scanner" class="btn-qr" title="Escanear QR (Próximamente)">
+          <i class="fas fa-qrcode"></i>
+        </button>
+      </div>
     </div>
 
     <div id="client-search-results">
@@ -109,7 +119,15 @@
 
         <div class="form-group">
           <label for="kilos">Kilos</label>
-          <input type="number" step="1" min="1" id="kilos" name="kilos" placeholder="Ej: 5" required>
+          <select id="kilos" name="kilos" required>
+            <option value="1.00">1 kg</option>
+            <option value="2.50">2.5 kg</option>
+            <option value="5.00" selected>5 kg</option>
+            <option value="10.00">10 kg</option>
+            <option value="25.00">25 kg</option>
+            <option value="50.00">50 kg</option>
+            <option value="100.00">100 kg</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -119,18 +137,75 @@
         </div>
 
         <div class="form-group">
-          <label for="fecha_carga">Fecha Carga</label>
-          <input type="date" id="fecha_carga" name="fecha_carga">
+          <label>Mes y Año de Carga</label>
+          <div style="display: flex; gap: 10px;">
+            <select id="mes_carga" name="mes_carga" style="flex: 1;">
+              <option value="">Mes...</option>
+              <option value="01">01 - Ene</option>
+              <option value="02">02 - Feb</option>
+              <option value="03">03 - Mar</option>
+              <option value="04">04 - Abr</option>
+              <option value="05">05 - May</option>
+              <option value="06">06 - Jun</option>
+              <option value="07">07 - Jul</option>
+              <option value="08">08 - Ago</option>
+              <option value="09">09 - Sep</option>
+              <option value="10">10 - Oct</option>
+              <option value="11">11 - Nov</option>
+              <option value="12">12 - Dic</option>
+            </select>
+            <select id="anio_carga" name="anio_carga" style="flex: 1;">
+              <option value="">Año...</option>
+            </select>
+          </div>
         </div>
 
         <div class="form-group">
-          <label for="fecha_ph">Fecha PH</label>
-          <input type="date" id="fecha_ph" name="fecha_ph">
+          <label>Mes y Año de PH</label>
+          <div style="display: flex; gap: 10px;">
+            <select id="mes_ph" name="mes_ph" style="flex: 1;">
+              <option value="">Mes...</option>
+              <option value="01">01 - Ene</option>
+              <option value="02">02 - Feb</option>
+              <option value="03">03 - Mar</option>
+              <option value="04">04 - Abr</option>
+              <option value="05">05 - May</option>
+              <option value="06">06 - Jun</option>
+              <option value="07">07 - Jul</option>
+              <option value="08">08 - Ago</option>
+              <option value="09">09 - Sep</option>
+              <option value="10">10 - Oct</option>
+              <option value="11">11 - Nov</option>
+              <option value="12">12 - Dic</option>
+            </select>
+            <select id="anio_ph" name="anio_ph" style="flex: 1;">
+              <option value="">Año...</option>
+            </select>
+          </div>
         </div>
 
         <div class="form-group">
-          <label for="ubicacion">Ubicación</label>
+          <label for="ubicacion">Ubicación/Patente</label>
           <input type="text" id="ubicacion" name="ubicacion" placeholder="Ej: Cocina, Pasillo PB">
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+          <input type="checkbox" id="prestamo" name="prestamo" style="width: auto; margin-bottom: 0;">
+          <label for="prestamo" style="margin-bottom: 0;">Préstamo</label>
+        </div>
+
+        <div class="form-group">
+          <label for="estado_pago">Estado de Pago</label>
+          <select id="estado_pago" name="estado_pago" required>
+            <option value="NO PAGO" selected>No Pago</option>
+            <option value="PAGADO">Pagado</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="observaciones">Observaciones</label>
+          <textarea id="observaciones" name="observaciones" placeholder="Añadir observaciones sobre el matafuego..."
+            rows="3"></textarea>
         </div>
 
         <div class="form-buttons">

@@ -38,12 +38,16 @@ class Command(BaseCommand):
 
         try:
             User.objects.create_superuser(
-                username=email,
                 email=email,
                 password=password,
                 nombre=nombre,
-                apellido=apellido
+                # apellido is not required by create_superuser, skip or add to model
             )
-            self.stdout.write(self.style.SUCCESS(f'✅ Sistema inicializado correctamente. Admin: {email}'))
+            # Update the user with the apellido if it was provided
+            user = User.objects.get(email=email)
+            if apellido:
+                user.apellido = apellido
+                user.save()
+            self.stdout.write(self.style.SUCCESS(f'[OK] Sistema inicializado correctamente. Admin: {email}'))
         except Exception as e:
             raise CommandError(f'Error creando usuario: {e}')
