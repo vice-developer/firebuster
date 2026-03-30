@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>firebuster - Lector QR</title>
+  
+  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/qr_reader.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="{% static 'js/qr_reader.js' %}?v=1.1" defer></script>
+</head>
+<body> 
+  {% include 'includes/navbar.html' with active_page='matafuegos' %}
+
+  <div class="container qr-app-container">
+    <h2>Lector Inteligente de Etiquetas QR</h2>
+    <p style="color: var(--text-muted);">Apunta el código QR impreso del matafuegos a la cámara para ver su información en vivo</p>
+
+    <div class="qr-main-grid">
+        <!-- Panel Izquierdo: Cámara -->
+        <div class="qr-camera-panel">
+            <div id="reader" style="width: 100%; margin: auto;"></div>
+            <div id="reader-status" class="status-msg">Iniciando sistema...</div>
+        </div>
+
+        <!-- Panel Derecho: Resultados -->
+        <div class="qr-result-panel hidden" id="result-card">
+            <h3><i class="fas fa-fire-extinguisher" style="color: var(--accent-red);"></i> Detalles Técnicos</h3>
+            <div class="result-grid">
+                <div class="r-item"><strong><i class="fas fa-user"></i> Cliente Responsable</strong> <span id="res-cliente">---</span></div>
+                <div class="r-item"><strong><i class="fas fa-barcode"></i> Nro. Serie / Grabado</strong> <span id="res-serie" class="highlight">---</span></div>
+                
+                <div class="r-item"><strong><i class="fas fa-calendar-xmark"></i> Vto. Carga Anual</strong> <span id="res-vto-carga">---</span></div>
+                <div class="r-item"><strong><i class="fas fa-calendar-xmark"></i> Vto. Prueba Hidráulica</strong> <span id="res-vto-ph">---</span></div>
+                
+                <div class="r-item"><strong><i class="fas fa-map-marker-alt"></i> Ubicación Física</strong> <span id="res-ubicacion">---</span></div>
+                <div class="r-item full-width"><strong><i class="fas fa-search"></i> Observaciones de Taller</strong> <span id="res-obs">---</span></div>
+            </div>
+            
+            <button id="btn-scan-again" class="btn btn-primary" style="margin-top: 15px; width: 100%; font-size: 1.1rem; padding: 12px;"><i class="fas fa-qrcode"></i> Cerrar Datos y Escanear Otro Equipo</button>
+        </div>
+    </div>
+  </div>
+
+  {% include 'includes/footer.html' %}
+</body>
+</html>

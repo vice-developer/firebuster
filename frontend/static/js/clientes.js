@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
         console.log("Token en localStorage:", token);
         console.log("Header que enviaré:", `Bearer ${token}`);
         try {
-            const response = await fetch("http://127.0.0.1:8000/api/clientes/", {
+            const response = await fetch("http://" + window.location.hostname + ":8000/api/clientes/", {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}` // 🔐 ENVIAR TOKEN
@@ -155,10 +155,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = Object.fromEntries(formData.entries());
             
             const editId = form.dataset.editId;
-            let url = "http://127.0.0.1:8000/api/clientes/";
+            let url = "http://" + window.location.hostname + ":8000/api/clientes/";
             let method = "POST";
             if (editId) {
-                url = `http://127.0.0.1:8000/api/clientes/${editId}/`;
+                url = `http://${window.location.hostname}:8000/api/clientes/${editId}/`;
                 method = "PUT";
             }
 
@@ -235,7 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try {
-            const response = await fetch(`http://127.0.0.1:8000/api/clientes/${clienteId}/`, {
+            const response = await fetch(`http://${window.location.hostname}:8000/api/clientes/${clienteId}/`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}` // 🔐 ENVIAR TOKEN

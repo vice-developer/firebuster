@@ -25,8 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Hacemos las dos peticiones en paralelo al backend
             const [resPorVencer, resVencidos] = await Promise.all([
-                fetch("http://127.0.0.1:8000/api/matafuegos/vencimientos/?estado=por_vencer", { headers }),
-                fetch("http://127.0.0.1:8000/api/matafuegos/vencimientos/?estado=vencido", { headers })
+                fetch("http://" + window.location.hostname + ":8000/api/matafuegos/vencimientos/?estado=por_vencer", { headers }),
+                fetch("http://" + window.location.hostname + ":8000/api/matafuegos/vencimientos/?estado=vencido", { headers })
             ]);
 
             if (resPorVencer.status === 401 || resVencidos.status === 401) {

@@ -61,7 +61,7 @@
       <div class="search-wrapper">
         <input type="text" id="search" class="buscar-cliente"
           placeholder="Buscar cliente por nombre, DNI, o Patente del matafuego...">
-        <button type="button" id="btn-qr-scanner" class="btn-qr" title="Escanear QR (Próximamente)">
+        <button type="button" id="btn-qr-scanner" class="btn-qr" title="Escanear Etiqueta QR" onclick="window.location.href='{% url 'qr_reader' %}'">
           <i class="fas fa-qrcode"></i>
         </button>
       </div>
@@ -85,7 +85,7 @@
       <form id="nuevo-matafuego-form">
 
         <div class="form-group">
-          <label for="cliente">Cliente</label>
+          <label for="cliente">Cliente <span style="color: red;">*</span></label>
           <select id="cliente" name="cliente" required>
             <option value="">Seleccione un cliente...</option>
             {% for cliente in clientes %}
@@ -102,12 +102,12 @@
         </div>
 
         <div class="form-group">
-          <label for="numero_serie">Número Serie</label>
+          <label for="numero_serie">Número Serie <span style="color: red;">*</span></label>
           <input type="text" id="numero_serie" name="numero_serie">
         </div>
 
         <div class="form-group">
-          <label for="tipo">Tipo</label>
+          <label for="tipo">Tipo <span style="color: red;">*</span></label>
           <select id="tipo" name="tipo" required>
             <option value="ABC">ABC</option>
             <option value="Agua">Agua</option>
@@ -118,7 +118,7 @@
         </div>
 
         <div class="form-group">
-          <label for="kilos">Kilos</label>
+          <label for="kilos">Kilos <span style="color: red;">*</span></label>
           <select id="kilos" name="kilos" required>
             <option value="1.00">1 kg</option>
             <option value="2.50">2.5 kg</option>
@@ -195,7 +195,7 @@
         </div>
 
         <div class="form-group">
-          <label for="estado_pago">Estado de Pago</label>
+          <label for="estado_pago">Estado de Pago <span style="color: red;">*</span></label>
           <select id="estado_pago" name="estado_pago" required>
             <option value="NO PAGO" selected>No Pago</option>
             <option value="PAGADO">Pagado</option>

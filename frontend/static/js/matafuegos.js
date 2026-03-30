@@ -61,8 +61,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // Pedimos Clientes y Matafuegos en paralelo
             const [resClientes, resMatafuegos] = await Promise.all([
-                fetch("http://127.0.0.1:8000/api/clientes/", { headers }),
-                fetch("http://127.0.0.1:8000/api/matafuegos/", { headers })
+                fetch("http://" + window.location.hostname + ":8000/api/clientes/", { headers }),
+                fetch("http://" + window.location.hostname + ":8000/api/matafuegos/", { headers })
             ]);
 
             if (resClientes.status === 401 || resMatafuegos.status === 401) {
@@ -170,6 +170,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 // Construir filas
                 const rows = clientMatafuegos.map(mf => {
                     const mfId = mf.id_matafuego;
+                    const obsIcon = mf.observaciones ? `
+                        <div class="obs-tooltip-container">
+                            <i class="fas fa-info-circle" style="color: #17a2b8; font-size: 1.2rem;"></i>
+                            <span class="obs-tooltip-text">${mf.observaciones}</span>
+                        </div>` : '-';
                     // Formatear fechas a DD/MM/YYYY si es necesario, o dejar YYYY-MM-DD
                     return `
                         <tr data-matafuego-id="${mfId}">
@@ -183,6 +188,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td>${formatearFecha(mf.fecha_ph)}</td> 
                             <td>${formatearFecha(mf.vto_ph)}</td>
                             <td>${mf.ubicacion || '-'}</td>
+                            <td style="text-align: center;">${obsIcon}</td>
 
                             <td class="subtabla-actions">
                                 <i class="fas fa-pencil-alt action-edit" data-id="${mfId}" title="Editar"></i>
@@ -197,7 +203,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <tr>
                                 <th>Marca</th><th>Número</th><th>Tipo</th><th>Kilos</th><th>Año Fab.</th>
                                 <th>Fecha Carga</th><th>Vto. Carga</th><th>Fecha PH</th><th>Vto. PH</th>
-                                <th>Ubicación</th><th>Acciones</th>
+                                <th>Ubicación</th><th>Obs.</th><th>Acciones</th>
                             </tr>
                         </thead>
                         <tbody>${rows}</tbody>
@@ -374,11 +380,11 @@ document.addEventListener("DOMContentLoaded", function () {
             delete data.anio_ph;
 
             const editId = form.dataset.editId;
-            let url = "http://127.0.0.1:8000/api/matafuegos/";
+            let url = "http://" + window.location.hostname + ":8000/api/matafuegos/";
             let method = "POST";
 
             if (editId) {
-                url = `http://127.0.0.1:8000/api/matafuegos/${editId}/`;
+                url = `http://${window.location.hostname}:8000/api/matafuegos/${editId}/`;
                 method = "PUT";
             }
 
@@ -482,7 +488,7 @@ document.addEventListener("DOMContentLoaded", function () {
     async function handleDeleteMatafuego(matafuegoId) {
         if (!confirm('¿Eliminar este matafuego?')) return;
         try {
-            const response = await fetch(`http://127.0.0.1:8000/api/matafuegos/${matafuegoId}/`, {
+            const response = await fetch(`http://${window.location.hostname}:8000/api/matafuegos/${matafuegoId}/`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` } // 🔐
             });

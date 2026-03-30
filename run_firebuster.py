@@ -15,13 +15,13 @@ def run_firebuster():
 
     print("[*] Iniciando Firebuster...")
 
-    # Comando para el Backend (Puerto 8000)
+    # Comando para el Backend (Puerto 8000, 0.0.0.0 permite conexiones externas)
     # Usamos 'start' de Windows para abrir una nueva ventana
     # /k mantiene la ventana abierta si hay error
-    backend_cmd = f'start "Firebuster Backend" cmd /k "python {backend_manage} runserver 8000"'
+    backend_cmd = f'start "Firebuster Backend" cmd /k "python {backend_manage} runserver 0.0.0.0:8000"'
     
     # Comando para el Frontend (Puerto 8001)
-    frontend_cmd = f'start "Firebuster Frontend" cmd /k "python {frontend_manage} runserver 8001"'
+    frontend_cmd = f'start "Firebuster Frontend" cmd /k "python {frontend_manage} runserver 0.0.0.0:8001"'
 
     try:
         print("[*] Levantando Backend en puerto 8000...")
