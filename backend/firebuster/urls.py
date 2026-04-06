@@ -31,4 +31,7 @@ urlpatterns = [
     path('api/cuenta_corriente/', include('cuenta_corriente.urls')),    
     # (Eliminamos 'vencimientos' porque acordamos que esa lógica la maneja el frontend
     # consultando a matafuegos, y eliminamos el router para evitar conflictos).
+    
+    # --- DASHBOARD / PORTADA ---
+    path('api/portada/', include('portada.urls')),
 ]

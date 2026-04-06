@@ -13,3 +13,6 @@ def login_login(request):
 
 def crear_usuario(request):
     return render(request, 'usuarios/crear_usuario.html')
+
+def modificar_usuario(request):
+    return render(request, 'usuarios/modificar_usuario.html')

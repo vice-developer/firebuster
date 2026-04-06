@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebuster - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{% static 'js/dashboard.js' %}" defer></script>
+</head>
+<body>
+
+{% include 'includes/navbar.html' with active_page='dashboard' %}
+
+<div class="dashboard-container">
+    <!-- KPI Cards -->
+    <div class="kpi-card kpi-clientes">
+        <h3>Clientes Activos</h3>
+        <div class="value" id="kpi-clientes">--</div>
+        <div class="subtext">Registrados</div>
+    </div>
+
+    <div class="kpi-card kpi-matafuegos">
+        <h3>Matafuegos</h3>
+        <div class="value" id="kpi-matafuegos">--</div>
+        <div class="subtext">Total Activos</div>
+    </div>
+
+    <div class="kpi-card kpi-vencidos">
+        <h3>Vencidos</h3>
+        <div class="value" id="kpi-vencidos" style="color: #e74c3c;">--</div>
+        <div class="subtext">Requieren atención</div>
+    </div>
+
+    <div class="kpi-card kpi-caja">
+        <h3>Balance Caja</h3>
+        <div class="value" id="kpi-caja">--</div>
+        <div class="subtext">Ingresos - Egresos</div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-container chart-torta">
+        <canvas id="chartEstado"></canvas>
+    </div>
+
+    <div class="chart-container chart-barras">
+        <canvas id="chartProyeccion"></canvas>
+    </div>
+</div>
+
+{% include 'includes/footer.html' %}
+
+</body>
+</html>

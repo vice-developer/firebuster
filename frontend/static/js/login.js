@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (themeBtn) {
         themeBtn.addEventListener('click', () => {
             body.classList.toggle('light-mode');
-            
+
             if (body.classList.contains('light-mode')) {
                 localStorage.setItem('theme', 'light');
                 if (themeIcon) themeIcon.classList.replace('fa-sun', 'fa-moon');
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // (RESTO DE TU CÓDIGO DE LOGIN EXISTENTE)
     // ==========================================
     const form = document.getElementById("loginForm");
-    // ... (sigue con el resto de tu login.js que ya funcionaba) ...
+
     const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById('password');
     const toggleIcon = document.getElementById('togglePassword');
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (toggleIcon) {
         toggleIcon.addEventListener('click', togglePassword);
     }
-    
+
     if (passwordInput) {
         passwordInput.type = 'password';
         if (eyeOpen) eyeOpen.style.display = 'none';
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         localStorage.setItem("accessToken", tokenRecibido);
                         if (data.refresh) localStorage.setItem("refreshToken", data.refresh);
                         if (data.usuario) localStorage.setItem("usuario", JSON.stringify(data.usuario));
-                        window.location.href = "/clientes/"; 
+                        window.location.href = "/dashboard/";
                     } else {
                         mensajeDiv.innerText = "Error: El servidor no envió credenciales.";
                     }

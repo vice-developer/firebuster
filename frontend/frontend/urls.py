@@ -3,12 +3,16 @@ from django.urls import path, include
 from django.shortcuts import redirect
 from usuarios.views import login_login 
 from django.views.generic.base import RedirectView
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', lambda request: redirect('login', permanent=False)),
     # ✅ 2. Agregamos la ruta DIRECTA para /login/
     path('login/', login_login, name='login'),
+    
+    # ✅ 3. Dashboard
+    path('dashboard/', TemplateView.as_view(template_name='dashboard.html'), name='dashboard'),
 
     # Tus otras apps (que ya funcionaban)
     path('usuarios/', include('usuarios.urls')), # Para otras cosas de usuario

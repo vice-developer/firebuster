@@ -1,13 +1,9 @@
 from django.urls import path
-from .views import ListaYCreacionComunicaciones, DetalleComunicacion, filtrar_clientes_por_vencimiento
+from .views import ListaYCreacionComunicaciones, DetalleComunicacion, filtrar_clientes_por_vencimiento, EnviarMasivoView
 
 urlpatterns = [
-    # Endpoint: /api/comunicaciones/
-    path('', ListaYCreacionComunicaciones.as_view(), name='comunicaciones-lista'),
-    
-    # Endpoint: /api/comunicaciones/1/
-    path('<int:pk>/', DetalleComunicacion.as_view(), name='comunicacion-detalle'),
-    
-    # Endpoint: /api/comunicaciones/filtrar/
-    path('filtrar/', filtrar_clientes_por_vencimiento, name='filtrar-clientes-vencimiento'),
+    path('', ListaYCreacionComunicaciones.as_view(), name='lista-creacion-comunicaciones'),
+    path('<int:pk>/', DetalleComunicacion.as_view(), name='detalle-comunicacion'),
+    path('filtrar-vencimientos/', filtrar_clientes_por_vencimiento, name='filtrar-vencimientos'),
+    path('enviar-masivo/', EnviarMasivoView.as_view(), name='enviar-masivo'),
 ]

@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,32 +12,34 @@
   <link rel="stylesheet" href="{% static 'css/vencimientos.css' %}">
   <script src="{% static 'js/vencimientos.js' %}" defer></script>
 </head>
+
 <body>
 
-{% include 'includes/navbar.html' with active_page='vencimientos' %}
+  {% include 'includes/navbar.html' with active_page='vencimientos' %}
 
-<div class="container">
-  <h2>Vencimientos</h2>
-  <p>Gestiona los vencimientos de cargas y pruebas hidráulicas</p>
+  <div class="container">
+    <h2>Vencimientos</h2>
+    <p>Gestiona los vencimientos de cargas y pruebas hidráulicas</p>
 
-  <div class="tabs">
-    <div class="tab active" data-tab="porVencer">Por Vencer</div>
-    <div class="tab" data-tab="vencidos">Vencidos</div>
-  </div>
-
-  <div class="tab-content active" id="porVencerContainer">
-    <div class="client-list" id="list-por-vencer">
-        <div class="text-center" style="padding:20px;">Cargando datos...</div>
+    <div class="tabs">
+      <div class="tab active" data-tab="porVencer">Por Vencer</div>
+      <div class="tab" data-tab="vencidos">Vencidos</div>
     </div>
-  </div>
 
-  <div class="tab-content" id="vencidosContainer">
-    <div class="client-list" id="list-vencidos">
+    <div class="tab-content active" id="porVencerContainer">
+      <div class="client-list" id="list-por-vencer">
         <div class="text-center" style="padding:20px;">Cargando datos...</div>
+      </div>
     </div>
-  </div>
 
-</div>
+    <div class="tab-content" id="vencidosContainer">
+      <div class="client-list" id="list-vencidos">
+        <div class="text-center" style="padding:20px;">Cargando datos...</div>
+      </div>
+    </div>
+
+  </div>
   {% include 'includes/footer.html' %}
 </body>
+
 </html>

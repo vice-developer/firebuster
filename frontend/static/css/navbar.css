@@ -1,17 +1,22 @@
 /* 1. DEFINICIÓN DE VARIABLES (TEMA OSCURO POR DEFECTO) */
 :root {
     /* Colores de Fondo */
-    --bg-body: #121212;       /* Fondo general muy oscuro */
-    --bg-card: #1e1e1e;       /* Fondo de tarjetas/contenedores */
-    --bg-secondary: #2a2a2a;  /* Fondo de items, inputs, subtablas */
-    
+    --bg-body: #121212;
+    /* Fondo general muy oscuro */
+    --bg-card: #1e1e1e;
+    /* Fondo de tarjetas/contenedores */
+    --bg-secondary: #2a2a2a;
+    /* Fondo de items, inputs, subtablas */
+
     /* Colores de Texto */
-    --text-main: #ffffff;     /* Texto principal */
-    --text-muted: #cccccc;    /* Texto secundario */
-    
+    --text-main: #ffffff;
+    /* Texto principal */
+    --text-muted: #cccccc;
+    /* Texto secundario */
+
     /* Bordes */
     --border-color: #444444;
-    
+
     /* Acentos (El rojo Firebuster se mantiene igual en ambos modos) */
     --accent-red: #e60000;
 }
@@ -19,14 +24,19 @@
 /* 2. DEFINICIÓN DEL TEMA CLARO (Se activa con la clase .light-mode en body) */
 body.light-mode {
     /* Colores de Fondo Invertidos */
-    --bg-body: #e0e0e0;       /* Gris claro de fondo */
-    --bg-card: #ffffff;       /* Blanco para las tarjetas */
-    --bg-secondary: #f0f0f0;  /* Gris muy suave para inputs */
-    
+    --bg-body: #e0e0e0;
+    /* Gris claro de fondo */
+    --bg-card: #ffffff;
+    /* Blanco para las tarjetas */
+    --bg-secondary: #f0f0f0;
+    /* Gris muy suave para inputs */
+
     /* Colores de Texto Invertidos */
-    --text-main: #1a1a1a;     /* Casi negro */
-    --text-muted: #555555;    /* Gris medio */
-    
+    --text-main: #1a1a1a;
+    /* Casi negro */
+    --text-muted: #555555;
+    /* Gris medio */
+
     /* Bordes */
     --border-color: #cccccc;
 }
@@ -36,13 +46,13 @@ body {
     margin: 0;
     padding: 0;
     font-family: 'Roboto', sans-serif;
-    
+
     /* ✅ Usamos las variables aquí */
-    background-color: var(--bg-body); 
+    background-color: var(--bg-body);
     color: var(--text-main);
-    
+
     /* Quitamos la imagen de fondo para el sistema interno */
-    background-image: none; 
+    background-image: none;
     min-height: 100vh;
     /* transition: background-color 0.3s, color 0.3s;  */
 }
@@ -58,7 +68,8 @@ h1 {
     width: calc(100% - 40px);
     margin: 0px 20px 20px 20px;
     padding: 10px 20px;
-    background: var(--bg-card); /* Variable */
+    background: var(--bg-card);
+    /* Variable */
     display: flex;
     justify-content: space-around;
     align-items: center;
@@ -72,8 +83,10 @@ h1 {
     text-align: center;
     padding: 15px 0;
     font-size: 18px;
-    color: var(--text-main); /* Variable */
-    background: var(--bg-secondary); /* Variable */
+    color: var(--text-main);
+    /* Variable */
+    background: var(--bg-secondary);
+    /* Variable */
     border: 1px solid var(--border-color);
     border-radius: 5px;
     text-decoration: none;
@@ -98,7 +111,9 @@ h1 {
     padding: 0 20px;
 }
 
-.user-menu-container { position: relative; }
+.user-menu-container {
+    position: relative;
+}
 
 .user-menu-button {
     background-color: var(--bg-card);
@@ -111,8 +126,16 @@ h1 {
     align-items: center;
     font-size: 0.9em;
 }
-.user-menu-button i { margin-right: 8px; font-size: 1.2em; color: var(--text-muted); }
-.user-menu-button:hover { background-color: var(--bg-secondary); }
+
+.user-menu-button i {
+    margin-right: 8px;
+    font-size: 1.2em;
+    color: var(--text-muted);
+}
+
+.user-menu-button:hover {
+    background-color: var(--bg-secondary);
+}
 
 .user-menu-dropdown {
     position: absolute;
@@ -125,6 +148,7 @@ h1 {
     z-index: 1001;
     overflow: hidden;
 }
+
 .user-menu-dropdown a {
     display: block;
     color: var(--text-main);
@@ -132,15 +156,26 @@ h1 {
     padding: 10px 15px;
     font-size: 0.9em;
 }
+
 .user-menu-dropdown a:hover {
     background-color: var(--accent-red);
-    color: #fff; /* Texto blanco siempre sobre rojo */
+    color: #fff;
+    /* Texto blanco siempre sobre rojo */
 }
 
-#logout-btn { border-top: 1px solid var(--border-color); color: #ff8a8a; }
-#logout-btn:hover { background-color: #c00; color: #fff; }
+#logout-btn {
+    border-top: 1px solid var(--border-color);
+    color: #ff8a8a;
+}
 
-.hidden { display: none; }
+#logout-btn:hover {
+    background-color: #c00;
+    color: #fff;
+}
+
+.hidden {
+    display: none;
+}
 
 /* --- BOTÓN DE TEMA (NUEVO) --- */
 .theme-toggle-btn {
@@ -153,66 +188,95 @@ h1 {
     margin-right: 10px;
     transition: color 0.2s;
 }
+
 .theme-toggle-btn:hover {
     color: var(--text-main);
 }
 
 @media (max-width: 768px) {
+
     /* 1. Header: Título y Usuario en la misma línea */
     .header-container {
         padding: 10px 15px;
     }
-    
+
     h1 {
-        font-size: 1.5rem; /* Achicar título */
+        font-size: 1.5rem;
+        /* Achicar título */
         margin-bottom: 10px;
     }
 
     /* 2. Navegación: Deslizable horizontalmente (estilo Instagram) */
     .nav {
         display: flex;
-        flex-wrap: nowrap; /* No bajar a la siguiente línea */
-        overflow-x: auto;  /* Scroll horizontal con el dedo */
+        flex-wrap: nowrap;
+        /* No bajar a la siguiente línea */
+        overflow-x: auto;
+        /* Scroll horizontal con el dedo */
         white-space: nowrap;
         justify-content: flex-start;
         padding: 10px;
         margin: 0 10px 15px 10px;
         width: calc(100% - 20px);
-        
+
         /* Ocultar barra de scroll fea */
         -webkit-overflow-scrolling: touch;
-        scrollbar-width: none; 
+        scrollbar-width: none;
     }
-    .nav::-webkit-scrollbar { display: none; }
+
+    .nav::-webkit-scrollbar {
+        display: none;
+    }
 
     .nav a {
-        flex: 0 0 auto; /* Tamaño automático según texto */
-        padding: 8px 15px;
-        font-size: 14px;
-        margin-right: 10px;
+        flex: 1;
+        /* Ocupar espacio disponible equitativamente */
+        padding: 12px 10px;
+        font-size: 16px;
+        /* Texto más legible */
+        margin: 0 5px;
+        text-align: center;
+        white-space: nowrap;
     }
 
     /* 3. Botón de usuario compacto */
     .user-menu-button span {
-        display: none; /* Ocultar "Hola, Juan" en móvil */
+        display: none;
+        /* Ocultar "Hola, Juan" en móvil */
     }
+
     .user-menu-button {
         padding: 8px;
     }
+
     .user-menu-button i {
         margin: 0;
         font-size: 1.4em;
     }
+
+    #user-menu-dropdown a[href="/usuarios/crear/"],
+    #user-menu-dropdown a[href="/usuarios/modificar/"] {
+        display: none;
+        /* Ocultar opciones de admin en el móvil para limpiar UI */
+    }
+
     .hide-on-mobile {
+        display: none !important;
+    }
+
+    /* 4. Ocultar footer en móvil */
+    .main-footer {
         display: none !important;
     }
 }
 
 .main-footer {
-    background-color: var(--bg-card); /* Se adapta al tema */
+    background-color: var(--bg-card);
+    /* Se adapta al tema */
     color: var(--text-muted);
     border-top: 1px solid var(--border-color);
-    margin-top: 50px; /* Separación del contenido principal */
+    margin-top: 50px;
+    /* Separación del contenido principal */
     padding: 40px 20px 20px;
     font-size: 0.9rem;
 }

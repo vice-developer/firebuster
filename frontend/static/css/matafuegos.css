@@ -1,43 +1,48 @@
 .card-container {
     display: grid;
     /* 4 columnas que crecen y se achican por igual */
-    grid-template-columns: repeat(4, 1fr); 
+    grid-template-columns: repeat(4, 1fr);
     gap: 10px;
     margin: 25px;
 }
 
 @media (max-width: 992px) {
     .card-container {
-        grid-template-columns: repeat(2, 1fr); 
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
 @media (max-width: 600px) {
     .card-container {
-        grid-template-columns: 1fr; 
+        /* Grid 2x2 para celular, antes era 1fr apilado */
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
 /* --- Estilo de CADA Card --- */
 .card {
-    background: var(--bg-card); /* ✅ Variable */
+    background: var(--bg-card);
+    /* ✅ Variable */
     padding: 20px;
     border-radius: 10px;
     text-align: left;
-    color: var(--text-main);    /* ✅ Variable */
+    color: var(--text-main);
+    /* ✅ Variable */
     box-sizing: border-box;
     position: relative;
-    display: flex; 
-    flex-direction: column; 
+    display: flex;
+    flex-direction: column;
     justify-content: center;
-    border: 1px solid var(--border-color); /* ✅ Variable */
+    border: 1px solid var(--border-color);
+    /* ✅ Variable */
     min-height: 100px;
 }
 
 .card h2 {
     font-size: 16px;
     margin: 0 0 10px 0;
-    color: var(--text-muted);   /* ✅ Variable */
+    color: var(--text-muted);
+    /* ✅ Variable */
 }
 
 .card p {
@@ -48,8 +53,9 @@
 
 .card span {
     font-size: 12px;
-    color: var(--text-muted);   /* ✅ Variable */
-    margin: 0; 
+    color: var(--text-muted);
+    /* ✅ Variable */
+    margin: 0;
 }
 
 .card-icon {
@@ -60,22 +66,46 @@
 }
 
 /* Colores de estado (se mantienen fijos) */
-.total .card-icon { color: var(--text-main); }
-.vigentes .card-icon { color: #00ff00; }
-.por-vencer .card-icon { color: #ffcc00; }
-.vencidos .card-icon { color: #ff3333; }
-.card .green { color: #00ff00; }
-.card .yellow { color: #ffcc00; }
-.card .red { color: #ff3333; }
+.total .card-icon {
+    color: var(--text-main);
+}
+
+.vigentes .card-icon {
+    color: #00ff00;
+}
+
+.por-vencer .card-icon {
+    color: #ffcc00;
+}
+
+.vencidos .card-icon {
+    color: #ff3333;
+}
+
+.card .green {
+    color: #00ff00;
+}
+
+.card .yellow {
+    color: #ffcc00;
+}
+
+.card .red {
+    color: #ff3333;
+}
+
+
 
 
 /* --- Estilos Gestión (Buscador y Botón) --- */
 .gestion-matafuegos {
-    background-color: var(--bg-card); /* ✅ Variable */
+    background-color: var(--bg-card);
+    /* ✅ Variable */
     padding: 20px;
     border-radius: 12px;
     margin: 0 25px;
-    color: var(--text-main);          /* ✅ Variable */
+    color: var(--text-main);
+    /* ✅ Variable */
     font-family: 'Roboto', sans-serif;
     box-sizing: border-box;
     border: 1px solid var(--border-color);
@@ -93,10 +123,38 @@
     padding: 10px;
     border-radius: 5px;
     border: 1px solid var(--accent-red);
-    background-color: var(--bg-secondary); /* ✅ Variable */
-    color: var(--text-main);               /* ✅ Variable */
+    background-color: var(--bg-secondary);
+    /* ✅ Variable */
+    color: var(--text-main);
+    /* ✅ Variable */
     box-sizing: border-box;
     margin-right: 10px;
+}
+
+.search-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.btn-qr {
+    background-color: var(--accent-red);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background-color 0.2s;
+}
+
+.btn-qr:hover {
+    background-color: #c00;
 }
 
 
@@ -108,7 +166,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0,0,0,0.6);
+    background-color: rgba(0, 0, 0, 0.6);
     justify-content: center;
     align-items: center;
     z-index: 1000;
@@ -119,11 +177,12 @@
 }
 
 .form-card {
-    background-color: var(--bg-card); /* ✅ Variable */
+    background-color: var(--bg-card);
+    /* ✅ Variable */
     padding: 30px;
     border-radius: 12px;
     width: 550px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     max-height: 90vh;
     overflow-y: auto;
     border: 1px solid var(--border-color);
@@ -155,20 +214,25 @@
 }
 
 .form-group input,
-.form-group select {
+.form-group select,
+.form-group textarea {
     width: 100%;
-    padding: 8px 10px;
+    padding: 12px 10px;
+    font-size: 16px;
+    font-family: 'Roboto', sans-serif;
     border-radius: 6px;
-    border: none ;
-    background-color: var(--bg-secondary); /* ✅ Variable */
-    color: var(--text-main);               /* ✅ Variable */
+    border: none;
+    background-color: var(--bg-secondary);
+    color: var(--text-main);
     box-sizing: border-box;
+    resize: vertical;
 }
 
 .form-group-inline {
     display: flex;
     gap: 10px;
 }
+
 .form-group-inline .form-group {
     width: 100%;
 }
@@ -181,7 +245,8 @@
 }
 
 #cancel-btn {
-    background-color: var(--bg-secondary); /* ✅ Variable */
+    background-color: var(--bg-secondary);
+    /* ✅ Variable */
     color: var(--text-main);
     border: 1px solid var(--border-color);
     padding: 8px 16px;
@@ -222,12 +287,14 @@
     border-radius: 5px;
     overflow: hidden;
     margin-bottom: 20px;
-    border: 1px solid var(--border-color); /* ✅ Variable */
+    border: 1px solid var(--border-color);
+    /* ✅ Variable */
 }
 
 /* Item de cliente */
 .client-result-item {
-    background-color: var(--bg-secondary); /* ✅ Variable */
+    background-color: var(--bg-secondary);
+    /* ✅ Variable */
     border-bottom: 1px solid var(--border-color);
 }
 
@@ -252,7 +319,8 @@
 }
 
 .client-result-item:hover .client-info-bar {
-    background-color: var(--border-color); /* ✅ Variable */
+    background-color: var(--border-color);
+    /* ✅ Variable */
 }
 
 .client-info {
@@ -260,26 +328,33 @@
     flex-direction: column;
     gap: 5px;
 }
+
 .client-info strong {
     font-size: 1.1em;
-    color: var(--text-main); /* ✅ Variable */
+    color: var(--text-main);
+    /* ✅ Variable */
 }
+
 .client-info span {
     font-size: 0.9em;
-    color: var(--text-muted); /* ✅ Variable */
+    color: var(--text-muted);
+    /* ✅ Variable */
 }
 
 .client-arrow {
-    padding: 0; 
+    padding: 0;
     cursor: default;
     display: flex;
     align-items: center;
 }
+
 .flecha-cliente {
     font-size: 20px;
-    color: var(--text-main); /* ✅ Variable */
+    color: var(--text-main);
+    /* ✅ Variable */
     transition: transform 0.3s;
 }
+
 .flecha-cliente.open {
     transform: rotate(180deg);
 }
@@ -287,7 +362,8 @@
 /* Contenedor de matafuegos (oculto) */
 .client-matafuegos-details {
     padding: 15px;
-    background-color: var(--bg-card); /* ✅ Variable */
+    background-color: var(--bg-card);
+    /* ✅ Variable */
     border-top: 1px solid var(--border-color);
 }
 
@@ -295,26 +371,34 @@
 .subtabla {
     width: 100%;
     border-collapse: collapse;
-    background-color: var(--bg-secondary); /* ✅ Variable */
+    background-color: var(--bg-secondary);
+    /* ✅ Variable */
     border-radius: 5px;
     margin: 0;
 }
+
 .subtabla thead tr {
     background-color: var(--bg-secondary);
 }
-.subtabla th, .subtabla td {
+
+.subtabla th,
+.subtabla td {
     padding: 8px 12px;
     text-align: left;
-    border-bottom: 1px solid var(--border-color); /* ✅ Variable */
+    border-bottom: 1px solid var(--border-color);
+    /* ✅ Variable */
     font-size: 0.9em;
 }
+
 .subtabla th {
     color: var(--text-main);
     font-weight: bold;
 }
+
 .subtabla td {
     color: var(--text-main);
 }
+
 .subtabla tbody tr:hover {
     background-color: var(--border-color);
 }
@@ -337,7 +421,8 @@
 }
 
 .client-mf-count {
-    background-color: var(--bg-card); /* ✅ Variable */
+    background-color: var(--bg-card);
+    /* ✅ Variable */
     color: var(--text-main);
     font-size: 0.9em;
     font-weight: bold;
@@ -385,6 +470,7 @@
 .subtabla-actions i.action-edit {
     color: #4e5fff;
 }
+
 .subtabla-actions i.action-edit:hover {
     color: #8a97ff;
 }
@@ -392,15 +478,38 @@
 .subtabla-actions i.action-delete {
     color: var(--accent-red);
 }
+
 .subtabla-actions i.action-delete:hover {
     color: #ff4d4d;
 }
 
 @media (max-width: 768px) {
 
-    /* 1. Tarjetas (ya las tenías, pero reforzamos) */
+    /* 1. Tarjetas: Grid 2x2 compacto y textos más chicos */
     .card-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin: 15px;
+    }
+
+    .card {
+        padding: 10px;
+        min-height: 80px;
+    }
+
+    .card h2 {
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .card p {
+        font-size: 24px;
+    }
+
+    .card-icon {
+        top: 10px;
+        right: 10px;
+        font-size: 12px;
     }
 
     /* 2. Buscador full width */
@@ -408,41 +517,56 @@
         flex-direction: column;
         gap: 10px;
     }
+
     .buscar-cliente {
         width: 100%;
         margin: 0;
     }
+
     /* Ocultamos el botón de nuevo matafuego si ya lo borraste del HTML */
 
     /* 3. Acordeón más "táctil" */
     .client-info-bar {
-        padding: 15px 10px; /* Más área de toque */
+        padding: 15px 10px;
+        /* Más área de toque */
     }
+
     .client-info strong {
         font-size: 1em;
-        display: block; /* Nombre arriba */
+        display: block;
+        /* Nombre arriba */
     }
+
     .client-info span {
-        font-size: 0.8em; /* ID/DNI abajo */
+        font-size: 0.8em;
+        /* ID/DNI abajo */
     }
 
     /* 4. Subtabla Simplificada */
     /* Ocultamos: Tipo(3), Kilos(4), AñoFab(5), Fechas Viejas(6,8), Ubicación(10) */
     /* Dejamos: Marca, Numero, Vto Carga, Vto PH, Acciones */
-    .subtabla th:nth-child(3), .subtabla td:nth-child(3),
-    .subtabla th:nth-child(4), .subtabla td:nth-child(4),
-    .subtabla th:nth-child(5), .subtabla td:nth-child(5),
-    .subtabla th:nth-child(6), .subtabla td:nth-child(6),
-    .subtabla th:nth-child(8), .subtabla td:nth-child(8),
-    .subtabla th:nth-child(10), .subtabla td:nth-child(10) {
+    .subtabla th:nth-child(3),
+    .subtabla td:nth-child(3),
+    .subtabla th:nth-child(4),
+    .subtabla td:nth-child(4),
+    .subtabla th:nth-child(5),
+    .subtabla td:nth-child(5),
+    .subtabla th:nth-child(6),
+    .subtabla td:nth-child(6),
+    .subtabla th:nth-child(8),
+    .subtabla td:nth-child(8),
+    .subtabla th:nth-child(10),
+    .subtabla td:nth-child(10) {
         display: none;
     }
 
-    .subtabla th, .subtabla td {
-        font-size: 0.75em; /* Letra chica para que entre */
+    .subtabla th,
+    .subtabla td {
+        font-size: 0.75em;
+        /* Letra chica para que entre */
         padding: 8px 2px;
     }
-    
+
     /* 5. Botón "+ Agregar" dentro del acordeón */
     .btn-agregar-mf-a-cliente {
         width: 100%;
@@ -455,23 +579,31 @@
         width: 90%;
         max-height: 85vh;
     }
+
     .form-group-inline {
         flex-direction: column;
         gap: 0;
     }
+
     .form-buttons {
         flex-direction: column-reverse;
         gap: 10px;
     }
+
     .form-buttons button {
         width: 100%;
         padding: 15px;
     }
+
     .gestion-matafuegos {
-        padding: 10px 0; /* Quitamos padding lateral (era 20px) */
-        background-color: transparent; /* Quitamos el fondo gris del contenedor mayor */
-        border: none; /* Quitamos el borde */
-        margin: 10px; /* Usamos todo el ancho */
+        padding: 10px 0;
+        /* Quitamos padding lateral (era 20px) */
+        background-color: transparent;
+        /* Quitamos el fondo gris del contenedor mayor */
+        border: none;
+        /* Quitamos el borde */
+        margin: 10px;
+        /* Usamos todo el ancho */
     }
 
     /* 2. Estilizar el Cliente como una "Tarjeta" individual */
@@ -484,27 +616,33 @@
 
     /* 3. ELIMINAR EL ESPACIO MUERTO del Acordeón */
     .client-matafuegos-details {
-        padding: 0; /* 👈 CLAVE: Eliminamos el relleno interno (era 15px) */
+        padding: 0;
+        /* 👈 CLAVE: Eliminamos el relleno interno (era 15px) */
         border-top: 1px solid var(--border-color);
     }
 
     /* 4. Tabla que ocupa el 100% absoluto */
     .subtabla {
         width: 100%;
-        border-radius: 0; /* Quitamos bordes redondeados */
+        border-radius: 0;
+        /* Quitamos bordes redondeados */
         margin: 0;
     }
 
     /* 5. Ajuste fino de celdas para ganar espacio */
-    .subtabla th, .subtabla td {
-        padding: 10px 5px; /* Menos aire lateral en cada celda */
-        font-size: 0.85rem; /* Letra un poco más chica */
+    .subtabla th,
+    .subtabla td {
+        padding: 10px 5px;
+        /* Menos aire lateral en cada celda */
+        font-size: 0.85rem;
+        /* Letra un poco más chica */
     }
 
     /* 6. Botón "+ Agregar" Full Width y Pegado */
     .btn-agregar-mf-a-cliente {
         margin: 0;
-        border-radius: 0; /* Botón cuadrado que ocupa todo el ancho */
+        border-radius: 0;
+        /* Botón cuadrado que ocupa todo el ancho */
         width: 100%;
         padding: 15px;
     }

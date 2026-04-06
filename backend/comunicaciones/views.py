@@ -22,8 +22,27 @@ class ListaYCreacionComunicaciones(APIView):
     def post(self, request):
         serializer = ComunicacionSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            # Guardar primero la intención de comunicación
+            comunicacion = serializer.save(fue_enviado=False, usuario=request.user)
+            
+            # Intentar enviar
+            from .services import NotificacionService
+            exito, detalle = NotificacionService.enviar_notificacion(
+                comunicacion.cliente,
+                comunicacion.canal,
+                comunicacion.asunto,
+                comunicacion.mensaje
+            )
+            
+            # Actualizar estado
+            comunicacion.fue_enviado = exito
+            # Podríamos guardar el 'detalle' en un campo de error si existiera en el modelo
+            comunicacion.save()
+            
+            response_data = serializer.data
+            response_data['status_envio'] = detalle
+            
+            return Response(response_data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -89,3 +108,64 @@ def filtrar_clientes_por_vencimiento(request):
         })
 
     return Response(list(clientes_data.values()), status=200)
+
+
+class EnviarMasivoView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        """
+        Envío masivo de notificaciones.
+        Espera:
+        {
+            "clientes_ids": [1, 2, 5],
+            "canal": "whatsapp" | "email",
+            "asunto": "Asunto del mensaje",
+            "mensaje": "Mensaje a enviar"
+        }
+        """
+        clientes_ids = request.data.get('clientes_ids', [])
+        canal = request.data.get('canal')
+        asunto = request.data.get('asunto')
+        mensaje = request.data.get('mensaje')
+
+        if not clientes_ids or not canal or not mensaje:
+            return Response(
+                {"error": "Faltan datos requeridos (clientes_ids, canal, mensaje)"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        from clientes.models import Cliente
+        from .services import NotificacionService
+        
+        resultados = {
+            "exitosos": 0,
+            "fallidos": 0,
+            "detalles": []
+        }
+
+        # Recuperar clientes
+        clientes = Cliente.objects.filter(id__in=clientes_ids)
+
+        for cliente in clientes:
+            exito, detalle = NotificacionService.enviar_notificacion(
+                cliente, canal, asunto, mensaje
+            )
+            
+            # Guardar registro
+            Comunicacion.objects.create(
+                cliente=cliente,
+                usuario=request.user,
+                canal=canal,
+                asunto=asunto,
+                mensaje=mensaje,
+                fue_enviado=exito
+            )
+
+            if exito:
+                resultados["exitosos"] += 1
+            else:
+                resultados["fallidos"] += 1
+                resultados["detalles"].append(f"Cliente {cliente.id}: {detalle}")
+
+        return Response(resultados, status=status.HTTP_200_OK)
