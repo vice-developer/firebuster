@@ -68,6 +68,7 @@ class Matafuego(models.Model):
     observaciones = models.TextField(blank=True, default="")
     
     prestamo = models.BooleanField(default=False)
+    entregado = models.BooleanField(default=False)
     
     class EstadoPago(models.TextChoices):
         PAGADO = 'PAGADO', 'Pagado'

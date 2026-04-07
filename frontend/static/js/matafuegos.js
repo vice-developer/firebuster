@@ -336,6 +336,10 @@ document.addEventListener("DOMContentLoaded", function () {
             if (prestamoCheck) {
                 data.prestamo = prestamoCheck.checked;
             }
+            const entregadoCheck = form.querySelector("#entregado");
+            if (entregadoCheck) {
+                data.entregado = entregadoCheck.checked;
+            }
 
             // ✅ CORRECCIÓN AQUÍ: Recuperar el ID del cliente si el select está disabled
             // (Porque los inputs disabled no se incluyen en FormData automáticamente)
@@ -465,6 +469,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const prestamoCheck = form.querySelector("#prestamo");
         if (prestamoCheck) {
             prestamoCheck.checked = mf.prestamo === true;
+        }
+        const entregadoCheck = form.querySelector("#entregado");
+        if (entregadoCheck) {
+            entregadoCheck.checked = mf.entregado === true;
         }
 
         // Llenar dropdown de clientes si está vacío (importante para que .value funcione)

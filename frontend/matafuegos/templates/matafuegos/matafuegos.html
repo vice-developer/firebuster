@@ -189,9 +189,10 @@
           <input type="text" id="ubicacion" name="ubicacion" placeholder="Ej: Cocina, Pasillo PB">
         </div>
 
-        <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
-          <input type="checkbox" id="prestamo" name="prestamo" style="width: auto; margin-bottom: 0;">
-          <label for="prestamo" style="margin-bottom: 0;">Préstamo</label>
+        <div class="form-group">
+          <label for="observaciones">Observaciones</label>
+          <textarea id="observaciones" name="observaciones" placeholder="Añadir observaciones sobre el matafuego..."
+            rows="3"></textarea>
         </div>
 
         <div class="form-group">
@@ -202,10 +203,16 @@
           </select>
         </div>
 
-        <div class="form-group">
-          <label for="observaciones">Observaciones</label>
-          <textarea id="observaciones" name="observaciones" placeholder="Añadir observaciones sobre el matafuego..."
-            rows="3"></textarea>
+        <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+            <div class="form-group" style="display: flex; align-items: center; gap: 10px; flex: 1; margin-bottom: 0;">
+              <input type="checkbox" id="prestamo" name="prestamo" style="width: auto; margin-bottom: 0;">
+              <label for="prestamo" style="margin-bottom: 0;">Es Préstamo</label>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; margin-bottom: 0; background: var(--bg-secondary); padding: 5px 10px; border-radius: 5px; border-left: 3px solid #17a2b8;">
+              <input type="checkbox" id="entregado" name="entregado" style="width: auto; margin-bottom: 0;">
+              <label for="entregado" style="margin-bottom: 0; color: #17a2b8; font-weight: bold;">Equipo Entregado / Retirado</label>
+            </div>
         </div>
 
         <div class="form-buttons">
