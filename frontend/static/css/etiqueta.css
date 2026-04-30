@@ -1,0 +1,171 @@
+/* c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\frontend\static\css\etiqueta.css */
+
+/* Ocultar el área de impresión en la pantalla normal */
+#etiqueta-print-area {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: 110mm 70mm;
+        margin: 0;
+    }
+
+    body > *:not(#etiqueta-print-area) {
+        display: none !important;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: white;
+    }
+
+    #etiqueta-print-area {
+        display: block !important;
+        background: white;
+        font-family: Arial, Helvetica, sans-serif;
+        color: black;
+        position: relative;
+    }
+
+    .eti-page {
+        width: 110mm;
+        height: 70mm;
+        box-sizing: border-box;
+        padding: 3mm 4mm;
+        page-break-after: always;
+        overflow: hidden;
+    }
+
+    .eti-container {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        border: 1px solid #000;
+        padding: 2mm;
+        box-sizing: border-box;
+    }
+
+    .eti-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 1px solid #000;
+        padding-bottom: 1mm;
+        margin-bottom: 2mm;
+        height: 12mm;
+    }
+
+    .eti-logo {
+        font-size: 11px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .eti-address {
+        font-size: 7px;
+        text-align: right;
+        max-width: 45mm;
+    }
+
+    .eti-body {
+        display: flex;
+        justify-content: space-between;
+        flex: 1;
+        gap: 2mm;
+    }
+
+    /* Columna Izquierda: Tipos y Tareas */
+    .eti-left {
+        width: 30%;
+        font-size: 7px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Columna Centro: Fechas */
+    .eti-center {
+        width: 45%;
+        font-size: 7px;
+        display: flex;
+        flex-direction: column;
+        border-left: 1px dashed #ccc;
+        border-right: 1px dashed #ccc;
+        padding: 0 2mm;
+    }
+
+    /* Columna Derecha: QR y Datos */
+    .eti-right {
+        width: 25%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .eti-qr {
+        width: 20mm;
+        height: 20mm;
+        margin-bottom: 2mm;
+    }
+
+    .eti-right strong {
+        font-size: 8px;
+        margin-bottom: 1mm;
+        word-break: break-all;
+    }
+
+    .eti-right span {
+        font-size: 7px;
+        word-break: break-all;
+    }
+
+    .eti-title-section {
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 1mm;
+        background: #000;
+        color: #fff;
+        font-size: 7px;
+        padding: 1px;
+    }
+
+    .eti-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1mm;
+        text-align: center;
+        margin-bottom: 2mm;
+    }
+
+    .eti-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 6px;
+    }
+
+    .eti-circle {
+        width: 3mm;
+        height: 3mm;
+        border: 1px solid #000;
+        border-radius: 50%;
+        margin-bottom: 0.5mm;
+        display: inline-block;
+    }
+
+    .eti-circle.filled {
+        background-color: #000;
+    }
+    
+    .eti-item-row {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-bottom: 1px;
+    }
+}

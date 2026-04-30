@@ -493,8 +493,8 @@
 .obs-tooltip-text {
     visibility: hidden;
     width: 250px;
-    background-color: var(--bg-card);
-    color: var(--text-main);
+    background-color: #333333; /* Fondo oscuro sólido constante */
+    color: #ffffff; /* Texto siempre blanco para máxima legibilidad */
     text-align: center;
     border-radius: 8px;
     padding: 12px;
