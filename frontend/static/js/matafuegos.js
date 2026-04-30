@@ -41,10 +41,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const searchInput = document.getElementById("search");
     const clientResultsContainer = document.getElementById("client-search-results");
     const searchPrompt = document.getElementById("search-prompt");
-    const btnImprimirLote = document.getElementById("btn-imprimir-lote");
-
-    // Lote Set
-    let selectedLoteIds = new Set();
 
     // Referencias del Modal
     const modal = document.getElementById("nuevo-matafuego-modal");
@@ -174,23 +170,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 // Construir filas
                 const rows = clientMatafuegos.map(mf => {
                     const mfId = mf.id_matafuego;
-                    const isChecked = selectedLoteIds.has(mfId.toString()) ? 'checked' : '';
                     const obsIcon = mf.observaciones ? `
                         <div class="obs-tooltip-container">
                             <i class="fas fa-info-circle" style="color: #17a2b8; font-size: 1.2rem;"></i>
                             <span class="obs-tooltip-text">${mf.observaciones}</span>
                         </div>` : '-';
-                        
-                    // Indicador de "Entregado"
-                    const rowOpacity = mf.entregado ? '0.6' : '1';
-                    const deliverBtnHtml = mf.entregado
-                        ? `<i class="fas fa-check-circle" title="✅ Ya entregado y ${mf.estado_pago || 'Pagado'}" style="color: #28a745; margin-right: 10px; cursor: default;"></i>`
-                        : `<i class="fas fa-box action-fast-deliver" data-id="${mfId}" title="📦 Marcar como Entregado" style="color: #17a2b8; margin-right: 10px; cursor: pointer;"></i>`;
-
                     // Formatear fechas a DD/MM/YYYY si es necesario, o dejar YYYY-MM-DD
                     return `
-                        <tr data-matafuego-id="${mfId}" style="opacity: ${rowOpacity};">
-                            <td style="text-align: center;"><input type="checkbox" class="lote-checkbox" value="${mfId}" ${isChecked} style="transform: scale(1.2); cursor: pointer;"></td>
+                        <tr data-matafuego-id="${mfId}">
                             <td>${mf.marca || '-'}</td> 
                             <td>${mf.numero_serie || '-'}</td> 
                             <td>${mf.tipo || '-'}</td>
@@ -204,10 +191,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <td style="text-align: center;">${obsIcon}</td>
 
                             <td class="subtabla-actions">
-                                <i class="fas fa-bolt action-fast-reload" data-id="${mfId}" title="⚡ Recarga Rápida (Hoy)" style="color: #ffc107; margin-right: 10px; cursor: pointer;"></i>
-                                ${deliverBtnHtml}
-                                <i class="fas fa-print action-print" data-id="${mfId}" title="🖨️ Imprimir Etiqueta" style="color: #28a745; margin-right: 10px; cursor: pointer;"></i>
-                                <i class="fas fa-pencil-alt action-edit" data-id="${mfId}" title="✏️ Editar (Modal)" style="margin-right: 10px;"></i>
+                                <i class="fas fa-pencil-alt action-edit" data-id="${mfId}" title="Editar"></i>
                                 <i class="fas fa-trash-alt action-delete" data-id="${mfId}" title="Eliminar"></i>
                             </td>
                         </tr>`;
@@ -217,7 +201,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     <table class="subtabla">
                         <thead>
                             <tr>
-                                <th style="width: 40px; text-align:center;">Sel.</th>
                                 <th>Marca</th><th>Número</th><th>Tipo</th><th>Kilos</th><th>Año Fab.</th>
                                 <th>Fecha Carga</th><th>Vto. Carga</th><th>Fecha PH</th><th>Vto. PH</th>
                                 <th>Ubicación</th><th>Obs.</th><th>Acciones</th>
@@ -305,29 +288,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // 3.5 Botón "Imprimir"
-        const printButton = e.target.closest('.action-print');
-        if (printButton) {
-            e.stopPropagation();
-            handlePrintMatafuego(printButton.dataset.id);
-            return;
-        }
-
-        // 3.6 Botones Rápidos
-        const fastReloadBtn = e.target.closest('.action-fast-reload');
-        if (fastReloadBtn) {
-            e.stopPropagation();
-            handleFastReload(fastReloadBtn.dataset.id);
-            return;
-        }
-
-        const fastDeliverBtn = e.target.closest('.action-fast-deliver');
-        if (fastDeliverBtn) {
-            e.stopPropagation();
-            handleFastDeliver(fastDeliverBtn.dataset.id);
-            return;
-        }
-
         // 4. Barra del Acordeón (Abrir/Cerrar)
         const infoBar = e.target.closest('.client-info-bar');
         if (infoBar) {
@@ -349,32 +309,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 */
             }
         }
-        // 5. Checkboxes de Lote
-        if (e.target.classList.contains('lote-checkbox')) {
-            const mfId = e.target.value;
-            if (e.target.checked) {
-                selectedLoteIds.add(mfId.toString());
-            } else {
-                selectedLoteIds.delete(mfId.toString());
-            }
-            // Update button visual state
-            if (btnImprimirLote) {
-                btnImprimirLote.innerHTML = `<i class="fas fa-print"></i> Imprimir Lote (${selectedLoteIds.size})`;
-                btnImprimirLote.style.opacity = selectedLoteIds.size > 0 ? '1' : '0.6';
-            }
-        }
     });
 
-    if (btnImprimirLote) {
-        btnImprimirLote.style.opacity = '0.6';
-        btnImprimirLote.addEventListener('click', () => {
-            if (selectedLoteIds.size === 0) {
-                alert("No has seleccionado ningún matafuego. Marca las casillas 'Sel.' en la tabla.");
-                return;
-            }
-            handlePrintMatafuego(Array.from(selectedLoteIds));
-        });
-    }
 
     // ===============================================
     // 4. LÓGICA DEL FORMULARIO (CREAR / EDITAR)
@@ -392,17 +328,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const formData = new FormData(form);
             const data = Object.fromEntries(formData.entries());
 
-            // Enviar los campos vacíos como null solo si es necesario (ej. numero_serie) 
-            // Para el resto, eliminarlos o dejarlos vacíos según la API.
-            for (const key in data) { 
-                if (data[key] === "") {
-                    if (key === "numero_serie") {
-                        data[key] = null;
-                    } else {
-                        delete data[key];
-                    }
-                }
-            }
+            // Limpieza de vacíos
+            for (const key in data) { if (data[key] === "") delete data[key]; }
 
             // Manejo de checkbox y select explícito
             const prestamoCheck = form.querySelector("#prestamo");
@@ -465,12 +392,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 method = "PUT";
             }
 
-            // Evitar doble-clic desactivando el botón temporalmente
-            if (modalSubmitBtn) {
-                modalSubmitBtn.disabled = true;
-                modalSubmitBtn.textContent = "Guardando...";
-            }
-
             try {
                 const response = await fetch(url, {
                     method: method,
@@ -482,7 +403,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
                 if (response.ok) {
-                    // Se usa editId en lugar de isEdit (que no estaba definido)
                     alert(editId ? "✅ Matafuego actualizado" : "✅ Matafuego agregado");
                     location.reload();
                 } else if (response.status === 401) {
@@ -495,12 +415,6 @@ document.addEventListener("DOMContentLoaded", function () {
             } catch (error) {
                 console.error("Error de red:", error);
                 alert("❌ Error de conexión.");
-            } finally {
-                // Restaurar botón en caso de error (si hay recarga de página no importa)
-                if (modalSubmitBtn) {
-                    modalSubmitBtn.disabled = false;
-                    modalSubmitBtn.textContent = editId ? "Guardar Cambios" : "Agregar Matafuego +";
-                }
             }
         });
     }
@@ -595,183 +509,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 alert("❌ Error al eliminar.");
             }
         } catch (error) {
-            alert("❌ Error de conexión.");
-        }
-    }
-
-    function handlePrintMatafuego(matafuegosIds) {
-        // Permitir que reciba un solo ID o un Array
-        const idsArray = Array.isArray(matafuegosIds) ? matafuegosIds : [matafuegosIds];
-        
-        if (idsArray.length === 0) return;
-
-        // Fijamos el logo por defecto para agilizar el taller
-        const incluirLogo = confirm("¿Deseas incluir el logotipo de FIREBUSTER en las etiquetas?");
-        
-        const printArea = document.getElementById('etiqueta-print-area');
-        
-        const currentYear = new Date().getFullYear();
-        const years = [currentYear, currentYear+1, currentYear+2, currentYear+3];
-        const months = [1,2,3,4,5,6,7,8,9,10,11,12];
-
-        const logoHtml = incluirLogo ? `<div class="eti-logo"><i class="fas fa-fire-extinguisher"></i> FIREBUSTER</div>` : `<div></div>`;
-
-        let html = '';
-        let qrData = [];
-
-        idsArray.forEach((id, index) => {
-            const mf = allMatafuegos.find(m => m.id_matafuego == id);
-            if (!mf) return;
-
-            let mesVto = -1, anioVto = -1;
-            if (mf.vto_carga) {
-                anioVto = parseInt(mf.vto_carga.substring(0, 4));
-                mesVto = parseInt(mf.vto_carga.substring(5, 7));
-            }
-
-            html += `
-            <div class="eti-page">
-                <div class="eti-container">
-                    <div class="eti-header">
-                        ${logoHtml}
-                        <div class="eti-address">Av. San Martín 1234<br>Tel: 0800-FUEGO</div>
-                    </div>
-                    <div class="eti-body">
-                        <div class="eti-left">
-                            <div class="eti-title-section">TAREAS</div>
-                            <div class="eti-item-row"><div class="eti-circle ${mf.fecha_carga ? 'filled' : ''}"></div> Cargado</div>
-                            <div class="eti-item-row"><div class="eti-circle"></div> Controlado</div>
-                            <div class="eti-item-row"><div class="eti-circle"></div> Nuevo</div>
-                            <div style="height: 2mm;"></div>
-                            <div class="eti-title-section">TIPO</div>
-                            <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'ABC' ? 'filled' : ''}"></div> ABC</div>
-                            <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'CO2' ? 'filled' : ''}"></div> CO2</div>
-                            <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'Agua' ? 'filled' : ''}"></div> Agua</div>
-                            <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'AFFF' ? 'filled' : ''}"></div> AFFF</div>
-                        </div>
-                        
-                        <div class="eti-center">
-                            <div class="eti-title-section">VENCIMIENTO</div>
-                            <div style="text-align:center; font-weight:bold; margin-bottom: 1mm;">AÑO</div>
-                            <div class="eti-grid" style="grid-template-columns: repeat(2, 1fr);">
-                                ${years.map(y => `<div class="eti-item"><div class="eti-circle ${y === anioVto ? 'filled' : ''}"></div> ${y}</div>`).join('')}
-                            </div>
-                            
-                            <div style="text-align:center; font-weight:bold; margin-bottom: 1mm; margin-top: 2mm;">MES</div>
-                            <div class="eti-grid">
-                                ${months.map(m => `<div class="eti-item"><div class="eti-circle ${m === mesVto ? 'filled' : ''}"></div> ${m}</div>`).join('')}
-                            </div>
-                        </div>
-
-                        <div class="eti-right">
-                            <div id="qr-code-box-${index}" class="eti-qr"></div>
-                            <strong>Nº SERIE: ${mf.numero_serie || 'S/N'}</strong>
-                            <span>C: ${mf.cliente}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            `;
-            
-            qrData.push({
-                index: index,
-                text: (mf.numero_serie || mf.id_matafuego).toString().toLowerCase()
-            });
-        });
-
-        printArea.innerHTML = html;
-        
-        // Generar QRs
-        qrData.forEach(qr => {
-            const qrBox = document.getElementById(`qr-code-box-${qr.index}`);
-            if (qrBox) {
-                new QRCode(qrBox, {
-                    text: qr.text,
-                    width: 75,
-                    height: 75,
-                    colorDark : "#000000",
-                    colorLight : "#ffffff",
-                    correctLevel : QRCode.CorrectLevel.L
-                });
-            }
-        });
-
-        // Darle un instante para que se rendericen los canvas de QR antes de imprimir
-        setTimeout(() => {
-            window.print();
-            // Desmarcar seleccionados despues de imprimir
-            selectedLoteIds.clear();
-            if (btnImprimirLote) {
-                btnImprimirLote.innerHTML = `<i class="fas fa-print"></i> Imprimir Lote`;
-                btnImprimirLote.style.opacity = '0.6';
-            }
-            // Forzar refreco visual (podemos volver a llamar a la misma búsqueda)
-            searchInput.dispatchEvent(new Event('input'));
-        }, 500);
-    }
-
-    // ===============================================
-    // 6. FUNCIONES DE ACCIÓN RÁPIDA (TALLER)
-    // ===============================================
-    async function handleFastReload(matafuegoId) {
-        if (!confirm("⚡ ¿Registrar recarga AHORA? Esto actualizará la fecha de carga a hoy y el vencimiento a 1 año automáticamente.")) return;
-        
-        const hoy = new Date();
-        const yearCarga = hoy.getFullYear();
-        const monthCarga = String(hoy.getMonth() + 1).padStart(2, '0');
-        const fechaCargaStr = `${yearCarga}-${monthCarga}-01`;
-
-        const vtoCargaStr = `${yearCarga + 1}-${monthCarga}-01`;
-
-        try {
-            const response = await fetch(`http://${window.location.hostname}:8000/api/matafuegos/${matafuegoId}/`, {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    fecha_carga: fechaCargaStr,
-                    vto_carga: vtoCargaStr
-                }),
-            });
-
-            if (response.ok) {
-                alert("⚡ Matafuegos Recargado Exitosamente.");
-                location.reload();
-            } else {
-                alert("❌ Error al recargar.");
-            }
-        } catch (error) {
-            console.error(error);
-            alert("❌ Error de conexión.");
-        }
-    }
-
-    async function handleFastDeliver(matafuegoId) {
-        if (!confirm("📦 ¿Marcar como ENTREGADO y PAGADO?")) return;
-
-        try {
-            const response = await fetch(`http://${window.location.hostname}:8000/api/matafuegos/${matafuegoId}/`, {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    entregado: true,
-                    estado_pago: "PAGADO"
-                }),
-            });
-
-            if (response.ok) {
-                alert("📦 Registrado como Entregado.");
-                location.reload();
-            } else {
-                alert("❌ Error al actualizar estado.");
-            }
-        } catch (error) {
-            console.error(error);
             alert("❌ Error de conexión.");
         }
     }

@@ -7,112 +7,204 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    function formatearFecha(fecha) {
+        if (!fecha || fecha === '---') return '---';
+        const [year, month, day] = fecha.split('-');
+        return `${day}-${month}-${year}`;
+    }
+
+    const containerPorVencer = document.getElementById('list-por-vencer');
+    const containerVencidos = document.getElementById('list-vencidos');
+
     // ==========================================
-    // 🚀 2. CARGA DE DATOS (FORECAST)
+    // 🚀 2. CARGA DE DATOS (NUEVA LÓGICA)
     // ==========================================
     async function cargarDatos() {
         try {
             const headers = { 'Authorization': `Bearer ${token}` };
 
-            const response = await fetch("http://" + window.location.hostname + ":8000/api/matafuegos/metricas/vencimientos-anuales/", { headers });
+            // Hacemos las dos peticiones en paralelo al backend
+            const [resPorVencer, resVencidos] = await Promise.all([
+                fetch("http://" + window.location.hostname + ":8000/api/matafuegos/vencimientos/?estado=por_vencer", { headers }),
+                fetch("http://" + window.location.hostname + ":8000/api/matafuegos/vencimientos/?estado=vencido", { headers })
+            ]);
 
-            if (response.status === 401) {
+            if (resPorVencer.status === 401 || resVencidos.status === 401) {
                 alert("Sesión expirada.");
                 window.location.href = "/login/";
                 return;
             }
 
-            if (!response.ok) {
-                throw new Error("Error en la respuesta del servidor");
-            }
+            const dataPorVencer = await resPorVencer.json();
+            const dataVencidos = await resVencidos.json();
 
-            const data = await response.json();
-            renderizarGrafico(data);
+            // Renderizamos cada lista en su contenedor
+            renderizarLista(dataPorVencer, 'list-por-vencer', 'por-vencer');
+            renderizarLista(dataVencidos, 'list-vencidos', 'vencido');
 
         } catch (error) {
             console.error("Error:", error);
-            alert("Error de conexión al cargar proyecciones.");
+            const msg = '<div class="text-center" style="padding:20px;color:red;">Error de conexión.</div>';
+            if (containerPorVencer) containerPorVencer.innerHTML = msg;
+            if (containerVencidos) containerVencidos.innerHTML = msg;
         }
     }
 
     cargarDatos();
 
     // ==========================================
-    // 🧠 3. RENDERIZAR GRÁFICO (CHART.JS)
+    // 🧠 3. RENDERIZADO
     // ==========================================
-    function renderizarGrafico(data) {
-        const ctx = document.getElementById('forecastChart');
-        if (!ctx) return;
+    function renderizarLista(listaMatafuegos, containerId, tipoLista) {
+        // Agrupar por cliente
+        const porCliente = {};
 
-        // Formatear etiquetas de los meses (ej: "2026-04" -> "Abr 2026")
-        const mesesNombres = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-        
-        const labels = data.map(item => {
-            const parts = item.mes.split('-');
-            const year = parts[0];
-            const month = parseInt(parts[1], 10) - 1;
-            return `${mesesNombres[month]} ${year}`;
+        listaMatafuegos.forEach(mf => {
+            if (!porCliente[mf.cliente]) {
+                porCliente[mf.cliente] = {
+                    id: mf.cliente,
+                    nombre: mf.cliente_nombre, // Viene del serializer
+                    matafuegos: []
+                };
+            }
+            porCliente[mf.cliente].matafuegos.push(mf);
         });
 
-        const valores = data.map(item => item.total);
+        let html = '';
 
-        // Detectar si estamos en modo oscuro o claro para los colores de las fuentes
-        const isDarkMode = !document.body.classList.contains('light-mode');
-        const textColor = isDarkMode ? '#ffffff' : '#333333';
-        const gridColor = isDarkMode ? '#444444' : '#dddddd';
+        // Iteramos los clientes agrupados
+        Object.values(porCliente).forEach(clienteData => {
+            html += construirClienteHTML(clienteData, clienteData.matafuegos, tipoLista);
+        });
 
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Matafuegos a Vencer',
-                    data: valores,
-                    backgroundColor: 'rgba(230, 0, 0, 0.7)', // Rojo Firebuster translúcido
-                    borderColor: 'rgba(230, 0, 0, 1)',
-                    borderWidth: 2,
-                    borderRadius: 5,
-                    hoverBackgroundColor: 'rgba(255, 51, 51, 0.9)'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        labels: {
-                            color: textColor,
-                            font: { size: 14 }
-                        }
-                    },
-                    tooltip: {
-                        backgroundColor: 'rgba(0,0,0,0.8)',
-                        titleFont: { size: 16 },
-                        bodyFont: { size: 14, weight: 'bold' },
-                        displayColors: false,
-                        callbacks: {
-                            label: function(context) {
-                                return `Total: ${context.parsed.y} equipos`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        ticks: { color: textColor },
-                        grid: { display: false }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            color: textColor,
-                            stepSize: 1 // Para que no muestre decimales
-                        },
-                        grid: { color: gridColor }
-                    }
+        const container = document.getElementById(containerId);
+        if (container) {
+            container.innerHTML = html || '<div class="text-center" style="padding:20px;color:#999;">No hay vencimientos en esta categoría.</div>';
+        }
+    }
+
+    function construirClienteHTML(cliente, listaMatafuegos, tipoLista) {
+        const filas = listaMatafuegos.map(mf => {
+            // Lógica de detalle de estado
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            let estados = [];
+            let claseEstado = 'status-ok'; // Default
+
+            // Helper para analizar fecha
+            const analizarFecha = (fechaStr, nombre) => {
+                if (!fechaStr) return;
+                const f = new Date(fechaStr);
+                // Ajuste de zona horaria simple para comparación de fechas puras
+                // (Asumimos que fechaStr viene como YYYY-MM-DD)
+                const fDate = new Date(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate());
+                const hoyDate = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+
+                const diffTime = fDate - hoyDate;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays < 0) {
+                    estados.push(`${nombre} VENCIDA`);
+                } else if (diffDays >= 0 && diffDays <= 60) {
+                    estados.push(`${nombre} Por Vencer`);
+                }
+            };
+
+            // Analizamos ambas fechas
+            // Nota: vto_carga y vto_ph vienen del serializer (fechas calculadas)
+            analizarFecha(mf.vto_carga, "Carga");
+            analizarFecha(mf.vto_ph, "PH");
+
+            // Determinamos el texto final y la clase
+            let estadoTexto = estados.join(" / ") || "OK";
+
+            if (estadoTexto.includes("VENCIDA")) {
+                claseEstado = 'status-vencido';
+            } else if (estadoTexto.includes("Por Vencer")) {
+                claseEstado = 'status-por-vencer';
+            }
+
+            // Si por alguna razón el backend lo trajo pero no detectamos nada (borde de horario),
+            // fallback al tipo de lista.
+            if (estados.length === 0) {
+                if (tipoLista === 'vencido') {
+                    estadoTexto = "VENCIDO";
+                    claseEstado = 'status-vencido';
+                } else {
+                    estadoTexto = "Por Vencer";
+                    claseEstado = 'status-por-vencer';
                 }
             }
-        });
+
+            return `
+            <tr>
+                <td>${mf.marca || '-'}</td> 
+                <td>${mf.numero_serie || '-'}</td> 
+                <td>${mf.tipo || '-'}</td>
+                <td>${formatearFecha(mf.vto_carga)}</td> 
+                <td>${formatearFecha(mf.vto_ph)}</td>
+                <td>${mf.ubicacion || '-'}</td>
+                <td><strong class="${claseEstado}">${estadoTexto}</strong></td>
+            </tr>
+            `;
+        }).join('');
+
+        return `
+        <div class="client-item">
+          <div class="client-info-bar">
+            <div class="client-info">
+              <span class="client-name">${cliente.nombre}</span>
+              <span class="client-id">(ID: ${cliente.id})</span>
+            </div>
+            <div class="client-actions">
+              <div class="client-mf-count">Cant: ${listaMatafuegos.length}</div>
+              <div class="client-arrow"><i class="fas fa-chevron-down flecha-cliente"></i></div>
+            </div>
+          </div>
+          <div class="client-matafuegos-details hidden">
+            <table class="subtabla">
+              <thead>
+                <tr><th>Marca</th><th>Número</th><th>Tipo</th><th>Vto. Carga</th><th>Vto. PH</th><th>Ubicación</th><th>Estado</th></tr>
+              </thead>
+              <tbody>${filas}</tbody>
+            </table>
+          </div>
+        </div>`;
     }
+
+
+    // ==========================================
+    // 4. INTERACTIVIDAD (Tabs y Acordeón)
+    // ==========================================
+
+    // Tabs
+    const tabs = document.querySelectorAll('.tab');
+    const panes = document.querySelectorAll('.tab-content');
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(item => item.classList.remove('active'));
+            tab.classList.add('active');
+            const targetId = tab.getAttribute('data-tab') + 'Container';
+            panes.forEach(pane => {
+                pane.id === targetId ? pane.classList.add('active') : pane.classList.remove('active');
+            });
+        });
+    });
+
+    // Acordeón (Delegación de eventos)
+    document.addEventListener('click', (e) => {
+        const infoBar = e.target.closest('.client-info-bar');
+        if (infoBar) {
+            e.preventDefault();
+            const details = infoBar.nextElementSibling; // El div .client-matafuegos-details
+            const arrow = infoBar.querySelector('.flecha-cliente');
+
+            if (details) {
+                const isHidden = details.classList.toggle('hidden');
+                if (arrow) arrow.classList.toggle('open', !isHidden);
+            }
+        }
+    });
 
 });

@@ -14,11 +14,7 @@
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <!-- QRCode.js CDN para generar código QR en la etiqueta -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="{% static 'css/etiqueta.css' %}">
 </head>
 
 <body>
@@ -61,17 +57,14 @@
     <h2>Gestión de Matafuegos</h2>
     <p>Gestiona la información de tus matafuegos</p>
 
-    <div class="top-bar" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-      <div class="search-wrapper" style="flex: 1;">
+    <div class="top-bar">
+      <div class="search-wrapper">
         <input type="text" id="search" class="buscar-cliente"
           placeholder="Buscar cliente por nombre, DNI, o Patente del matafuego...">
         <button type="button" id="btn-qr-scanner" class="btn-qr" title="Escanear Etiqueta QR" onclick="window.location.href='{% url 'qr_reader' %}'">
           <i class="fas fa-qrcode"></i>
         </button>
       </div>
-      <button type="button" id="btn-imprimir-lote" class="btn-agregar" style="background-color: #28a745; border-radius: 5px;">
-        <i class="fas fa-print"></i> Imprimir Lote
-      </button>
     </div>
 
     <div id="client-search-results">
@@ -230,9 +223,6 @@
     </div>
   </div>
   {% include 'includes/footer.html' %}
-
-  <!-- Contenedor oculto para la impresión de la Etiqueta 11x7cm -->
-  <div id="etiqueta-print-area"></div>
 
 </body>
 

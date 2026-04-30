@@ -1,48 +1,235 @@
+/* Contenedor Principal */
 .container {
-    max-width: 1000px;
-    margin: 40px auto;
-    padding: 30px;
-    background: var(--bg-card);
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    /* max-width: 1500px;*/
+    margin: 20px;
+    background: var(--bg-card); /* ✅ Variable */
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
     border: 1px solid var(--border-color);
 }
 
-.container h2 {
-    color: var(--accent-red);
-    margin-top: 0;
-    margin-bottom: 10px;
-    font-size: 28px;
-    text-align: center;
+h2 {
+    margin: 0 0 5px 0;
+    color: var(--text-main);
 }
 
-.container p {
+p {
+    margin: 0 0 20px 0;
+    color: var(--text-muted);
+}
+
+/* --- Pestañas (Tabs) --- */
+.tabs {
+    display: flex;
+    margin-bottom: 20px;
+    gap: 8px; 
+}
+
+.tab {
+    flex: 1;
+    padding: 12px 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-main);
+    font-weight: 500;
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    border: 1px solid var(--border-color);
+    border-radius: 10px; 
+    transition: all 0.2s ease;
+}
+
+.tab.active {
+    background-color: transparent; /* Fondo transparente (o usa var(--bg-card)) */
+    border: 2px solid var(--accent-red); /* Borde Rojo */
+    color: var(--accent-red); /* Texto Rojo para que combine */
+    font-weight: bold;
+}
+
+.tab:not(.active):hover {
+    background-color: var(--border-color);
+}
+
+.tab i {
+    margin-right: 8px;
+}
+
+/* Contenedores de Contenido (Paneles) */
+.tab-content {
+    display: none; /* Oculto por defecto */
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+}
+
+.tab-content.active {
+    display: block; /* Mostrar solo activo */
+}
+
+
+/* =======================================
+   ✅ ESTILOS DE ACORDEÓN (MODERNIZADOS)
+   ======================================= */
+
+/* 1. Contenedor de la lista */
+.client-list {
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+/* 2. Item de cliente (el contenedor) */
+.client-item {
+    background-color: var(--bg-secondary); /* ✅ Variable */
+    border-bottom: 1px solid var(--border-color);
+}
+.client-item:last-child {
+    border-bottom: none;
+}
+
+/* 3. Barra superior clickeable */
+.client-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.client-item:hover .client-info-bar {
+    background-color: var(--border-color); /* Un poco más claro al pasar mouse */
+}
+
+/* 4. Info del cliente */
+.client-info {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+.client-name {
+    font-size: 1.1em;
+    color: var(--text-main);
+    font-weight: 500;
+}
+.client-id {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+
+/* 5. Contenedor de Acciones */
+.client-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+/* 6. Contador */
+.client-mf-count {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.9em;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+/* 7. Flecha */
+.client-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 5px;
+}
+.flecha-cliente {
+    font-size: 16px;
+    color: var(--text-main);
+    transition: transform 0.3s;
+}
+.flecha-cliente.open {
+    transform: rotate(180deg);
+}
+
+/* 8. Contenido oculto (Subtabla) */
+.client-matafuegos-details {
+    padding: 15px;
+    background-color: var(--bg-card); /* ✅ Variable (Fondo más oscuro) */
+    border-top: 1px solid var(--border-color);
+}
+.client-matafuegos-details.hidden {
+    display: none;
+}
+
+/* 9. Estilos de la Subtabla */
+.subtabla {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--bg-secondary);
+    border-radius: 5px;
+    margin: 0;
+}
+
+.subtabla thead tr {
+    background-color: var(--bg-secondary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.subtabla th, .subtabla td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9em;
+    color: var(--text-main);
+}
+
+.subtabla th {
+    font-weight: bold;
+    color: var(--text-muted);
+}
+
+.subtabla tbody tr:hover {
+    background-color: var(--border-color);
+}
+
+/* 10. Mensaje de vacío */
+.text-center {
     text-align: center;
     color: var(--text-muted);
-    margin-bottom: 30px;
+    padding: 24px;
 }
 
-.chart-container {
-    position: relative;
-    height: 60vh;
-    width: 100%;
-    margin-top: 20px;
-    background-color: var(--bg-secondary);
-    border-radius: 10px;
-    padding: 20px;
-    box-sizing: border-box;
-    border: 1px solid var(--border-color);
-}
-
-/* Responsividad */
 @media (max-width: 768px) {
-    .container {
-        margin: 20px 10px;
-        padding: 15px;
+
+    /* 1. Pestañas grandes */
+    .tabs {
+        gap: 5px;
+    }
+    .tab {
+        padding: 10px 5px;
+        font-size: 0.9em;
+        text-align: center;
+    }
+
+    /* 2. Acordeón */
+    .client-info-bar {
+        padding: 15px 10px;
     }
     
-    .chart-container {
-        height: 50vh;
-        padding: 10px;
+    /* 3. Subtabla Vencimientos */
+    /* Ocultamos: Tipo(3), Ubicación(6) */
+    /* Dejamos: Marca, Numero, Vto Carga, Vto PH */
+    .subtabla th:nth-child(3), .subtabla td:nth-child(3),
+    .subtabla th:nth-child(6), .subtabla td:nth-child(6) {
+        display: none;
+    }
+
+    .subtabla th, .subtabla td {
+        font-size: 0.8em;
+        padding: 8px 4px;
     }
 }

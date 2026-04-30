@@ -103,23 +103,14 @@ td {
 .actions i {
     margin-right: 10px;
     cursor: pointer;
-    transition: color 0.2s;
 }
 
-.actions i.action-edit {
+.actions i.edit {
     color: #4e5fff;
 }
 
-.actions i.action-edit:hover {
-    color: #8a97ff;
-}
-
-.actions i.action-delete {
+.actions i.delete {
     color: var(--accent-red);
-}
-
-.actions i.action-delete:hover {
-    color: #ff4d4d;
 }
 
 /* --- Modal flotante --- */

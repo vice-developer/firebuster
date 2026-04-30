@@ -21,17 +21,13 @@ class ListaYCreaMatafuego(APIView):
     def post(self, request):
         serializer = MatafuegoSerializer(data=request.data)
         if serializer.is_valid():
-            mf = serializer.save(
-                creado_por=request.user,
-                modificado_por=request.user
-            )
+            mf = serializer.save()
             
             # Auditoría de Creación
             HistorialMatafuego.objects.create(
                 matafuego=mf,
                 accion=HistorialMatafuego.Acciones.CREACION,
-                detalles="Equipo registrado por primera vez.",
-                usuario=request.user
+                detalles="Equipo registrado por primera vez."
             )
             
             return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -55,7 +51,7 @@ class DetalleMatafuego(APIView):
         
         serializer = MatafuegoSerializer(matafuego, data=request.data)
         if serializer.is_valid():
-            mf = serializer.save(modificado_por=request.user)
+            mf = serializer.save()
             
             # Comparar cambios para el historial
             new_data = serializer.data
@@ -73,38 +69,7 @@ class DetalleMatafuego(APIView):
             HistorialMatafuego.objects.create(
                 matafuego=mf,
                 accion=HistorialMatafuego.Acciones.MODIFICACION,
-                detalles=detalles_cambio,
-                usuario=request.user
-            )
-            
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    def patch(self, request, pk):
-        matafuego = get_object_or_404(Matafuego, pk=pk)
-        
-        old_data = MatafuegoSerializer(matafuego).data
-        
-        # partial=True permite actualizar solo los campos enviados (ej. solo 'entregado' o 'fecha_carga')
-        serializer = MatafuegoSerializer(matafuego, data=request.data, partial=True)
-        if serializer.is_valid():
-            mf = serializer.save(modificado_por=request.user)
-            
-            new_data = serializer.data
-            cambios = []
-            for key in request.data.keys():
-                if key in ['actualizado', 'vto_carga', 'vto_ph']: 
-                    continue
-                if old_data.get(key) != new_data.get(key):
-                    cambios.append(f"[{key}] {old_data.get(key)} -> {new_data.get(key)}")
-            
-            detalles_cambio = "Actualización Rápida: \n" + "\n".join(cambios) if cambios else "Actualización sin alterar campos visibles."
-            
-            HistorialMatafuego.objects.create(
-                matafuego=mf,
-                accion=HistorialMatafuego.Acciones.MODIFICACION,
-                detalles=detalles_cambio,
-                usuario=request.user
+                detalles=detalles_cambio
             )
             
             return Response(serializer.data)
@@ -115,15 +80,13 @@ class DetalleMatafuego(APIView):
         matafuego = get_object_or_404(Matafuego, pk=pk)
         matafuego.activo = False
         matafuego.eliminado_en = timezone.now()
-        matafuego.modificado_por = request.user
         matafuego.save()
         
         # Auditoría de Eliminación
         HistorialMatafuego.objects.create(
             matafuego=matafuego,
             accion=HistorialMatafuego.Acciones.ELIMINACION,
-            detalles="Se dio de baja técnica (Borrado lógico).",
-            usuario=request.user
+            detalles="Se dio de baja técnica (Borrado lógico)."
         )
         
         return Response(status=status.HTTP_204_NO_CONTENT)

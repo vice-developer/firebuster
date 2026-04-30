@@ -57,205 +57,80 @@ body {
     /* transition: background-color 0.3s, color 0.3s;  */
 }
 
-/* --- Sidebar --- */
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 250px;
-    height: 100vh;
-    background-color: var(--bg-card);
-    color: var(--text-main);
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid var(--border-color);
-    z-index: 1000;
-    transition: width 0.3s ease, transform 0.3s ease;
-}
-
-/* Compensate main content for sidebar */
-body {
-    padding-left: 250px;
-    transition: padding-left 0.3s ease;
-}
-
-/* --- SIDEBAR COLLAPSED STATE (DESKTOP) --- */
-.sidebar.collapsed {
-    width: 80px;
-}
-
-body.sidebar-collapsed {
-    padding-left: 80px;
-}
-
-.sidebar.collapsed .logo-text,
-.sidebar.collapsed .nav-text,
-.sidebar.collapsed .user-menu-button span {
-    display: none;
-}
-
-.sidebar.collapsed .sidebar-header {
-    padding: 20px 10px;
-    justify-content: center;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.sidebar.collapsed .logo-icon {
-    margin: 0;
-}
-
-.sidebar.collapsed .desktop-toggle {
-    margin: 0;
-}
-
-.sidebar.collapsed .sidebar-nav a {
-    justify-content: center;
-    padding: 12px 0;
-}
-
-.sidebar.collapsed .sidebar-nav a i {
-    font-size: 1.4rem;
-}
-
-/* ------------------------------------------- */
-
-.sidebar-header {
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.logo-icon {
-    font-size: 1.8rem;
-    color: var(--accent-red);
-}
-
-.sidebar-header h2 {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    white-space: nowrap;
-}
-
-.desktop-toggle {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    font-size: 1.2rem;
-    cursor: pointer;
-    margin-left: auto;
-    transition: color 0.2s;
-}
-
-.desktop-toggle:hover {
+h1 {
+    margin-bottom: 20px;
+    padding-left: 20px;
     color: var(--text-main);
 }
 
-#close-sidebar {
-    display: none;
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    font-size: 1.5rem;
-    cursor: pointer;
-    margin-left: auto;
-}
-
-.sidebar-nav {
+/* --- Navbar --- */
+.nav {
+    width: calc(100% - 40px);
+    margin: 0px 20px 20px 20px;
+    padding: 10px 20px;
+    background: var(--bg-card);
+    /* Variable */
     display: flex;
-    flex-direction: column;
-    padding: 20px 10px;
-    flex: 1;
-    overflow-y: auto;
-}
-
-.sidebar-nav a {
-    display: flex;
+    justify-content: space-around;
     align-items: center;
-    gap: 15px;
-    padding: 12px 20px;
-    margin-bottom: 5px;
-    font-size: 16px;
-    color: var(--text-muted);
-    text-decoration: none;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-
-.sidebar-nav a i {
-    width: 20px;
-    text-align: center;
-    font-size: 1.2rem;
-}
-
-.sidebar-nav a:hover {
-    background-color: var(--bg-secondary);
-    color: var(--text-main);
-}
-
-.sidebar-nav a.active {
-    background-color: rgba(230, 0, 0, 0.1);
-    color: var(--accent-red);
-    font-weight: bold;
-    border-right: 4px solid var(--accent-red);
-}
-
-.sidebar-footer {
-    padding: 20px;
-    border-top: 1px solid var(--border-color);
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.theme-switch-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.theme-toggle-btn {
-    background: var(--bg-secondary);
+    border-radius: 10px;
+    box-sizing: border-box;
     border: 1px solid var(--border-color);
+}
+
+.nav a {
+    flex: 1;
+    text-align: center;
+    padding: 15px 0;
+    font-size: 18px;
     color: var(--text-main);
-    padding: 8px 15px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: background 0.2s;
-    width: 100%;
+    /* Variable */
+    background: var(--bg-secondary);
+    /* Variable */
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    margin: 0 5px;
+}
+
+.nav a.active {
+    border-color: var(--accent-red);
+}
+
+.nav a:hover {
+    background: var(--bg-body);
+    color: var(--text-main);
+}
+
+/* --- Header y Menú de Usuario --- */
+.header-container {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
+    padding: 0 20px;
 }
 
-.theme-toggle-btn:hover {
-    background: var(--border-color);
-}
-
-/* User Menu */
 .user-menu-container {
     position: relative;
-    width: 100%;
 }
 
 .user-menu-button {
-    background-color: transparent;
+    background-color: var(--bg-card);
     color: var(--text-main);
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    padding: 10px;
-    width: 100%;
+    padding: 8px 12px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    justify-content: center;
     font-size: 0.9em;
-    gap: 10px;
+}
+
+.user-menu-button i {
+    margin-right: 8px;
+    font-size: 1.2em;
+    color: var(--text-muted);
 }
 
 .user-menu-button:hover {
@@ -264,30 +139,28 @@ body.sidebar-collapsed {
 
 .user-menu-dropdown {
     position: absolute;
-    bottom: 100%; /* Sube hacia arriba porque está en el footer */
-    left: 0;
-    margin-bottom: 10px;
-    background-color: var(--bg-secondary);
+    top: 100%;
+    right: 0;
+    background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    min-width: 180px; /* Evita que se achique en modo hamburguesa */
+    width: 160px;
     z-index: 1001;
     overflow: hidden;
-    box-shadow: 0 -4px 10px rgba(0,0,0,0.3);
 }
 
 .user-menu-dropdown a {
     display: block;
     color: var(--text-main);
     text-decoration: none;
-    padding: 12px 15px;
+    padding: 10px 15px;
     font-size: 0.9em;
-    text-align: center;
 }
 
 .user-menu-dropdown a:hover {
     background-color: var(--accent-red);
     color: #fff;
+    /* Texto blanco siempre sobre rojo */
 }
 
 #logout-btn {
@@ -304,58 +177,94 @@ body.sidebar-collapsed {
     display: none;
 }
 
-/* --- Barra móvil superior --- */
-.mobile-header {
-    display: none; /* Oculta en PC */
-    align-items: center;
-    justify-content: center;
-    padding: 15px 20px;
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border-color);
-    position: sticky;
-    top: 0;
-    z-index: 900;
-}
-
-.mobile-header h1 {
-    margin: 0;
-    font-size: 1.5rem;
-    padding: 0;
-}
-
-#open-sidebar {
+/* --- BOTÓN DE TEMA (NUEVO) --- */
+.theme-toggle-btn {
     background: none;
     border: none;
-    color: var(--text-main);
-    font-size: 1.5rem;
+    color: var(--text-muted);
+    font-size: 1.2em;
     cursor: pointer;
-    position: absolute;
-    left: 20px;
+    padding: 5px 10px;
+    margin-right: 10px;
+    transition: color 0.2s;
+}
+
+.theme-toggle-btn:hover {
+    color: var(--text-main);
 }
 
 @media (max-width: 768px) {
-    body {
-        padding-left: 0; /* Restaurar en móvil */
+
+    /* 1. Header: Título y Usuario en la misma línea */
+    .header-container {
+        padding: 10px 15px;
     }
 
-    .mobile-header {
+    h1 {
+        font-size: 1.5rem;
+        /* Achicar título */
+        margin-bottom: 10px;
+    }
+
+    /* 2. Navegación: Deslizable horizontalmente (estilo Instagram) */
+    .nav {
         display: flex;
+        flex-wrap: nowrap;
+        /* No bajar a la siguiente línea */
+        overflow-x: auto;
+        /* Scroll horizontal con el dedo */
+        white-space: nowrap;
+        justify-content: flex-start;
+        padding: 10px;
+        margin: 0 10px 15px 10px;
+        width: calc(100% - 20px);
+
+        /* Ocultar barra de scroll fea */
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
     }
 
-    .sidebar {
-        transform: translateX(-100%);
+    .nav::-webkit-scrollbar {
+        display: none;
     }
 
-    .sidebar.open {
-        transform: translateX(0);
-        box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+    .nav a {
+        flex: 1;
+        /* Ocupar espacio disponible equitativamente */
+        padding: 12px 10px;
+        font-size: 16px;
+        /* Texto más legible */
+        margin: 0 5px;
+        text-align: center;
+        white-space: nowrap;
     }
 
-    #close-sidebar {
-        display: block;
+    /* 3. Botón de usuario compacto */
+    .user-menu-button span {
+        display: none;
+        /* Ocultar "Hola, Juan" en móvil */
     }
 
-    /* Ocultar footer normal en móvil */
+    .user-menu-button {
+        padding: 8px;
+    }
+
+    .user-menu-button i {
+        margin: 0;
+        font-size: 1.4em;
+    }
+
+    #user-menu-dropdown a[href="/usuarios/crear/"],
+    #user-menu-dropdown a[href="/usuarios/modificar/"] {
+        display: none;
+        /* Ocultar opciones de admin en el móvil para limpiar UI */
+    }
+
+    .hide-on-mobile {
+        display: none !important;
+    }
+
+    /* 4. Ocultar footer en móvil */
     .main-footer {
         display: none !important;
     }
