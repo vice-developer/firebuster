@@ -173,3 +173,13 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-csrftoken",
     "x-requested-with",
 ]
+
+# ✅ 5. CONFIGURAR CORREO (SMTP GMAIL)
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+# TODO: Reemplaza estas dos líneas con tus datos reales
+EMAIL_HOST_USER = 'firebuster.info@gmail.com'
+EMAIL_HOST_PASSWORD = 'vjjsomxightlkgjs'
+DEFAULT_FROM_EMAIL = f'Firebuster <{EMAIL_HOST_USER}>'
