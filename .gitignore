@@ -37,3 +37,6 @@ db.sqlite3
 # esto es para las migraciones que nosotros hagamos
 # ========================================
 **/migrations/
+
+whatsapp-api/.wwebjs_auth/
+whatsapp-api/.wwebjs_cache/
