@@ -75,6 +75,8 @@ body {
 
 /* Compensate main content for sidebar */
 body {
+    padding-top: 10px;
+    /* Da respiro en la parte superior a todas las páginas */
     padding-left: 250px;
     transition: padding-left 0.3s ease;
 }
@@ -264,16 +266,18 @@ body.sidebar-collapsed {
 
 .user-menu-dropdown {
     position: absolute;
-    bottom: 100%; /* Sube hacia arriba porque está en el footer */
+    bottom: 100%;
+    /* Sube hacia arriba porque está en el footer */
     left: 0;
     margin-bottom: 10px;
     background-color: var(--bg-secondary);
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    min-width: 180px; /* Evita que se achique en modo hamburguesa */
+    min-width: 180px;
+    /* Evita que se achique en modo hamburguesa */
     z-index: 1001;
     overflow: hidden;
-    box-shadow: 0 -4px 10px rgba(0,0,0,0.3);
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.3);
 }
 
 .user-menu-dropdown a {
@@ -306,7 +310,8 @@ body.sidebar-collapsed {
 
 /* --- Barra móvil superior --- */
 .mobile-header {
-    display: none; /* Oculta en PC */
+    display: none;
+    /* Oculta en PC */
     align-items: center;
     justify-content: center;
     padding: 15px 20px;
@@ -335,7 +340,14 @@ body.sidebar-collapsed {
 
 @media (max-width: 768px) {
     body {
-        padding-left: 0; /* Restaurar en móvil */
+        padding-top: 0;
+        /* Restaurar en móvil porque hay una barra sticky superior */
+        padding-left: 0;
+        /* Restaurar en móvil */
+    }
+
+    .hide-on-mobile {
+        display: none !important;
     }
 
     .mobile-header {
@@ -348,11 +360,15 @@ body.sidebar-collapsed {
 
     .sidebar.open {
         transform: translateX(0);
-        box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+        box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
     }
 
     #close-sidebar {
         display: block;
+    }
+
+    .desktop-toggle {
+        display: none; /* Oculta la hamburguesa extra dentro del menú en celulares */
     }
 
     /* Ocultar footer normal en móvil */

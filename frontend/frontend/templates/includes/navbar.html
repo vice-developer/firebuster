@@ -35,13 +35,13 @@
         <a href="{% url 'matafuegos' %}" class="{% if active_page == 'matafuegos' %}active{% endif %}">
             <i class="fas fa-fire-extinguisher"></i> <span class="nav-text">Matafuegos</span>
         </a>
-        <a href="{% url 'vencimientos' %}" class="{% if active_page == 'vencimientos' %}active{% endif %}">
+        <a href="{% url 'vencimientos' %}" class="hide-on-mobile {% if active_page == 'vencimientos' %}active{% endif %}">
             <i class="fas fa-calendar-alt"></i> <span class="nav-text">Vencimientos</span>
         </a>
-        <a href="{% url 'comunicaciones' %}" class="{% if active_page == 'comunicaciones' %}active{% endif %}">
+        <a href="{% url 'comunicaciones' %}" class="hide-on-mobile {% if active_page == 'comunicaciones' %}active{% endif %}">
             <i class="fas fa-envelope"></i> <span class="nav-text">Comunicaciones</span>
         </a>
-        <a href="{% url 'cuenta_corriente' %}" class="{% if active_page == 'cuenta_corriente' %}active{% endif %}">
+        <a href="{% url 'cuenta_corriente' %}" class="hide-on-mobile {% if active_page == 'cuenta_corriente' %}active{% endif %}">
             <i class="fas fa-wallet"></i> <span class="nav-text">Cuenta Corriente</span>
         </a>
     </div>

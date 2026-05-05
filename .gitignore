@@ -40,3 +40,4 @@ db.sqlite3
 
 whatsapp-api/.wwebjs_auth/
 whatsapp-api/.wwebjs_cache/
+whatsapp-api/node_modules/
