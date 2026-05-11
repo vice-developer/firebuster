@@ -21,10 +21,11 @@
     <div class="sidebar-header">
         <i class="fas fa-fire-extinguisher logo-icon"></i>
         <h2 class="logo-text">FIREBUSTER</h2>
-        <button id="desktop-toggle" class="desktop-toggle" title="Contraer/Expandir Menú"><i class="fas fa-bars"></i></button>
+        <button id="desktop-toggle" class="desktop-toggle" title="Contraer/Expandir Menú"><i
+                class="fas fa-bars"></i></button>
         <button id="close-sidebar" class="mobile-toggle"><i class="fas fa-times"></i></button>
     </div>
-    
+
     <div class="sidebar-nav">
         <a href="{% url 'dashboard' %}" class="{% if active_page == 'dashboard' %}active{% endif %}">
             <i class="fas fa-chart-line"></i> <span class="nav-text">Inicio</span>
@@ -35,13 +36,16 @@
         <a href="{% url 'matafuegos' %}" class="{% if active_page == 'matafuegos' %}active{% endif %}">
             <i class="fas fa-fire-extinguisher"></i> <span class="nav-text">Matafuegos</span>
         </a>
-        <a href="{% url 'vencimientos' %}" class="hide-on-mobile {% if active_page == 'vencimientos' %}active{% endif %}">
+        <a href="{% url 'vencimientos' %}"
+            class="hide-on-mobile {% if active_page == 'vencimientos' %}active{% endif %}">
             <i class="fas fa-calendar-alt"></i> <span class="nav-text">Vencimientos</span>
         </a>
-        <a href="{% url 'comunicaciones' %}" class="hide-on-mobile {% if active_page == 'comunicaciones' %}active{% endif %}">
+        <a href="{% url 'comunicaciones' %}"
+            class="hide-on-mobile {% if active_page == 'comunicaciones' %}active{% endif %}">
             <i class="fas fa-envelope"></i> <span class="nav-text">Comunicaciones</span>
         </a>
-        <a href="{% url 'cuenta_corriente' %}" class="hide-on-mobile {% if active_page == 'cuenta_corriente' %}active{% endif %}">
+        <a href="{% url 'cuenta_corriente' %}"
+            class="hide-on-mobile {% if active_page == 'cuenta_corriente' %}active{% endif %}">
             <i class="fas fa-wallet"></i> <span class="nav-text">Cuenta Corriente</span>
         </a>
     </div>
@@ -49,7 +53,7 @@
     <div class="sidebar-footer">
         <div class="theme-switch-wrapper">
             <button id="theme-toggle" class="theme-toggle-btn" title="Cambiar modo Claro/Oscuro">
-                <i class="fas fa-sun"></i> <span class="nav-text">Modo Tema</span>
+                <i class="fas fa-sun"></i> <span class="nav-text">Modo Claro</span>
             </button>
         </div>
         <div class="user-menu-container">

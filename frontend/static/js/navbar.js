@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     const body = document.body;
     const themeIcon = themeBtn ? themeBtn.querySelector('i') : null;
+    const themeText = themeBtn ? themeBtn.querySelector('.nav-text') : null;
 
     // A. Verificar preferencia guardada al cargar la página
     const currentTheme = localStorage.getItem('theme');
@@ -49,6 +50,9 @@ document.addEventListener('DOMContentLoaded', () => {
             themeIcon.classList.remove('fa-sun');
             themeIcon.classList.add('fa-moon'); // Cambiar a luna si es modo claro
         }
+        if (themeText) themeText.textContent = "Modo Oscuro";
+    } else {
+        if (themeText) themeText.textContent = "Modo Claro";
     }
 
     // B. Botón de cambio de tema (Click)
@@ -60,9 +64,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (body.classList.contains('light-mode')) {
                 localStorage.setItem('theme', 'light');
                 if (themeIcon) themeIcon.classList.replace('fa-sun', 'fa-moon');
+                if (themeText) themeText.textContent = "Modo Oscuro";
             } else {
                 localStorage.setItem('theme', 'dark');
                 if (themeIcon) themeIcon.classList.replace('fa-moon', 'fa-sun');
+                if (themeText) themeText.textContent = "Modo Claro";
             }
         });
     }

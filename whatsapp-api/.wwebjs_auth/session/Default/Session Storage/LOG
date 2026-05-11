@@ -1,3 +1,4 @@
-2026/05/04-18:48:30.805 2278 Reusing MANIFEST c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Session Storage/MANIFEST-000001
-2026/05/04-18:48:30.806 2278 Recovering log #3
-2026/05/04-18:48:30.809 2278 Reusing old log c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Session Storage/000003.log 
+2026/05/08-19:28:23.766 39d0 Creating DB c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Session Storage since it was missing.
+2026/05/08-19:28:23.828 39d0 Reusing MANIFEST c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Session Storage/MANIFEST-000001
+2026/05/08-19:28:23.852 39d0 Recovering log #3
+2026/05/08-19:28:23.859 39d0 Reusing old log c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Session Storage/000003.log 

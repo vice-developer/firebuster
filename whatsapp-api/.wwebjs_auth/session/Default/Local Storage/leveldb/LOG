@@ -1,3 +1,5 @@
-2026/05/04-18:48:30.384 2278 Reusing MANIFEST c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Local Storage\leveldb/MANIFEST-000001
-2026/05/04-18:48:30.392 2278 Recovering log #4
-2026/05/04-18:48:30.395 2278 Reusing old log c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Local Storage\leveldb/000004.log 
+2026/05/08-19:28:23.766 2160 Creating DB c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Local Storage\leveldb since it was missing.
+2026/05/08-19:28:23.825 2160 Reusing MANIFEST c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Local Storage\leveldb/MANIFEST-000001
+2026/05/08-19:28:23.841 2160 Recovering log #4
+2026/05/08-19:28:23.856 2160 Reusing old log c:\Users\sjd01\OneDrive\Escritorio\FIREBUSTER_code\firebuster\whatsapp-api\.wwebjs_auth\session\Default\Local Storage\leveldb/000004.log 
+2026/05/08-19:28:23.860 2160 Delete type=2 #5
