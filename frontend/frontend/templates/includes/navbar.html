@@ -40,6 +40,10 @@
             class="hide-on-mobile {% if active_page == 'vencimientos' %}active{% endif %}">
             <i class="fas fa-calendar-alt"></i> <span class="nav-text">Vencimientos</span>
         </a>
+        <a href="{% url 'etiquetas' %}"
+            class="hide-on-mobile {% if active_page == 'etiquetas' %}active{% endif %}">
+            <i class="fa-solid fa-address-card"></i> <span class="nav-text">Etiquetas</span>
+        </a>
         <a href="{% url 'comunicaciones' %}"
             class="hide-on-mobile {% if active_page == 'comunicaciones' %}active{% endif %}">
             <i class="fas fa-envelope"></i> <span class="nav-text">Comunicaciones</span>
