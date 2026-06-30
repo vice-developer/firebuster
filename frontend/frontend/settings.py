@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'vencimientos',
     'cuenta_corriente',
     'comunicaciones',
+    'etiquetas',
 ]
 
 MIDDLEWARE = [

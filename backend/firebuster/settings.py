@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'clientes',
     "corsheaders",
     'comunicaciones',
+    'etiquetas',
 ]
 
 MIDDLEWARE = [

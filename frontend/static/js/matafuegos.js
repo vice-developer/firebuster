@@ -7,6 +7,45 @@ document.addEventListener("DOMContentLoaded", function () {
         window.location.href = "/login/";
         return;
     }
+
+    // --- NUEVO: LÓGICA BOTÓN IMPRIMIR ETIQUETAS ---
+    const btnImprimir = document.getElementById('btn-imprimir-etiquetas');
+    if (btnImprimir) {
+        console.log("✅ Botón de Imprimir detectado correctamente en el DOM.");
+        btnImprimir.addEventListener('click', (e) => {
+            e.preventDefault(); // Evitamos cualquier recarga rara de la página
+            console.log("🛎️ Click en el botón imprimir detectado.");
+
+            // Recolectar IDs de todos los checkboxes que estén tildados en cualquier acordeón
+            const checkboxesSeleccionados = document.querySelectorAll('.check-imprimir:checked');
+            console.log(`🔎 Se encontraron ${checkboxesSeleccionados.length} checkboxes tildados.`);
+
+            const seleccionados = Array.from(checkboxesSeleccionados).map(cb => cb.value);
+
+            if (seleccionados.length === 0) {
+                alert('Por favor, seleccioná al menos un matafuego de la lista para imprimir su etiqueta.');
+                return;
+            }
+
+            // Armar URL con los IDs y abrir el PDF (Apunta al puerto 8000)
+            const queryString = seleccionados.map(id => `ids=${id}`).join('&');
+            const pdfUrl = `http://127.0.0.1:8000/api/etiquetas/generar-pdf/?${queryString}`;
+            
+            console.log("🔗 Abriendo URL del PDF: ", pdfUrl);
+            
+            // Intentar abrir la pestaña
+            const nuevaPestana = window.open(pdfUrl, '_blank');
+            
+            // Si el navegador bloquea el popup, se lo avisamos al usuario
+            if (!nuevaPestana || nuevaPestana.closed || typeof nuevaPestana.closed == 'undefined') { 
+                alert("⚠️ Tu navegador bloqueó la pestaña emergente. Por favor, habilitá los pop-ups para esta página.");
+            }
+        });
+    } else {
+        console.error("❌ ATENCIÓN: No se encontró el botón con ID 'btn-imprimir-etiquetas' en el HTML.");
+    }
+    // ----------------------------------------------
+
     function formatearFecha(fecha) {
         if (!fecha || fecha === '---') return '---';
         const parts = fecha.split('-');
@@ -17,6 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         return fecha;
     }
+
     function poblarAnios() {
         const currentYear = new Date().getFullYear();
         const selectAnioCarga = document.getElementById('anio_carga');
@@ -169,10 +209,13 @@ document.addEventListener("DOMContentLoaded", function () {
             if (clientMatafuegos.length > 0) {
                 // Construir filas
                 const rows = clientMatafuegos.map(mf => {
-                    const mfId = mf.id_matafuego;
-                    // Formatear fechas a DD/MM/YYYY si es necesario, o dejar YYYY-MM-DD
+                    const mfId = mf.id_matafuego || mf.id; // Soporta tanto id como id_matafuego
                     return `
                         <tr data-matafuego-id="${mfId}">
+                            <!-- NUEVO: Columna del Checkbox individual (sin estilos en línea para heredar CSS global) -->
+                            <td style="text-align: center;" onclick="event.stopPropagation();">
+                                <input type="checkbox" class="check-imprimir" value="${mfId}">
+                            </td>
                             <td>${mf.marca || '-'}</td> 
                             <td>${mf.numero_serie || '-'}</td> 
                             <td>${mf.tipo || '-'}</td>
@@ -195,6 +238,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     <table class="subtabla">
                         <thead>
                             <tr>
+                                <!-- Espacio vacío para alinear los checkboxes -->
+                                <th style="width: 40px;"></th>
                                 <th>Marca</th><th>Número</th><th>Tipo</th><th>Kilos</th><th>Año Fab.</th>
                                 <th>Fecha Carga</th><th>Vto. Carga</th><th>Fecha PH</th><th>Vto. PH</th>
                                 <th>Ubicación</th><th>Acciones</th>
@@ -242,8 +287,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const clienteDropdown = modal.querySelector("#cliente");
             if (clienteDropdown) {
-                // ✅ Llenamos el dropdown si está vacío (o solo tiene la opción por defecto)
-                // Esto es crucial porque el HTML ya no trae la lista.
                 if (clienteDropdown.options.length <= 1) {
                     clienteDropdown.innerHTML = '<option value="">Seleccione un cliente...</option>'; // Limpiar
                     allClientes.forEach(c => {
@@ -254,11 +297,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     });
                 }
 
-                // Seleccionamos el cliente correcto
                 clienteDropdown.value = clienteId;
-
-                // (Opcional) Deshabilitamos el dropdown para que no lo cambien por error
-                // ya que estamos agregando a UN cliente específico.
                 clienteDropdown.disabled = false;
             }
 
@@ -291,16 +330,6 @@ document.addEventListener("DOMContentLoaded", function () {
             if (details && arrow) {
                 const isHidden = details.classList.toggle('hidden');
                 arrow.classList.toggle('open', !isHidden);
-
-                // Cerrar otros (opcional)
-                /*
-                document.querySelectorAll('.client-result-item').forEach(item => {
-                    if (item !== clientItem) {
-                        item.querySelector('.client-matafuegos-details')?.classList.add('hidden');
-                        item.querySelector('.flecha-cliente')?.classList.remove('open');
-                    }
-                });
-                */
             }
         }
     });
@@ -331,8 +360,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 data.prestamo = prestamoCheck.checked;
             }
 
-            // ✅ CORRECCIÓN AQUÍ: Recuperar el ID del cliente si el select está disabled
-            // (Porque los inputs disabled no se incluyen en FormData automáticamente)
             const selectCliente = form.querySelector("#cliente");
             if (selectCliente && selectCliente.disabled) {
                 data.cliente = selectCliente.value;
@@ -423,7 +450,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function handleEditMatafuego(matafuegoId) {
-        const mf = allMatafuegos.find(m => m.id_matafuego == matafuegoId);
+        // Soporta buscar tanto por mf.id como por mf.id_matafuego dependiendo de tu API
+        const mf = allMatafuegos.find(m => m.id_matafuego == matafuegoId || m.id == matafuegoId);
         if (!mf) { alert("Error: Datos no encontrados."); return; }
 
         if (!form || !modalTitle) return;

@@ -57,14 +57,20 @@
     <h2>Gestión de Matafuegos</h2>
     <p>Gestiona la información de tus matafuegos</p>
 
-    <div class="top-bar">
-      <div class="search-wrapper">
+    <!-- Agregamos flexbox al top-bar para que el botón conviva bien con la barra de búsqueda -->
+    <div class="top-bar" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+      <div class="search-wrapper" style="flex: 1;">
         <input type="text" id="search" class="buscar-cliente"
           placeholder="Buscar cliente por nombre, DNI, o Patente del matafuego...">
         <button type="button" id="btn-qr-scanner" class="btn-qr" title="Escanear QR (Próximamente)">
           <i class="fas fa-qrcode"></i>
         </button>
       </div>
+      
+      <!-- NUEVO BOTÓN DE IMPRIMIR ETIQUETAS -->
+      <button id="btn-imprimir-etiquetas" class="btn-imprimir" style="background-color: #fa0000; color: white; padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; font-size: 14px;">
+        <i class="fas fa-print"></i> Imprimir etiquetas
+      </button>
     </div>
 
     <div id="client-search-results">
