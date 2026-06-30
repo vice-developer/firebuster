@@ -45,10 +45,11 @@
     <a href="{% url 'dashboard' %}" class="{% if active_page == 'dashboard' %}active{% endif %}">Inicio</a>
     <a href="{% url 'clientes' %}" class="{% if active_page == 'clientes' %}active{% endif %}">Clientes</a>
     <a href="{% url 'matafuegos' %}" class="{% if active_page == 'matafuegos' %}active{% endif %}">Matafuegos</a>
-    <a href="{% url 'vencimientos' %}"
-        class="{% if active_page == 'vencimientos' %}active{% endif %} hide-on-mobile">Vencimientos</a>
-    <a href="{% url 'comunicaciones' %}"
-        class="{% if active_page == 'comunicaciones' %}active{% endif %} hide-on-mobile">Comunicaciones</a>
-    <a href="{% url 'cuenta_corriente' %}"
-        class="{% if active_page == 'cuenta_corriente' %}active{% endif %} hide-on-mobile">Cuenta Corriente</a>
+    <a href="{% url 'vencimientos' %}" class="{% if active_page == 'vencimientos' %}active{% endif %} hide-on-mobile">Vencimientos</a>
+    
+    <!-- ENLACE A ETIQUETAS (Oculto por defecto, el JS lo muestra si sos ADMIN) -->
+    <a href="{% url 'etiquetas' %}" id="menu-etiquetas" class="{% if active_page == 'etiquetas' %}active{% endif %} hide-on-mobile">Configurar Etiquetas</a>
+    
+    <a href="{% url 'comunicaciones' %}" class="{% if active_page == 'comunicaciones' %}active{% endif %} hide-on-mobile">Comunicaciones</a>
+    <a href="{% url 'cuenta_corriente' %}" class="{% if active_page == 'cuenta_corriente' %}active{% endif %} hide-on-mobile">Cuenta Corriente</a>
 </div>

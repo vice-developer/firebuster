@@ -22,4 +22,5 @@ urlpatterns = [
     path('vencimientos/', include('vencimientos.urls')),
     path('comunicaciones/', include('comunicaciones.urls')),
     path('favicon.ico', RedirectView.as_view(url='/static/images/logo.png', permanent=True)),
+    path('etiquetas/', include('etiquetas.urls')),
 ]

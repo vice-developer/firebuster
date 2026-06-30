@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ✅ NUEVAS REFERENCIAS
     const crearUsuarioBtn = document.getElementById('crear-usuario-btn');
     const themeBtn = document.getElementById('theme-toggle');
+    const menuEtiquetas = document.getElementById('menu-etiquetas'); // <-- REFERENCIA A ETIQUETAS
 
     // ==========================================
     // 🌗 1. LÓGICA MODO CLARO / OSCURO (NUEVO)
@@ -52,9 +53,19 @@ document.addEventListener('DOMContentLoaded', () => {
             // Actualiza el botón con el nombre
             userMenuBtn.querySelector('span').textContent = `Hola, ${usuarioData.nombre}`;
             
-            // ✅ LÓGICA DE ROLES: Mostrar botón solo si es ADMIN
-            if (usuarioData.rol === 'ADMIN' && crearUsuarioBtn) {
-                crearUsuarioBtn.classList.remove('hidden');
+            // ✅ LÓGICA DE ROLES: Mostrar botones solo si es ADMIN
+            if (usuarioData.rol === 'ADMIN') {
+                // Muestra botón crear usuario
+                if (crearUsuarioBtn) {
+                    crearUsuarioBtn.classList.remove('hidden');
+                    crearUsuarioBtn.style.display = 'block';
+                }
+                
+                // Muestra pestaña de configuración de etiquetas
+                if (menuEtiquetas) {
+                    menuEtiquetas.classList.remove('hidden');
+                    menuEtiquetas.style.display = 'block';
+                }
             }
             
         } else {

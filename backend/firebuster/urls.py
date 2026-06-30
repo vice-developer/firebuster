@@ -34,4 +34,8 @@ urlpatterns = [
     
     # --- DASHBOARD / PORTADA ---
     path('api/portada/', include('portada.urls')),
+
+    # --- ETIQUETAS ---
+    # El JS llama a: /api/etiquetas/generar-pdf/?ids=...
+    path('api/etiquetas/', include('etiquetas.urls')),
 ]
