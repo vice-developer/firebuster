@@ -17,15 +17,45 @@
 
 <script src="{% static 'js/navbar.js' %}" defer></script>
 
-<div class="header-container">
-    <h1>FIREBUSTER</h1>
+<div class="sidebar" id="main-sidebar">
+    <div class="sidebar-header">
+        <i class="fas fa-fire-extinguisher logo-icon"></i>
+        <h2 class="logo-text">FIREBUSTER</h2>
+        <button id="desktop-toggle" class="desktop-toggle" title="Contraer/Expandir Menú"><i
+                class="fas fa-bars"></i></button>
+        <button id="close-sidebar" class="mobile-toggle"><i class="fas fa-times"></i></button>
+    </div>
 
-    <div style="display: flex; align-items: center; gap: 15px;">
+    <div class="sidebar-nav">
+        <a href="{% url 'dashboard' %}" class="{% if active_page == 'dashboard' %}active{% endif %}">
+            <i class="fas fa-chart-line"></i> <span class="nav-text">Inicio</span>
+        </a>
+        <a href="{% url 'clientes' %}" class="{% if active_page == 'clientes' %}active{% endif %}">
+            <i class="fas fa-users"></i> <span class="nav-text">Clientes</span>
+        </a>
+        <a href="{% url 'matafuegos' %}" class="{% if active_page == 'matafuegos' %}active{% endif %}">
+            <i class="fas fa-fire-extinguisher"></i> <span class="nav-text">Matafuegos</span>
+        </a>
+        <a href="{% url 'vencimientos' %}"
+            class="hide-on-mobile {% if active_page == 'vencimientos' %}active{% endif %}">
+            <i class="fas fa-calendar-alt"></i> <span class="nav-text">Vencimientos</span>
+        </a>
+        <a href="{% url 'comunicaciones' %}"
+            class="hide-on-mobile {% if active_page == 'comunicaciones' %}active{% endif %}">
+            <i class="fas fa-envelope"></i> <span class="nav-text">Comunicaciones</span>
+        </a>
+        <a href="{% url 'cuenta_corriente' %}"
+            class="hide-on-mobile {% if active_page == 'cuenta_corriente' %}active{% endif %}">
+            <i class="fas fa-wallet"></i> <span class="nav-text">Cuenta Corriente</span>
+        </a>
+    </div>
 
-        <button id="theme-toggle" class="theme-toggle-btn" title="Cambiar modo Claro/Oscuro">
-            <i class="fas fa-sun"></i>
-        </button>
-
+    <div class="sidebar-footer">
+        <div class="theme-switch-wrapper">
+            <button id="theme-toggle" class="theme-toggle-btn" title="Cambiar modo Claro/Oscuro">
+                <i class="fas fa-sun"></i> <span class="nav-text">Modo Claro</span>
+            </button>
+        </div>
         <div class="user-menu-container">
             <button id="user-menu-btn" class="user-menu-button">
                 <i class="fas fa-user-circle"></i> <span>Cargando...</span>
@@ -37,19 +67,11 @@
                 <a href="#" id="logout-btn">Cerrar Sesión</a>
             </div>
         </div>
-
     </div>
 </div>
 
-<div class="nav">
-    <a href="{% url 'dashboard' %}" class="{% if active_page == 'dashboard' %}active{% endif %}">Inicio</a>
-    <a href="{% url 'clientes' %}" class="{% if active_page == 'clientes' %}active{% endif %}">Clientes</a>
-    <a href="{% url 'matafuegos' %}" class="{% if active_page == 'matafuegos' %}active{% endif %}">Matafuegos</a>
-    <a href="{% url 'vencimientos' %}" class="{% if active_page == 'vencimientos' %}active{% endif %} hide-on-mobile">Vencimientos</a>
-    
-    <!-- ENLACE A ETIQUETAS (Oculto por defecto, el JS lo muestra si sos ADMIN) -->
-    <a href="{% url 'etiquetas' %}" id="menu-etiquetas" class="{% if active_page == 'etiquetas' %}active{% endif %} hide-on-mobile">Configurar Etiquetas</a>
-    
-    <a href="{% url 'comunicaciones' %}" class="{% if active_page == 'comunicaciones' %}active{% endif %} hide-on-mobile">Comunicaciones</a>
-    <a href="{% url 'cuenta_corriente' %}" class="{% if active_page == 'cuenta_corriente' %}active{% endif %} hide-on-mobile">Cuenta Corriente</a>
+<!-- Barra superior solo visible en móviles -->
+<div class="mobile-header">
+    <button id="open-sidebar" class="mobile-toggle"><i class="fas fa-bars"></i></button>
+    <h1>FIREBUSTER</h1>
 </div>

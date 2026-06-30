@@ -2,6 +2,7 @@ from django.db import models
 from django.db.models import Q
 from datetime import date, timedelta
 from clientes.models import Cliente
+from usuarios.models import Usuario
 
 class MatafuegoQuerySet(models.QuerySet):
     def vencidos(self):
@@ -68,6 +69,7 @@ class Matafuego(models.Model):
     observaciones = models.TextField(blank=True, default="")
     
     prestamo = models.BooleanField(default=False)
+    entregado = models.BooleanField(default=False)
     
     class EstadoPago(models.TextChoices):
         PAGADO = 'PAGADO', 'Pagado'
@@ -81,6 +83,10 @@ class Matafuego(models.Model):
 
     creado = models.DateTimeField(auto_now_add=True)
     actualizado = models.DateTimeField(auto_now=True)
+    
+    # Auditoría
+    creado_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True, related_name="matafuegos_creados")
+    modificado_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True, related_name="matafuegos_modificados")
     
     # Borrado lógico
     activo = models.BooleanField(default=True, db_index=True)
@@ -110,8 +116,8 @@ class HistorialMatafuego(models.Model):
     # Campo para guardar un resumen de los cambios (ej. "Kilos pasó de 5 a 10")
     detalles = models.TextField(blank=True, default="")
     
-    # Opcional: Podríamos vincularlo al Usuario que hizo el cambio, 
-    # pero como el request en views a veces es anónimo o complejo, lo dejaremos como registro del evento.
+    # Relación con el usuario que realizó la acción
+    usuario = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True, related_name="acciones_matafuegos")
     
     class Meta:
         ordering = ['-fecha_hora']

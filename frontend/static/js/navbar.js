@@ -8,13 +8,39 @@ document.addEventListener('DOMContentLoaded', () => {
     // ✅ NUEVAS REFERENCIAS
     const crearUsuarioBtn = document.getElementById('crear-usuario-btn');
     const themeBtn = document.getElementById('theme-toggle');
-    const menuEtiquetas = document.getElementById('menu-etiquetas'); // <-- REFERENCIA A ETIQUETAS
+    
+    // Referencias para Sidebar Móvil
+    const openSidebarBtn = document.getElementById('open-sidebar');
+    const closeSidebarBtn = document.getElementById('close-sidebar');
+    const mainSidebar = document.getElementById('main-sidebar');
+    const desktopToggleBtn = document.getElementById('desktop-toggle');
+
+    // ==========================================
+    // 🌗 0. LÓGICA DE COLAPSO DESKTOP (NUEVO)
+    // ==========================================
+    if (desktopToggleBtn && mainSidebar) {
+        // Restaurar preferencia
+        if (localStorage.getItem('sidebar_collapsed') === 'true') {
+            mainSidebar.classList.add('collapsed');
+            document.body.classList.add('sidebar-collapsed');
+        }
+
+        desktopToggleBtn.addEventListener('click', () => {
+            mainSidebar.classList.toggle('collapsed');
+            document.body.classList.toggle('sidebar-collapsed');
+            
+            // Guardar preferencia
+            const isCollapsed = mainSidebar.classList.contains('collapsed');
+            localStorage.setItem('sidebar_collapsed', isCollapsed ? 'true' : 'false');
+        });
+    }
 
     // ==========================================
     // 🌗 1. LÓGICA MODO CLARO / OSCURO (NUEVO)
     // ==========================================
     const body = document.body;
     const themeIcon = themeBtn ? themeBtn.querySelector('i') : null;
+    const themeText = themeBtn ? themeBtn.querySelector('.nav-text') : null;
 
     // A. Verificar preferencia guardada al cargar la página
     const currentTheme = localStorage.getItem('theme');
@@ -24,6 +50,9 @@ document.addEventListener('DOMContentLoaded', () => {
             themeIcon.classList.remove('fa-sun');
             themeIcon.classList.add('fa-moon'); // Cambiar a luna si es modo claro
         }
+        if (themeText) themeText.textContent = "Modo Oscuro";
+    } else {
+        if (themeText) themeText.textContent = "Modo Claro";
     }
 
     // B. Botón de cambio de tema (Click)
@@ -35,9 +64,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (body.classList.contains('light-mode')) {
                 localStorage.setItem('theme', 'light');
                 if (themeIcon) themeIcon.classList.replace('fa-sun', 'fa-moon');
+                if (themeText) themeText.textContent = "Modo Oscuro";
             } else {
                 localStorage.setItem('theme', 'dark');
                 if (themeIcon) themeIcon.classList.replace('fa-moon', 'fa-sun');
+                if (themeText) themeText.textContent = "Modo Claro";
             }
         });
     }
@@ -112,4 +143,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    // ==========================================
+    // 4. LÓGICA DE SIDEBAR MÓVIL (NUEVO)
+    // ==========================================
+    if (openSidebarBtn && mainSidebar) {
+        openSidebarBtn.addEventListener('click', () => {
+            mainSidebar.classList.add('open');
+        });
+    }
+
+    if (closeSidebarBtn && mainSidebar) {
+        closeSidebarBtn.addEventListener('click', () => {
+            mainSidebar.classList.remove('open');
+        });
+    }
 });

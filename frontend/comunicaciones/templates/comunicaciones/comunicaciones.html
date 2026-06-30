@@ -37,19 +37,13 @@
 
         <div id="whatsapp-content" class="tab-pane active">
       <form id="form-whatsapp" method="POST">
-        <div class="form-section">
-          <div class="form-group">
-            <label for="plantilla-select-wa">Plantilla de recordatorio</label>
-            <select id="plantilla-select-wa">
-              <option value="">Seleccionar plantilla</option>
-              <option value="resumen">Resumen de Vencimientos</option>
-              <option value="carga">Recordatorio de vencimiento de carga</option>
-              <option value="hidraulica">Recordatorio de vencimiento de Prueba hidraulica</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="mensaje-textarea-wa">Mensaje</label>
-            <textarea id="mensaje-textarea-wa" rows="6" placeholder="Escribi tu mensaje aqui"></textarea>
+        <div class="form-section" style="background-color: var(--bg-secondary); padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent-red); margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 10px; color: var(--text-main);">
+            <i class="fas fa-robot" style="font-size: 24px; color: var(--accent-red);"></i>
+            <div>
+              <h4 style="margin: 0 0 5px 0;">Modo Inteligente Activado</h4>
+              <p style="margin: 0; font-size: 14px; color: var(--text-muted);">El sistema redactará automáticamente un mensaje personalizado para cada cliente basándose en sus vencimientos (Carga o PH).</p>
+            </div>
           </div>
         </div>
 
@@ -83,23 +77,13 @@
 
         <div id="email-content" class="tab-pane">
       <form id="form-email" method="POST">
-        <div class="form-section">
-          <div class="form-group">
-            <label for="plantilla-select-email">Plantilla de recordatorio</label>
-            <select id="plantilla-select-email">
-              <option value="">Seleccionar plantilla</option>
-              <option value="resumen">Resumen de Vencimientos</option>
-              <option value="carga">Recordatorio de vencimiento de carga</option>
-              <option value="hidraulica">Recordatorio de vencimiento de Prueba hidraulica</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="asunto-input-email">Asunto</label>
-            <input type="text" id="asunto-input-email" placeholder="Escribí el asunto del email">
-          </div>
-          <div class="form-group">
-            <label for="mensaje-textarea-email">Mensaje</label>
-            <textarea id="mensaje-textarea-email" rows="6" placeholder="Escribi tu mensaje aqui"></textarea>
+        <div class="form-section" style="background-color: var(--bg-secondary); padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent-red); margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 10px; color: var(--text-main);">
+            <i class="fas fa-robot" style="font-size: 24px; color: var(--accent-red);"></i>
+            <div>
+              <h4 style="margin: 0 0 5px 0;">Modo Inteligente Activado</h4>
+              <p style="margin: 0; font-size: 14px; color: var(--text-muted);">El sistema redactará automáticamente un correo electrónico personalizado con el asunto "Resumen de Vencimientos" para cada cliente.</p>
+            </div>
           </div>
         </div>
         

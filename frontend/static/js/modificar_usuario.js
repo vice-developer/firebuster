@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Cargar datos actuales del usuario
-    fetch('http://127.0.0.1:8000/api/usuarios/me/', {
+    fetch('http://' + window.location.hostname + ':8000'/api/usuarios/me/', {
         method: 'GET',
         headers: {
             'Authorization': `Bearer ${token}`
@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
             payload.password = password;
         }
 
-        fetch('http://127.0.0.1:8000/api/usuarios/me/modificar/', {
+        fetch('http://' + window.location.hostname + ':8000'/api/usuarios/me/modificar/', {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',

@@ -483,6 +483,52 @@
     color: #ff4d4d;
 }
 
+/* --- Tooltip Personalizado para Observaciones --- */
+.obs-tooltip-container {
+    position: relative;
+    display: inline-block;
+    cursor: help;
+}
+
+.obs-tooltip-text {
+    visibility: hidden;
+    width: 250px;
+    background-color: #333333; /* Fondo oscuro sólido constante */
+    color: #ffffff; /* Texto siempre blanco para máxima legibilidad */
+    text-align: center;
+    border-radius: 8px;
+    padding: 12px;
+    position: absolute;
+    z-index: 1000;
+    bottom: 125%; /* Arriba del ícono */
+    left: 50%;
+    margin-left: -125px; /* Centrado absoluto */
+    opacity: 0;
+    transition: opacity 0.1s; /* Aparece súper rápido */
+    font-size: 14px; /* Letras más grandes */
+    font-weight: normal;
+    border: 1px solid var(--accent-red);
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.5);
+    word-wrap: break-word; /* Rompe el texto largo */
+}
+
+/* Flechita del globo hacia abajo */
+.obs-tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: var(--accent-red) transparent transparent transparent;
+}
+
+.obs-tooltip-container:hover .obs-tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
 @media (max-width: 768px) {
 
     /* 1. Tarjetas: Grid 2x2 compacto y textos más chicos */

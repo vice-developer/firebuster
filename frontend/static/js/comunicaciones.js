@@ -15,8 +15,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
         try {
             const headers = { 'Authorization': `Bearer ${token}` };
             const [resClientes, resMatafuegos] = await Promise.all([
-                fetch("http://127.0.0.1:8000/api/clientes/", { headers }),
-                fetch("http://127.0.0.1:8000/api/matafuegos/", { headers })
+                fetch("http://" + window.location.hostname + ":8000/api/clientes/", { headers }),
+                fetch("http://" + window.location.hostname + ":8000/api/matafuegos/", { headers })
             ]);
 
             if (resClientes.status === 401 || resMatafuegos.status === 401) {
@@ -84,10 +84,12 @@ document.addEventListener('DOMContentLoaded', (event) => {
 
         matafuegos.forEach(mf => {
             let prob = null, tipo = '', clase = '';
+            let isCV = false, isCPV = false, isPhV = false, isPhPV = false;
+            
             if (mf.vto_carga) {
                 const diff = (new Date(mf.vto_carga) - hoy) / 86400000;
-                if (diff < 0) { prob = 'Vencido'; tipo = 'Carga'; clase = 'status-vencido'; cV = true; }
-                else if (diff <= 30) { prob = 'Por Vencer'; tipo = 'Carga'; clase = 'status-por-vencer'; cPV = true; }
+                if (diff < 0) { prob = 'Vencido'; tipo = 'Carga'; clase = 'status-vencido'; cV = true; isCV = true; }
+                else if (diff <= 30) { prob = 'Por Vencer'; tipo = 'Carga'; clase = 'status-por-vencer'; cPV = true; isCPV = true; }
             }
             if (mf.vto_ph) {
                 const diff = (new Date(mf.vto_ph) - hoy) / 86400000;
@@ -96,18 +98,28 @@ document.addEventListener('DOMContentLoaded', (event) => {
                     tipo = tipo ? tipo + ' / PH' : 'PH';
                     clase = 'status-vencido';
                     phV = true;
+                    isPhV = true;
                 }
                 else if (diff <= 30) {
                     if (!prob || prob === 'Por Vencer') { // Solo si no es Vencido ya
                         prob = 'Por Vencer'; tipo = tipo ? tipo + ' / PH' : 'PH'; clase = 'status-por-vencer';
                     }
                     phPV = true;
+                    isPhPV = true;
                 }
             }
 
             if (prob) {
                 if (clase.includes('status-vencido')) vC++; else pvC++;
-                lista.push({ ...mf, estado_texto: `${tipo} ${prob}`, clase_estado: clase });
+                
+                // Generar un data-status individual para esta fila específica
+                let rowDataStatusArr = [];
+                if (isCV) rowDataStatusArr.push('carga-vencido');
+                if (isCPV) rowDataStatusArr.push('carga-por-vencer');
+                if (isPhV) rowDataStatusArr.push('ph-vencido');
+                if (isPhPV) rowDataStatusArr.push('ph-por-vencer');
+
+                lista.push({ ...mf, estado_texto: `${tipo} ${prob}`, clase_estado: clase, dt_status: rowDataStatusArr.join(' ') });
             }
         });
 
@@ -122,7 +134,7 @@ document.addEventListener('DOMContentLoaded', (event) => {
     // ✅ MODIFICADO: Acepta 'tipo' para mostrar el dato correcto
     function construirHTMLCliente(cliente, info, tipo) {
         const filas = info.lista.map(mf => `
-            <tr data-estado="${mf.estado_texto}">
+            <tr data-estado="${mf.estado_texto}" data-status="${mf.dt_status}">
                 <td>${mf.marca || '-'}</td><td>${mf.numero_serie || '-'}</td><td>${mf.tipo || '-'}</td>
                 <td>${formatearFecha(mf.vto_carga)}</td><td>${formatearFecha(mf.vto_ph)}</td><td>${mf.ubicacion || '-'}</td>
                 <td><strong class="${mf.clase_estado}">${mf.estado_texto}</strong></td>
@@ -209,10 +221,27 @@ document.addEventListener('DOMContentLoaded', (event) => {
                 const val = this.value;
                 const pane = this.closest('.tab-pane');
                 const items = pane.querySelectorAll('.client-item');
+                
                 items.forEach(item => {
                     const status = item.getAttribute('data-status');
-                    const match = (val === 'todos' || status.includes(val));
-                    item.style.display = match ? 'block' : 'none';
+                    const matchClient = (val === 'todos' || status.includes(val));
+                    
+                    if (!matchClient) {
+                        item.style.display = 'none';
+                    } else {
+                        // Filtrar específicamente cada fila del matafuego
+                        let visibleRows = 0;
+                        const rows = item.querySelectorAll('.subtabla tbody tr');
+                        rows.forEach(row => {
+                            const rowStatus = row.getAttribute('data-status') || "";
+                            const matchRow = (val === 'todos' || rowStatus.includes(val));
+                            row.style.display = matchRow ? '' : 'none';
+                            if (matchRow) visibleRows++;
+                        });
+                        
+                        // Si el cliente hizo match en el general, pero se quedó sin filas compatibles (raro, pero como seguro final), se oculta
+                        item.style.display = visibleRows > 0 ? 'block' : 'none';
+                    }
                 });
                 this.closest('.filter-popup').style.display = 'none';
             });
@@ -236,58 +265,20 @@ document.addEventListener('DOMContentLoaded', (event) => {
         }
     });
 
-    // =========================================================
-    // LOGICA DE ENVÍO Y PLANTILLAS
-    // =========================================================
-    const templates = {
-        "carga": "Estimado [CLIENTE], le recordamos que la carga de su matafuegos está por vencer...",
-        "hidraulica": "Estimado [CLIENTE], le informamos que la prueba hidráulica...",
-        "": ""
-    };
-
-    // --- WhatsApp Logic ---
-    const selectWA = document.getElementById('plantilla-select-wa');
-    const textWA = document.getElementById('mensaje-textarea-wa');
-    if (selectWA) {
-        selectWA.addEventListener('change', function () {
-            if (this.value === 'resumen') {
-                textWA.value = " SE GENERARÁ UN RESUMEN AUTOMÁTICO AL ENVIAR ";
-                textWA.disabled = true;
-            } else {
-                textWA.disabled = false;
-                textWA.value = templates[this.value] || ""; // Usa las plantillas simples
-            }
-        });
-    }
-
-    // --- Email Logic ---
-    const selectEmail = document.getElementById('plantilla-select-email');
-    const textEmail = document.getElementById('mensaje-textarea-email');
-    const subjEmail = document.getElementById('asunto-input-email');
-    if (selectEmail) {
-        selectEmail.addEventListener('change', function () {
-            if (this.value === 'resumen') {
-                textEmail.value = " SE GENERARÁ UN RESUMEN AUTOMÁTICO AL ENVIAR ";
-                textEmail.disabled = true;
-                subjEmail.value = "Resumen de Vencimientos";
-            } else {
-                textEmail.disabled = false;
-                textEmail.value = templates[this.value] || "";
-                if (this.value === 'carga') subjEmail.value = "Vencimiento de Carga";
-                if (this.value === 'hidraulica') subjEmail.value = "Vencimiento de PH";
-            }
-        });
-    }
+    // Se eliminó la lógica manual de plantillas porque ahora siempre es Inteligente.
 
     function generarResumenDesdeHTML(clientItem) {
         let c = { cV: 0, cPV: 0, phV: 0, phPV: 0 };
         const filas = clientItem.querySelectorAll('.subtabla tbody tr');
         filas.forEach(row => {
-            const estadoTexto = row.getAttribute('data-estado') || "";
-            if (estadoTexto.includes('Carga Vencido')) c.cV++;
-            if (estadoTexto.includes('Carga Por Vencer')) c.cPV++;
-            if (estadoTexto.includes('PH Vencido')) c.phV++;
-            if (estadoTexto.includes('PH Por Vencer')) c.phPV++;
+            // ✅ IGNORAR FILTROS OCULTOS EN EL MENSAJE!!
+            if (row.style.display === 'none') return; 
+            
+            const dtStatus = row.getAttribute('data-status') || "";
+            if (dtStatus.includes('carga-vencido')) c.cV++;
+            if (dtStatus.includes('carga-por-vencer')) c.cPV++;
+            if (dtStatus.includes('ph-vencido')) c.phV++;
+            if (dtStatus.includes('ph-por-vencer')) c.phPV++;
         });
 
         let líneas = [];
@@ -305,81 +296,50 @@ document.addEventListener('DOMContentLoaded', (event) => {
     if (formWA) {
         formWA.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const plantilla = selectWA.value;
-            const msgBase = textWA.value;
 
             const checked = formWA.querySelectorAll('.client-item input:checked');
             if (checked.length === 0) return alert("Selecciona destinatarios.");
-            if (!plantilla && !msgBase) return alert("Selecciona plantilla o escribe mensaje.");
 
             const btnSubmit = formWA.querySelector('button[type="submit"]');
             btnSubmit.disabled = true;
-            btnSubmit.textContent = "Enviando...";
+            btnSubmit.textContent = "Generando y Enviando...";
 
             try {
-                // Si es resumen o tiene placeholder, enviamos uno por uno
-                if (plantilla === 'resumen' || msgBase.includes('[CLIENTE]')) {
-                    let enviados = 0;
-                    let errores = 0;
+                let enviados = 0;
+                let errores = 0;
 
-                    for (const cb of checked) {
-                        const item = cb.closest('.client-item');
-                        const nombre = item.querySelector('.client-name').textContent.trim();
-                        const clienteId = cb.value;
+                for (const cb of checked) {
+                    const item = cb.closest('.client-item');
+                    const nombre = item.querySelector('.client-name').textContent.trim();
+                    const clienteId = cb.value;
 
-                        let mensajeFinal = "";
-                        if (plantilla === 'resumen') {
-                            const detalle = generarResumenDesdeHTML(item);
-                            mensajeFinal = `Estimado ${nombre},\n${detalle}\n\nSaludos,\n*Firebuster*.`;
-                        } else {
-                            mensajeFinal = msgBase.replace('[CLIENTE]', nombre);
-                        }
+                    const detalle = generarResumenDesdeHTML(item);
+                    const mensajeFinal = `Estimado ${nombre},\n\n${detalle}\n\nSaludos,\n*Firebuster*.`;
 
-                        const res = await fetch("http://127.0.0.1:8000/api/comunicaciones/", {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                "Authorization": `Bearer ${token}`
-                            },
-                            body: JSON.stringify({
-                                cliente: clienteId,
-                                canal: 'whatsapp',
-                                asunto: 'Aviso Firebuster',
-                                mensaje: mensajeFinal
-                            })
-                        });
-
-                        if (res.ok) enviados++;
-                        else errores++;
-                    }
-                    alert(`Proceso finalizado.\nEnviados: ${enviados}\nErrores: ${errores}`);
-
-                } else {
-                    // Envío Masivo Genérico
-                    const ids = Array.from(checked).map(cb => parseInt(cb.value));
-
-                    const res = await fetch("http://127.0.0.1:8000/api/comunicaciones/enviar-masivo/", {
+                    const res = await fetch("http://" + window.location.hostname + ":8000/api/comunicaciones/", {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
                             "Authorization": `Bearer ${token}`
                         },
                         body: JSON.stringify({
-                            clientes_ids: ids,
+                            cliente: clienteId,
                             canal: 'whatsapp',
-                            asunto: 'Aviso Firebuster',
-                            mensaje: msgBase
+                            asunto: 'Aviso de Vencimientos',
+                            mensaje: mensajeFinal
                         })
                     });
-                    const data = await res.json();
-                    alert(`Enviados: ${data.exitosos}\nFallidos: ${data.fallidos}`);
+
+                    if (res.ok) enviados++;
+                    else errores++;
                 }
+                alert(`Proceso finalizado.\n✔️ Enviados: ${enviados}\n❌ Errores: ${errores}`);
             } catch (error) {
                 console.error(error);
                 alert("Error de conexión.");
             } finally {
                 btnSubmit.disabled = false;
-                btnSubmit.textContent = "Enviar";
+                btnSubmit.textContent = "Enviar Informe Inteligente";
             }
         });
     }
@@ -390,82 +350,49 @@ document.addEventListener('DOMContentLoaded', (event) => {
         formEmail.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            const plantilla = selectEmail.value;
-            const msgBase = textEmail.value;
-            const asuntoBase = subjEmail.value || "Aviso de Firebuster";
-
             const checked = formEmail.querySelectorAll('.client-item input:checked');
             if (checked.length === 0) return alert("Selecciona destinatarios.");
-            if (!plantilla && !msgBase) return alert("Selecciona plantilla o escribe mensaje.");
 
             const btnSubmit = formEmail.querySelector('button[type="submit"]');
             btnSubmit.disabled = true;
-            btnSubmit.textContent = "Enviando...";
+            btnSubmit.textContent = "Generando y Enviando...";
 
             try {
-                if (plantilla === 'resumen' || msgBase.includes('[CLIENTE]')) {
-                    // Envío individualizado
-                    let enviados = 0;
-                    let errores = 0;
+                let enviados = 0;
+                let errores = 0;
 
-                    for (const cb of checked) {
-                        const item = cb.closest('.client-item');
-                        const nombre = item.querySelector('.client-name').textContent.trim();
-                        const clienteId = cb.value;
+                for (const cb of checked) {
+                    const item = cb.closest('.client-item');
+                    const nombre = item.querySelector('.client-name').textContent.trim();
+                    const clienteId = cb.value;
 
-                        let mensajeFinal = "";
-                        if (plantilla === 'resumen') {
-                            const detalle = generarResumenDesdeHTML(item);
-                            mensajeFinal = `Estimado ${nombre},\n\n${detalle}\n\nSaludos,\nFirebuster.`;
-                        } else {
-                            mensajeFinal = msgBase.replace('[CLIENTE]', nombre);
-                        }
+                    const detalle = generarResumenDesdeHTML(item);
+                    const mensajeFinal = `Estimado ${nombre},\n\n${detalle}\n\nSaludos,\nFirebuster.`;
 
-                        const res = await fetch("http://127.0.0.1:8000/api/comunicaciones/", {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                "Authorization": `Bearer ${token}`
-                            },
-                            body: JSON.stringify({
-                                cliente: clienteId,
-                                canal: 'email',
-                                asunto: asuntoBase,
-                                mensaje: mensajeFinal
-                            })
-                        });
-
-                        if (res.ok) enviados++;
-                        else errores++;
-                    }
-                    alert(`Proceso finalizado.\nEnviados: ${enviados}\nErrores: ${errores}`);
-
-                } else {
-                    // Envío Masivo Genérico
-                    const ids = Array.from(checked).map(cb => parseInt(cb.value));
-
-                    const res = await fetch("http://127.0.0.1:8000/api/comunicaciones/enviar-masivo/", {
+                    const res = await fetch("http://" + window.location.hostname + ":8000/api/comunicaciones/", {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
                             "Authorization": `Bearer ${token}`
                         },
                         body: JSON.stringify({
-                            clientes_ids: ids,
+                            cliente: clienteId,
                             canal: 'email',
-                            asunto: asuntoBase,
-                            mensaje: msgBase
+                            asunto: "Resumen de Vencimientos - Firebuster",
+                            mensaje: mensajeFinal
                         })
                     });
-                    const data = await res.json();
-                    alert(`Enviados: ${data.exitosos}\nFallidos: ${data.fallidos}`);
+
+                    if (res.ok) enviados++;
+                    else errores++;
                 }
+                alert(`Proceso finalizado.\n✔️ Enviados: ${enviados}\n❌ Errores: ${errores}`);
             } catch (error) {
                 console.error(error);
                 alert("Error de conexión.");
             } finally {
                 btnSubmit.disabled = false;
-                btnSubmit.textContent = "Enviar";
+                btnSubmit.textContent = "Enviar Informe Inteligente";
             }
         });
     }

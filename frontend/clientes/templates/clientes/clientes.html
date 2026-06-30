@@ -1,119 +1,124 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>firebuster - Clientes</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
-  <link rel="stylesheet" href="{% static 'css/clientes.css' %}">
-  <script src="{% static 'js/clientes.js' %}" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>firebuster - Clientes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/clientes.css' %}">
+    <script src="{% static 'js/clientes.js' %}" defer></script>
 </head>
+
 <body>
 
-{% include 'includes/navbar.html' with active_page='clientes' %}
+    {% include 'includes/navbar.html' with active_page='clientes' %}
 
-<head>
-    <link rel="icon" href="data:,">
-    
-</head>
+    <head>
+        <link rel="icon" href="data:,">
 
-<div class="card">
-    <h2>Total clientes</h2>
-    <p id="total-clientes">{{ total_clientes }}</p>
-    <span>Registrados en el sistema</span>
-</div>
+    </head>
 
-<div class="table-container">
-    <h3>Gestión clientes</h3>
-    <span>Administra información de tus clientes</span>
-
-    <div class="search-bar">
-        <input type="text" placeholder="Buscar cliente..." id="search">
-        <button id="nuevo-cliente-btn">+ Nuevo cliente</button>
+    <div class="card">
+        <h2>Total clientes</h2>
+        <p id="total-clientes">{{ total_clientes }}</p>
+        <span>Registrados en el sistema</span>
     </div>
 
-    <table id="clientes-table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Cliente</th>
-                <th>DNI/CUIT/CUIL</th>
-                <th>Localidad</th>
-                <th>Teléfono</th>
-                <th>Email</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for cliente in clientes %}
-            <tr>
-                <td>{{ cliente.id }}</td>
-                <td>{{ cliente.nombre }} {{ cliente.apellido }}</td>
-                <td>{{ cliente.dni|default:"---" }}</td>
-                <td>{{ cliente.direccion|default:"---" }}</td>
-                <td>{{ cliente.telefono|default:"---" }}</td>
-                <td>{{ cliente.email|default:"---" }}</td>
-                <td class="actions">
-                    <i class="edit">✏️</i>
-                    <i class="delete">🗑️</i>
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="7">No hay clientes registrados.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+    <div class="table-container">
+        <h3>Gestión clientes</h3>
+        <span>Administra información de tus clientes</span>
 
-<!-- ✅ Modal para nuevo cliente -->
-<div id="nuevo-cliente-modal" class="modal hidden">
-    <div class="form-card">
-        <h2>Nuevo Cliente</h2>
-        <p>Completa los datos para agregar un nuevo cliente</p>
+        <div class="search-bar">
+            <input type="text" placeholder="Buscar cliente..." id="search">
+            <button id="nuevo-cliente-btn">+ Nuevo cliente</button>
+        </div>
 
-        <form id="nuevo-cliente-form">
-            
-            <div class="form-group-inline">
-                <div class="form-group">
-                    <label for="nombre">Nombre</label> 
-                    <input type="text" id="nombre" name="nombre" required>
-                </div>
-                <div class="form-group">
-                    <label for="apellido">Apellido</label> 
-                    <input type="text" id="apellido" name="apellido">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="dni">CUIL/CUIT/DNI</label>
-                <input type="text" id="dni" name="dni" placeholder="20-12345678-9">
-            </div>
-
-            <div class="form-group">
-                <label for="direccion">Localidad/Dirección</label>
-                <input type="text" id="direccion" name="direccion">
-            </div>
-
-            <div class="form-group">
-                <label for="telefono">Teléfono</label>
-                <input type="text" id="telefono" name="telefono">
-            </div>
-
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email">
-            </div>
-
-            <div class="form-buttons">
-                <button type="button" id="cancel-btn">Cancelar</button>
-                <button type="submit" id="submit-btn">Aceptar</button>
-            </div>
-        </form>
+        <table id="clientes-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>DNI/CUIT/CUIL</th>
+                    <th>Localidad</th>
+                    <th>Teléfono</th>
+                    <th>Email</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes %}
+                <tr>
+                    <td>{{ cliente.id }}</td>
+                    <td>{{ cliente.nombre }} {{ cliente.apellido }}</td>
+                    <td>{{ cliente.dni|default:"---" }}</td>
+                    <td>{{ cliente.direccion|default:"---" }}</td>
+                    <td>{{ cliente.telefono|default:"---" }}</td>
+                    <td>{{ cliente.email|default:"---" }}</td>
+                    <td class="actions">
+                        <i class="edit">✏️</i>
+                        <i class="delete">🗑️</i>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No hay clientes registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-</div>
+
+    <!-- ✅ Modal para nuevo cliente -->
+    <div id="nuevo-cliente-modal" class="modal hidden">
+        <div class="form-card">
+            <h2>Nuevo Cliente</h2>
+            <p>Completa los datos para agregar un nuevo cliente</p>
+
+            <form id="nuevo-cliente-form">
+
+                <div class="form-group-inline">
+                    <div class="form-group">
+                        <label for="nombre">Nombre <span style="color: red;">*</span></label>
+                        <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="apellido">Apellido</label>
+                        <input type="text" id="apellido" name="apellido">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="dni">CUIL/CUIT/DNI</label>
+                    <input type="text" id="dni" name="dni" placeholder="20-12345678-9">
+                </div>
+
+                <div class="form-group">
+                    <label for="direccion">Localidad/Dirección</label>
+                    <input type="text" id="direccion" name="direccion">
+                </div>
+
+                <div class="form-group">
+                    <label for="telefono">Teléfono</label>
+                    <input type="text" id="telefono" name="telefono">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email">
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" id="cancel-btn">Cancelar</button>
+                    <button type="submit" id="submit-btn">Aceptar</button>
+                </div>
+            </form>
+        </div>
+    </div>
     {% include 'includes/footer.html' %}
 
 </body>
+
 </html>

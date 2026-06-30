@@ -4,40 +4,87 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
+from django.core.mail import EmailMultiAlternatives
+from django.utils.html import strip_tags
+
 class EmailService:
     @staticmethod
     def enviar(destinatario, asunto, mensaje):
         """
-        Envía un correo electrónico usando la configuración SMTP de Django.
+        Envía un correo electrónico usando la configuración SMTP de Django con formato HTML profesional.
         """
         try:
-            send_mail(
+            # Creamos un diseño HTML corporativo para Firebuster
+            html_content = f"""
+            <html>
+                <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px;">
+                    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <div style="background-color: #e53935; color: white; padding: 20px; text-align: center;">
+                            <h2 style="margin: 0; font-size: 24px;">🔥 FIREBUSTER</h2>
+                        </div>
+                        <div style="padding: 30px; color: #333333; line-height: 1.6; font-size: 16px;">
+                            <p>{mensaje.replace(chr(10), '<br>')}</p>
+                        </div>
+                        <div style="background-color: #f9f9f9; padding: 15px; text-align: center; color: #888888; font-size: 12px; border-top: 1px solid #eeeeee;">
+                            <p>Este es un mensaje automático de tu taller de confianza.</p>
+                            <p>Av. San Martín 1234, CABA - Tel: 0800-FUEGO</p>
+                        </div>
+                    </div>
+                </body>
+            </html>
+            """
+            
+            # Django requiere una versión de texto plano por si el gestor de correo no soporta HTML
+            text_content = strip_tags(html_content)
+            
+            msg = EmailMultiAlternatives(
                 subject=asunto,
-                message=mensaje,
+                body=text_content,
                 from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[destinatario],
-                fail_silently=False,
+                to=[destinatario]
             )
+            msg.attach_alternative(html_content, "text/html")
+            msg.send(fail_silently=False)
+            
             return True, "Enviado correctamente"
         except Exception as e:
             logger.error(f"Error enviando email a {destinatario}: {str(e)}")
             return False, str(e)
 
+import requests
+
 class WhatsAppService:
     @staticmethod
     def enviar(numero, mensaje):
         """
-        Envía un mensaje de WhatsApp.
-        Por ahora es un placeholder que simula el envío.
-        Aquí se integraría Twilio o Meta Cloud API.
+        Envía un mensaje de WhatsApp comunicándose con el microservicio local de Node.js.
         """
         try:
-            # TODO: Integrar API real (Twilio/Meta)
-            # Simulación de envío exitoso
-            logger.info(f"SIMULACIÓN WHATSAPP a {numero}: {mensaje}")
-            return True, "Simulación: Enviado correctamente"
+            url = "http://localhost:3000/send"
+            data = {"phone": numero, "message": mensaje}
+            
+            # Timeout corto de 5 segundos para no colgar Django si Node está apagado
+            response = requests.post(url, json=data, timeout=5)
+            
+            if response.status_code == 200:
+                logger.info(f"WHATSAPP ENVIADO a {numero}: {mensaje}")
+                return True, "Enviado correctamente (Node API)"
+            else:
+                error_data = response.json()
+                error_msg = error_data.get('error', 'Error desconocido en Node API')
+                logger.error(f"Error Node API enviando WhatsApp a {numero}: {error_msg}")
+                return False, f"Error del servidor WhatsApp: {error_msg}"
+                
+        except requests.exceptions.ConnectionError:
+            error_msg = "El microservicio de WhatsApp (Node.js) no está en ejecución."
+            logger.error(f"Error de conexión: {error_msg}")
+            return False, error_msg
+        except requests.exceptions.Timeout:
+            error_msg = "El microservicio de WhatsApp tardó demasiado en responder."
+            logger.error(error_msg)
+            return False, error_msg
         except Exception as e:
-            logger.error(f"Error enviando WhatsApp a {numero}: {str(e)}")
+            logger.error(f"Error inesperado enviando WhatsApp a {numero}: {str(e)}")
             return False, str(e)
 
 # =========================================================

@@ -7,6 +7,9 @@ def matafuegos(request):
         "active_page": "matafuegos",
         "matafuegos": [], 
         "clientes": [],
-        "stats": {'total': 0, 'vigentes': 0, 'por_vencer': 0, 'vencidos': 0}
     }
     return render(request, "matafuegos/matafuegos.html", context)
+
+def qr_reader(request):
+    # Pasamos active_page='matafuegos' para que el navbar lo resalte
+    return render(request, "matafuegos/qr_reader.html", {"active_page": "matafuegos"})

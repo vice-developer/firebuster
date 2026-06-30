@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function cargarMovimientos() {
         try {
             // Asegúrate de que esta URL coincida con tu backend/urls.py
-            const response = await fetch("http://127.0.0.1:8000/api/cuenta_corriente/", {
+            const response = await fetch("http://" + window.location.hostname + ":8000/api/cuenta_corriente/", {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${token}` // 🔐
@@ -273,10 +273,10 @@ document.addEventListener("DOMContentLoaded", () => {
         data.monto = parseFloat(data.monto);
 
         const editId = form.dataset.editId;
-        let url = "http://127.0.0.1:8000/api/cuenta_corriente/";
+        let url = "http://" + window.location.hostname + ":8000/api/cuenta_corriente/";
         let method = "POST";
         if (editId) {
-            url = `http://127.0.0.1:8000/api/cuenta_corriente/${editId}/`;
+            url = `http://${window.location.hostname}:8000/api/cuenta_corriente/${editId}/`;
             method = "PUT";
             data.tipo = tipoSelect.value;
         }
@@ -317,7 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!confirm(`¿Estás seguro de que deseas eliminar la transacción ID ${id}?`)) return;
 
             try {
-                const response = await fetch(`http://127.0.0.1:8000/api/cuenta_corriente/${id}/`, {
+                const response = await fetch(`http://${window.location.hostname}:8000/api/cuenta_corriente/${id}/`, {
                     method: "DELETE",
                     headers: { 'Authorization': `Bearer ${token}` } // 🔐
                 });

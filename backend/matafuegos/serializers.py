@@ -22,13 +22,15 @@ class MatafuegoSerializer(serializers.ModelSerializer):
             'marca', 'numero_serie', 'fecha_fabricacion',
             'kilos', 'tipo', 'fecha_carga', 'vto_carga',
             'fecha_ph', 'vto_ph', 'ubicacion', 'observaciones',
-            'prestamo', 'estado_pago',
+            'prestamo', 'entregado', 'estado_pago',
             'creado', 'actualizado', 'activo'
         ]
         read_only_fields = [
             'id_matafuego', 'cliente_nombre', 'vto_carga', 
             'vto_ph', 'creado', 'actualizado', 'activo'
         ]
+        # Deshabilitamos los validadores automáticos para evitar el bug de DRF con unique_together y NULL
+        validators = []
 
     def validate_numero_serie(self, value):
         if not value:
@@ -52,13 +54,27 @@ class MatafuegoSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, data):
-        marca = data.get('marca')
-        numero = data.get('numero_serie')
+        # Si es un PATCH (actualización parcial), el campo puede no venir en 'data'.
+        # En ese caso, tomamos el valor actual del objeto guardado (self.instance).
+        marca = data.get('marca', getattr(self.instance, 'marca', None))
+        numero = data.get('numero_serie', getattr(self.instance, 'numero_serie', None))
+        cliente = data.get('cliente', getattr(self.instance, 'cliente', None))
 
         if not marca and not numero:
             raise serializers.ValidationError(
                 "Debes ingresar al menos un dato identificatorio: Marca o Número de Serie."
             )
+            
+        # Validación Manual de unique_together (ignorando NULLs/vacíos)
+        if numero and str(numero).strip().lower() != 'none':
+            qs = Matafuego.objects.filter(cliente=cliente, numero_serie=numero)
+            if self.instance:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise serializers.ValidationError(
+                    {"non_field_errors": [f"Este cliente ya tiene un matafuego registrado con este número de serie. (Valor recibido: '{numero}', Tipo: {type(numero).__name__})"]}
+                )
+
         return data
 
     def get_vto_carga(self, obj):

@@ -14,7 +14,11 @@
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+  <!-- QRCode.js CDN para generar código QR en la etiqueta -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/etiqueta.css' %}">
 </head>
 
 <body>
@@ -57,19 +61,16 @@
     <h2>Gestión de Matafuegos</h2>
     <p>Gestiona la información de tus matafuegos</p>
 
-    <!-- Agregamos flexbox al top-bar para que el botón conviva bien con la barra de búsqueda -->
-    <div class="top-bar" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+    <div class="top-bar" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
       <div class="search-wrapper" style="flex: 1;">
         <input type="text" id="search" class="buscar-cliente"
           placeholder="Buscar cliente por nombre, DNI, o Patente del matafuego...">
-        <button type="button" id="btn-qr-scanner" class="btn-qr" title="Escanear QR (Próximamente)">
+        <button type="button" id="btn-qr-scanner" class="btn-qr" title="Escanear Etiqueta QR" onclick="window.location.href='{% url 'qr_reader' %}'">
           <i class="fas fa-qrcode"></i>
         </button>
       </div>
-      
-      <!-- NUEVO BOTÓN DE IMPRIMIR ETIQUETAS -->
-      <button id="btn-imprimir-etiquetas" class="btn-imprimir" style="background-color: #fa0000; color: white; padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; font-size: 14px;">
-        <i class="fas fa-print"></i> Imprimir etiquetas
+      <button type="button" id="btn-imprimir-lote" class="btn-agregar" style="background-color: #28a745; border-radius: 5px;">
+        <i class="fas fa-print"></i> Imprimir Lote
       </button>
     </div>
 
@@ -91,7 +92,7 @@
       <form id="nuevo-matafuego-form">
 
         <div class="form-group">
-          <label for="cliente">Cliente</label>
+          <label for="cliente">Cliente <span style="color: red;">*</span></label>
           <select id="cliente" name="cliente" required>
             <option value="">Seleccione un cliente...</option>
             {% for cliente in clientes %}
@@ -108,12 +109,12 @@
         </div>
 
         <div class="form-group">
-          <label for="numero_serie">Número Serie</label>
+          <label for="numero_serie">Número Serie <span style="color: red;">*</span></label>
           <input type="text" id="numero_serie" name="numero_serie">
         </div>
 
         <div class="form-group">
-          <label for="tipo">Tipo</label>
+          <label for="tipo">Tipo <span style="color: red;">*</span></label>
           <select id="tipo" name="tipo" required>
             <option value="ABC">ABC</option>
             <option value="Agua">Agua</option>
@@ -124,7 +125,7 @@
         </div>
 
         <div class="form-group">
-          <label for="kilos">Kilos</label>
+          <label for="kilos">Kilos <span style="color: red;">*</span></label>
           <select id="kilos" name="kilos" required>
             <option value="1.00">1 kg</option>
             <option value="2.50">2.5 kg</option>
@@ -195,23 +196,30 @@
           <input type="text" id="ubicacion" name="ubicacion" placeholder="Ej: Cocina, Pasillo PB">
         </div>
 
-        <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
-          <input type="checkbox" id="prestamo" name="prestamo" style="width: auto; margin-bottom: 0;">
-          <label for="prestamo" style="margin-bottom: 0;">Préstamo</label>
+        <div class="form-group">
+          <label for="observaciones">Observaciones</label>
+          <textarea id="observaciones" name="observaciones" placeholder="Añadir observaciones sobre el matafuego..."
+            rows="3"></textarea>
         </div>
 
         <div class="form-group">
-          <label for="estado_pago">Estado de Pago</label>
+          <label for="estado_pago">Estado de Pago <span style="color: red;">*</span></label>
           <select id="estado_pago" name="estado_pago" required>
             <option value="NO PAGO" selected>No Pago</option>
             <option value="PAGADO">Pagado</option>
           </select>
         </div>
 
-        <div class="form-group">
-          <label for="observaciones">Observaciones</label>
-          <textarea id="observaciones" name="observaciones" placeholder="Añadir observaciones sobre el matafuego..."
-            rows="3"></textarea>
+        <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+            <div class="form-group" style="display: flex; align-items: center; gap: 10px; flex: 1; margin-bottom: 0;">
+              <input type="checkbox" id="prestamo" name="prestamo" style="width: auto; margin-bottom: 0;">
+              <label for="prestamo" style="margin-bottom: 0;">Es Préstamo</label>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; margin-bottom: 0; background: var(--bg-secondary); padding: 5px 10px; border-radius: 5px; border-left: 3px solid #17a2b8;">
+              <input type="checkbox" id="entregado" name="entregado" style="width: auto; margin-bottom: 0;">
+              <label for="entregado" style="margin-bottom: 0; color: #17a2b8; font-weight: bold;">Equipo Entregado / Retirado</label>
+            </div>
         </div>
 
         <div class="form-buttons">
@@ -222,6 +230,9 @@
     </div>
   </div>
   {% include 'includes/footer.html' %}
+
+  <!-- Contenedor oculto para la impresión de la Etiqueta 11x7cm -->
+  <div id="etiqueta-print-area"></div>
 
 </body>
 

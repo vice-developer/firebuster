@@ -19,7 +19,10 @@ class ClientesListCreateAPIView(APIView):
     def post(self, request):
         serializer = ClienteSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save()
+            serializer.save(
+                creado_por=request.user,
+                modificado_por=request.user
+            )
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -45,7 +48,7 @@ class ClientesDetailAPIView(APIView):
         cliente = get_object_or_404(Cliente, pk=pk)
         serializer = ClienteSerializer(cliente, data=request.data)
         if serializer.is_valid():
-            serializer.save()
+            serializer.save(modificado_por=request.user)
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
