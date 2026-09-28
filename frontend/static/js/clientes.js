@@ -34,8 +34,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         tableBody.innerHTML = '<tr><td colspan="7">Cargando clientes...</td></tr>';
-        console.log("Token en localStorage:", token);
-        console.log("Header que enviaré:", `Bearer ${token}`);
         try {
             const response = await fetch("http://" + window.location.hostname + ":8000/api/clientes/", {
                 method: 'GET',
