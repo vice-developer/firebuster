@@ -47,6 +47,27 @@ p {
     font-weight: bold;
 }
 
+/* Badge en pestaña Pendientes */
+.tab-badge-pendientes {
+    background-color: var(--accent-red, #e50000);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 12px;
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    line-height: 1;
+}
+
+.tab.active .tab-badge-pendientes {
+    background-color: var(--accent-red, #e50000);
+    color: #ffffff;
+}
+
 .tab:not(.active):hover {
     background-color: var(--border-color);
 }
