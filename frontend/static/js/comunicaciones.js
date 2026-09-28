@@ -445,6 +445,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
             const res = await fetch(API_BASE + '/api/comunicaciones/pendientes/', { headers: { 'Authorization': 'Bearer ' + token } });
             if (res.status === 401) { window.location.href = '/login/'; return; }
             const pendientes = res.ok ? await res.json() : [];
+
+            // Actualizar badge con el total real de mensajes
             actualizarBadge(pendientes.length);
 
             if (pendientes.length === 0) {
@@ -452,39 +454,64 @@ document.addEventListener('DOMContentLoaded', (event) => {
                 return;
             }
 
+            // ---- Agrupar por cliente: { clienteId -> { nombre, canales: [{id, canal, asunto, mensaje}] } }
+            const grupos = {};
+            pendientes.forEach(function(p) {
+                const cid = p.cliente;
+                if (!grupos[cid]) {
+                    grupos[cid] = { nombre: p.cliente_nombre || 'Cliente #' + cid, canales: [] };
+                }
+                grupos[cid].canales.push(p);
+            });
+
             const canalIcon  = { whatsapp: 'fab fa-whatsapp', email: 'fas fa-envelope' };
             const canalLabel = { whatsapp: 'WhatsApp', email: 'Email' };
 
-            pendientesList.innerHTML = pendientes.map(function(p) {
-                return '<div class="client-item" data-id="' + p.id + '">'
+            pendientesList.innerHTML = Object.values(grupos).map(function(g) {
+                // Construir botones de envio/descartar para cada canal disponible
+                const botonesCanal = g.canales.map(function(p) {
+                    return '<span style="display:inline-flex;align-items:center;gap:6px;margin-right:8px;">'
+                        + '<i class="' + (canalIcon[p.canal] || 'fas fa-message') + '"></i>'
+                        + '<strong>' + (canalLabel[p.canal] || p.canal) + '</strong>'
+                        + '</span>';
+                }).join('');
+
+                const botonesEnviar = g.canales.map(function(p) {
+                    return '<button class="btn-enviar-pendiente btn btn-primary" data-id="' + p.id + '" style="font-size:13px;padding:6px 14px;display:inline-flex;align-items:center;gap:5px;">'
+                        + '<i class="' + (canalIcon[p.canal] || 'fas fa-message') + '"></i> Enviar ' + (canalLabel[p.canal] || p.canal)
+                        + '</button>';
+                }).join('');
+
+                const botonesDescartar = g.canales.map(function(p) {
+                    return '<button class="btn-descartar-pendiente btn btn-secondary" data-id="' + p.id + '" style="font-size:13px;padding:6px 14px;display:inline-flex;align-items:center;gap:5px;">'
+                        + '<i class="fas fa-times"></i> Descartar ' + (canalLabel[p.canal] || p.canal)
+                        + '</button>';
+                }).join('');
+
+                // Usar el mensaje del primer canal para preview (todos tienen el mismo texto)
+                const mensajePreview = g.canales[0].mensaje || '';
+                const asunto = g.canales[0].asunto || '';
+
+                return '<div class="client-item" data-cliente-id="' + Object.keys(grupos).find(function(k){ return grupos[k] === g; }) + '">'
                     + '<div class="client-info-bar">'
                     +   '<div class="client-info" style="flex:1;">'
-                    +     '<span class="client-name">' + (p.cliente_nombre || 'Cliente #' + p.cliente) + '</span>'
-                    +     '<span class="client-contact" style="margin-left:10px; color:#aaa; font-size:0.9em;">'
-                    +       '<i class="' + (canalIcon[p.canal] || 'fas fa-message') + '"></i> '
-                    +       (canalLabel[p.canal] || p.canal)
-                    +     '</span>'
+                    +     '<span class="client-name">' + g.nombre + '</span>'
+                    +     '<span class="client-contact" style="margin-left:10px;color:#aaa;font-size:0.9em;">' + botonesCanal + '</span>'
                     +   '</div>'
                     +   '<div class="client-actions">'
-                    +     '<div class="status-count status-por-vencer" title="Listo para enviar">!</div>'
+                    +     '<div class="status-count status-por-vencer" title="Mensajes listos">' + g.canales.length + '</div>'
                     +     '<div class="client-arrow"><i class="fas fa-chevron-down flecha-cliente"></i></div>'
                     +   '</div>'
                     + '</div>'
                     + '<div class="client-matafuegos-details hidden">'
-                    +   '<div style="padding:8px 0 6px; color:var(--text-muted); font-size:13px;">'
-                    +     '<i class="fas fa-tag" style="margin-right:5px;"></i><em>' + (p.asunto || '') + '</em>'
+                    +   '<div style="padding:8px 0 6px;color:var(--text-muted);font-size:13px;">'
+                    +     '<i class="fas fa-tag" style="margin-right:5px;"></i><em>' + asunto + '</em>'
                     +   '</div>'
-                    +   '<div style="white-space:pre-line; font-size:13px; color:var(--text-main); background:var(--bg-main); border-radius:6px; padding:10px 12px; margin-bottom:10px; border:1px solid var(--border-color);">'
-                    +     (p.mensaje || '')
+                    +   '<div style="white-space:pre-line;font-size:13px;color:var(--text-main);background:var(--bg-main);border-radius:6px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--border-color);">'
+                    +     mensajePreview
                     +   '</div>'
-                    +   '<div style="display:flex; gap:10px;">'
-                    +     '<button class="btn-enviar-pendiente btn btn-primary" data-id="' + p.id + '" style="font-size:13px; padding:7px 18px;">'
-                    +       '<i class="fas fa-paper-plane"></i> Enviar'
-                    +     '</button>'
-                    +     '<button class="btn-descartar-pendiente btn btn-secondary" data-id="' + p.id + '" style="font-size:13px; padding:7px 18px;">'
-                    +       '<i class="fas fa-times"></i> Descartar'
-                    +     '</button>'
-                    +   '</div>'
+                    +   '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;">' + botonesEnviar + '</div>'
+                    +   '<div style="display:flex;flex-wrap:wrap;gap:8px;">' + botonesDescartar + '</div>'
                     + '</div>'
                     + '</div>';
             }).join('');
@@ -534,9 +561,16 @@ document.addEventListener('DOMContentLoaded', (event) => {
             const res    = await fetch(url, { method: method, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } });
             const data   = await res.json().catch(function() { return {}; });
             if (res.ok) {
-                item.style.transition = 'opacity 0.25s';
-                item.style.opacity = '0';
-                setTimeout(function() { item.remove(); cargarPendientes(); }, 260);
+                // Remover solo el boton accionado; si no quedan mas canales para este cliente, fade-out el item
+                btn.remove();
+                const botonesRestantes = item.querySelectorAll('.btn-enviar-pendiente, .btn-descartar-pendiente');
+                if (botonesRestantes.length === 0) {
+                    item.style.transition = 'opacity 0.25s';
+                    item.style.opacity = '0';
+                    setTimeout(function() { item.remove(); cargarPendientes(); }, 260);
+                } else {
+                    cargarPendientes(); // Recargar para reflejar estado actualizado
+                }
             } else {
                 alert('Error: ' + (data.error || 'No se pudo completar la accion.'));
                 btn.disabled = false;
