@@ -426,7 +426,7 @@ document.addEventListener('DOMContentLoaded', (event) => {
     });
 
     // =========================================================
-    // TAB PENDIENTES - Mensajes listos para enviar
+    // TAB PENDIENTES - Matafuegos cargados listos para retirar
     // =========================================================
     const API_BASE = "http://" + window.location.hostname + ":8000";
     const pendientesList = document.getElementById('pendientes-list');
@@ -446,96 +446,123 @@ document.addEventListener('DOMContentLoaded', (event) => {
             if (res.status === 401) { window.location.href = '/login/'; return; }
             const pendientes = res.ok ? await res.json() : [];
 
-            // Actualizar badge con el total real de mensajes
-            actualizarBadge(pendientes.length);
-
             if (pendientes.length === 0) {
-                pendientesList.innerHTML = '<div class="text-center" style="padding:20px;color:#999">No hay mensajes pendientes de envío.</div>';
+                actualizarBadge(0);
+                pendientesList.innerHTML = '<div class="text-center" style="padding:25px;color:var(--text-muted);"><i class="fas fa-check-circle" style="color:#10b981;font-size:24px;margin-bottom:8px;display:block;"></i>No hay avisos de retiro pendientes. Todos los equipos cargados fueron notificados o descartados.</div>';
                 return;
             }
 
-            // ---- Agrupar por cliente: { clienteId -> { id, nombre, canales: [{id, canal, asunto, mensaje}] } }
+            // ---- Agrupar por cliente: { clienteId -> { id, nombre, avisos: { claveAviso -> { asunto, mensaje, wa, email, todosIds } } } }
             const grupos = {};
             pendientes.forEach(function(p) {
                 const cid = p.cliente;
                 if (!grupos[cid]) {
-                    grupos[cid] = { id: cid, nombre: p.cliente_nombre || 'Cliente #' + cid, canales: [] };
+                    grupos[cid] = {
+                        id: cid,
+                        nombre: p.cliente_nombre || 'Cliente #' + cid,
+                        avisos: {}
+                    };
                 }
-                grupos[cid].canales.push(p);
+                const claveAviso = p.mensaje || ('msg_' + p.id);
+                if (!grupos[cid].avisos[claveAviso]) {
+                    grupos[cid].avisos[claveAviso] = {
+                        asunto: p.asunto || '🧯 Su Matafuego está listo para retirar — Firebuster',
+                        mensaje: p.mensaje || '',
+                        wa: null,
+                        email: null,
+                        todosIds: []
+                    };
+                }
+                grupos[cid].avisos[claveAviso].todosIds.push(p.id);
+                if (p.canal === 'whatsapp') {
+                    grupos[cid].avisos[claveAviso].wa = p;
+                } else if (p.canal === 'email') {
+                    grupos[cid].avisos[claveAviso].email = p;
+                }
             });
 
-            const canalIcon  = { whatsapp: 'fab fa-whatsapp', email: 'fas fa-envelope' };
-            const canalLabel = { whatsapp: 'WhatsApp', email: 'Email' };
+            // Contar total de avisos de equipos listos (para el badge)
+            let totalAvisos = 0;
+            Object.values(grupos).forEach(function(g) {
+                totalAvisos += Object.keys(g.avisos).length;
+            });
+            actualizarBadge(totalAvisos);
 
             pendientesList.innerHTML = Object.values(grupos).map(function(g) {
-                // Resumen de canales únicos para el cliente
-                const canalesUnicos = [...new Set(g.canales.map(function(p) { return p.canal; }))];
-                const canalBadges = canalesUnicos.map(function(c) {
-                    const cant = g.canales.filter(function(p) { return p.canal === c; }).length;
-                    return '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:10px;font-size:0.85em;color:var(--text-muted);">'
-                        + '<i class="' + (canalIcon[c] || 'fas fa-message') + '"></i> '
-                        + (canalLabel[c] || c) + (cant > 1 ? ' (' + cant + ')' : '')
-                        + '</span>';
-                }).join('');
+                const listaAvisos = Object.values(g.avisos);
 
-                // Agrupar canales por mensaje (un bloque por cada notificación/matafuego)
-                const notificaciones = {};
-                g.canales.forEach(function(p) {
-                    const key = p.mensaje || ('msg_' + p.id);
-                    if (!notificaciones[key]) {
-                        notificaciones[key] = { asunto: p.asunto || '', mensaje: p.mensaje || '', items: [] };
+                // Indicadores de canales disponibles en la barra superior
+                const tieneWa = listaAvisos.some(function(a) { return a.wa !== null; });
+                const tieneEmail = listaAvisos.some(function(a) { return a.email !== null; });
+
+                let canalBadges = '';
+                if (tieneWa) canalBadges += '<span class="badge-canal-wa"><i class="fab fa-whatsapp"></i> WhatsApp</span>';
+                if (tieneEmail) canalBadges += '<span class="badge-canal-mail"><i class="fas fa-envelope"></i> Email</span>';
+
+                const avisosHtml = listaAvisos.map(function(aviso, idx) {
+                    const idsDescartarStr = aviso.todosIds.join(',');
+                    const separador = idx > 0 ? '<hr style="border:0;border-top:1px dashed var(--border-color);margin:16px 0;">' : '';
+
+                    // 1 solo envio WhatsApp, 1 solo envio Mail, 1 solo descarte
+                    let botonWaHtml = '';
+                    if (aviso.wa) {
+                        botonWaHtml = '<button class="btn btn-enviar-wa" data-id="' + aviso.wa.id + '">'
+                            + '<i class="fab fa-whatsapp"></i> Enviar WhatsApp'
+                            + '</button>';
+                    } else {
+                        botonWaHtml = '<span class="badge-enviado"><i class="fas fa-check"></i> WhatsApp enviado</span>';
                     }
-                    notificaciones[key].items.push(p);
-                });
 
-                const notifsHtml = Object.values(notificaciones).map(function(notif, idx) {
-                    const btnsEnviar = notif.items.map(function(p) {
-                        return '<button class="btn-enviar-pendiente btn btn-primary" data-id="' + p.id + '" style="font-size:12px;padding:6px 14px;display:inline-flex;align-items:center;gap:6px;">'
-                            + '<i class="' + (canalIcon[p.canal] || 'fas fa-paper-plane') + '"></i> Enviar ' + (canalLabel[p.canal] || p.canal)
+                    let botonMailHtml = '';
+                    if (aviso.email) {
+                        botonMailHtml = '<button class="btn btn-enviar-mail" data-id="' + aviso.email.id + '">'
+                            + '<i class="fas fa-envelope"></i> Enviar por Mail'
                             + '</button>';
-                    }).join('');
+                    } else {
+                        botonMailHtml = '<span class="badge-enviado"><i class="fas fa-check"></i> Mail enviado</span>';
+                    }
 
-                    const btnsDescartar = notif.items.map(function(p) {
-                        return '<button class="btn-descartar-pendiente btn btn-secondary" data-id="' + p.id + '" style="font-size:12px;padding:6px 14px;display:inline-flex;align-items:center;gap:6px;">'
-                            + '<i class="fas fa-times"></i> Descartar ' + (canalLabel[p.canal] || p.canal)
-                            + '</button>';
-                    }).join('');
-
-                    const separador = idx > 0 ? '<hr style="border:0;border-top:1px dashed var(--border-color);margin:14px 0;">' : '';
+                    const botonDescartarHtml = '<button class="btn btn-descartar-aviso" data-ids="' + idsDescartarStr + '">'
+                        + '<i class="fas fa-trash-alt"></i> Descartar aviso'
+                        + '</button>';
 
                     return separador
-                        + '<div class="notif-bloque" style="margin-bottom:8px;">'
-                        +   '<div style="padding:4px 0 6px;color:var(--text-muted);font-size:13px;display:flex;align-items:center;gap:6px;">'
-                        +     '<i class="fas fa-tag"></i> <strong>' + (notif.asunto || 'Aviso de retiro') + '</strong>'
+                        + '<div class="aviso-bloque" data-aviso-ids="' + idsDescartarStr + '">'
+                        +   '<div style="padding:4px 0 8px;color:var(--text-muted);font-size:13px;display:flex;align-items:center;gap:6px;">'
+                        +     '<i class="fas fa-fire-extinguisher" style="color:var(--accent-red,#e50000);"></i> '
+                        +     '<strong>' + (aviso.asunto || 'Aviso de retiro') + '</strong>'
                         +   '</div>'
-                        +   '<div style="white-space:pre-line;font-size:13px;color:var(--text-main);background:var(--bg-main);border-radius:6px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border-color);">'
-                        +     notif.mensaje
+                        +   '<div style="white-space:pre-line;font-size:13px;line-height:1.5;color:var(--text-main);background:var(--bg-main);border-radius:6px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--border-color);">'
+                        +     aviso.mensaje
                         +   '</div>'
-                        +   '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">'
-                        +     btnsEnviar
-                        +     btnsDescartar
+                        +   '<div class="aviso-acciones" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">'
+                        +     botonWaHtml
+                        +     botonMailHtml
+                        +     botonDescartarHtml
                         +   '</div>'
                         + '</div>';
                 }).join('');
 
+                const cantText = listaAvisos.length === 1 ? '1 listo para retirar' : (listaAvisos.length + ' listos para retirar');
+
                 return '<div class="client-item" data-cliente-id="' + g.id + '">'
                     + '<div class="client-info-bar">'
-                    +   '<div class="client-info" style="flex:1;">'
+                    +   '<div class="client-info" style="flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:10px;">'
                     +     '<span class="client-name">' + g.nombre + '</span>'
-                    +     '<span class="client-contact" style="margin-left:12px;">' + canalBadges + '</span>'
+                    +     '<div class="client-canales-badges" style="display:inline-flex;gap:6px;">' + canalBadges + '</div>'
                     +   '</div>'
                     +   '<div class="client-actions">'
-                    +     '<div class="status-count status-por-vencer" title="Mensajes listos">' + g.canales.length + '</div>'
+                    +     '<div class="status-count status-por-vencer" title="Equipos listos para retirar">' + cantText + '</div>'
                     +     '<div class="client-arrow"><i class="fas fa-chevron-down flecha-cliente"></i></div>'
                     +   '</div>'
                     + '</div>'
                     + '<div class="client-matafuegos-details hidden">'
-                    +   notifsHtml
+                    +   avisosHtml
                     + '</div>'
                     + '</div>';
             }).join('');
 
-            // Acordeon
+            // Eventos Acordeón
             pendientesList.querySelectorAll('.client-info-bar').forEach(function(bar) {
                 bar.addEventListener('click', function(e) {
                     if (e.target.closest('button')) return;
@@ -566,11 +593,26 @@ document.addEventListener('DOMContentLoaded', (event) => {
                 }
             }
 
-            pendientesList.querySelectorAll('.btn-enviar-pendiente').forEach(function(btn) {
-                btn.addEventListener('click', function(e) { e.stopPropagation(); accionPendiente(btn.dataset.id, 'enviar', btn); });
+            // Eventos de botones
+            pendientesList.querySelectorAll('.btn-enviar-wa').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    enviarIndividual(btn.dataset.id, 'WhatsApp', btn);
+                });
             });
-            pendientesList.querySelectorAll('.btn-descartar-pendiente').forEach(function(btn) {
-                btn.addEventListener('click', function(e) { e.stopPropagation(); accionPendiente(btn.dataset.id, 'descartar', btn); });
+
+            pendientesList.querySelectorAll('.btn-enviar-mail').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    enviarIndividual(btn.dataset.id, 'Mail', btn);
+                });
+            });
+
+            pendientesList.querySelectorAll('.btn-descartar-aviso').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    descartarAvisoCompleto(btn.dataset.ids, btn);
+                });
             });
 
         } catch (e) {
@@ -579,32 +621,27 @@ document.addEventListener('DOMContentLoaded', (event) => {
         }
     }
 
-    async function accionPendiente(id, accion, btn) {
+    async function enviarIndividual(id, canalNombre, btn) {
         const item      = btn.closest('.client-item');
         const clienteId = item ? item.dataset.clienteId : null;
-        const esBorrar  = accion === 'descartar';
-        if (!confirm(esBorrar ? '¿Descartás este mensaje? Se eliminará sin enviarse.' : '¿Enviás este mensaje al cliente ahora?')) return;
+        if (!confirm('¿Enviás el aviso por ' + canalNombre + ' al cliente?')) return;
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (esBorrar ? 'Descartando...' : 'Enviando...');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
         try {
-            const url    = API_BASE + '/api/comunicaciones/pendientes/' + id + '/' + (esBorrar ? 'descartar' : 'enviar') + '/';
-            const method = esBorrar ? 'DELETE' : 'POST';
-            const res    = await fetch(url, { method: method, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } });
-            const data   = await res.json().catch(function() { return {}; });
+            const url  = API_BASE + '/api/comunicaciones/pendientes/' + id + '/enviar/';
+            const res  = await fetch(url, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }
+            });
+            const data = await res.json().catch(function() { return {}; });
             if (res.ok) {
-                btn.remove();
-                const botonesRestantes = item ? item.querySelectorAll('.btn-enviar-pendiente, .btn-descartar-pendiente') : [];
-                if (botonesRestantes.length === 0 && item) {
-                    item.style.transition = 'opacity 0.25s';
-                    item.style.opacity = '0';
-                    setTimeout(function() { item.remove(); cargarPendientes(); }, 260);
-                } else {
-                    cargarPendientes(clienteId);
-                }
+                cargarPendientes(clienteId);
             } else {
-                alert('Error: ' + (data.error || 'No se pudo completar la acción.'));
+                alert('Error al enviar por ' + canalNombre + ': ' + (data.error || 'No se pudo completar el envío.'));
                 btn.disabled = false;
-                btn.innerHTML = esBorrar ? '<i class="fas fa-times"></i> Descartar' : '<i class="fas fa-paper-plane"></i> Enviar';
+                btn.innerHTML = canalNombre === 'WhatsApp'
+                    ? '<i class="fab fa-whatsapp"></i> Enviar WhatsApp'
+                    : '<i class="fas fa-envelope"></i> Enviar por Mail';
             }
         } catch (e) {
             alert('Error de conexión.');
@@ -612,11 +649,50 @@ document.addEventListener('DOMContentLoaded', (event) => {
         }
     }
 
-    // Badge al cargar la pagina
+    async function descartarAvisoCompleto(idsStr, btn) {
+        const item      = btn.closest('.client-item');
+        const clienteId = item ? item.dataset.clienteId : null;
+        const ids = idsStr.split(',').map(function(s) { return parseInt(s.trim(), 10); }).filter(Boolean);
+        if (!confirm('¿Descartás este aviso de retiro? Se eliminarán los mensajes pendientes de este equipo sin enviarse.')) return;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Descartando...';
+        try {
+            const url = API_BASE + '/api/comunicaciones/pendientes/descartar/';
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ids: ids })
+            });
+            const data = await res.json().catch(function() { return {}; });
+            if (res.ok) {
+                const bloque = btn.closest('.aviso-bloque');
+                if (bloque) {
+                    bloque.style.transition = 'opacity 0.2s';
+                    bloque.style.opacity = '0';
+                }
+                setTimeout(function() {
+                    cargarPendientes(clienteId);
+                }, 220);
+            } else {
+                alert('Error: ' + (data.error || 'No se pudo descartar el aviso.'));
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-trash-alt"></i> Descartar aviso';
+            }
+        } catch (e) {
+            alert('Error de conexión.');
+            btn.disabled = false;
+        }
+    }
+
+    // Badge al cargar la página
     (async function() {
         try {
             const res = await fetch(API_BASE + '/api/comunicaciones/pendientes/', { headers: { 'Authorization': 'Bearer ' + token } });
-            if (res.ok) actualizarBadge((await res.json()).length);
+            if (res.ok) {
+                const data = await res.json();
+                const avisosSet = new Set(data.map(function(p) { return p.cliente + '__' + p.mensaje; }));
+                actualizarBadge(avisosSet.size);
+            }
         } catch (e) { /* silencioso */ }
     })();
 

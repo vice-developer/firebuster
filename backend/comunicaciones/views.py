@@ -173,13 +173,18 @@ class EnviarMasivoView(APIView):
 
 
 class PendientesView(APIView):
-    """Lista todos los mensajes pendientes de envío (fue_enviado=False)."""
+    """
+    Lista únicamente los avisos de matafuegos recargados listos para entregar/retirar
+    que estén pendientes de envío (fue_enviado=False).
+    """
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        from django.db.models import Q
         pendientes = (
             Comunicacion.objects
             .filter(fue_enviado=False)
+            .filter(Q(asunto__icontains='listo') | Q(mensaje__icontains='listo para retirar'))
             .select_related('cliente', 'usuario')
             .order_by('-fecha_envio')
         )
@@ -227,3 +232,20 @@ class DescartarPendienteView(APIView):
             {"mensaje": "Mensaje pendiente descartado."},
             status=status.HTTP_200_OK
         )
+
+
+class DescartarAvisoView(APIView):
+    """Descarta (elimina) uno o más mensajes pendientes asociados a un aviso de retiro."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        ids = request.data.get('ids', [])
+        if not ids:
+            return Response({"error": "No se proporcionaron IDs."}, status=status.HTTP_400_BAD_REQUEST)
+
+        Comunicacion.objects.filter(id__in=ids, fue_enviado=False).delete()
+        return Response(
+            {"mensaje": "Aviso pendiente descartado correctamente."},
+            status=status.HTTP_200_OK
+        )
+

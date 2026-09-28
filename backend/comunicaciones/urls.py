@@ -2,7 +2,8 @@ from django.urls import path
 from .views import (
     ListaYCreacionComunicaciones, DetalleComunicacion,
     filtrar_clientes_por_vencimiento, EnviarMasivoView,
-    PendientesView, EnviarPendienteView, DescartarPendienteView
+    PendientesView, EnviarPendienteView, DescartarPendienteView,
+    DescartarAvisoView
 )
 
 urlpatterns = [
@@ -12,6 +13,7 @@ urlpatterns = [
     path('enviar-masivo/', EnviarMasivoView.as_view(), name='enviar-masivo'),
     # Pendientes (borradores creados por signals)
     path('pendientes/', PendientesView.as_view(), name='pendientes-comunicaciones'),
+    path('pendientes/descartar/', DescartarAvisoView.as_view(), name='descartar-aviso-multiple'),
     path('pendientes/<int:pk>/enviar/', EnviarPendienteView.as_view(), name='enviar-pendiente'),
     path('pendientes/<int:pk>/descartar/', DescartarPendienteView.as_view(), name='descartar-pendiente'),
 ]
