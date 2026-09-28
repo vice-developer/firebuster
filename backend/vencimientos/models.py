@@ -1,6 +1,7 @@
 from django.db import models
-from matafuegos.models import Matafuego  # FK
-from usuarios.models import Usuario      # FK
+from matafuegos.models import Matafuego
+from clientes.models import Cliente
+from usuarios.models import Usuario
 
 
 class Estado(models.Model):
@@ -11,8 +12,9 @@ class Estado(models.Model):
 
 
 class Vencimiento(models.Model):
+    # FK corregida: pertenece a Cliente, no a Usuario
     id_matafuego = models.ForeignKey(Matafuego, on_delete=models.CASCADE, related_name='vencimientos')
-    id_cliente = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='vencimientos')
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='vencimientos')
     vto_carga = models.DateField(null=True, blank=True)
     vto_ph = models.DateField(null=True, blank=True)
     estado_carga = models.ForeignKey(Estado, on_delete=models.SET_NULL, null=True, blank=True, related_name='estado_carga')
