@@ -1,8 +1,9 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status, viewsets
-from django.shortcuts import get_object_or_404
+from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from usuarios.permissions import IsAdminUser
 from .models import Cliente
 from .serializers import ClienteSerializer
@@ -54,6 +55,7 @@ class ClientesDetailAPIView(APIView):
 
     def delete(self, request, pk):
         cliente = get_object_or_404(Cliente, pk=pk)
-        cliente.activo = False 
+        cliente.activo = False
+        cliente.modificado_por = request.user
         cliente.save()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
