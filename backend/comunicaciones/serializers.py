@@ -2,7 +2,7 @@ from rest_framework import serializers
 from .models import Comunicacion
 
 class ComunicacionSerializer(serializers.ModelSerializer):
-    cliente_nombre = serializers.CharField(source='cliente.nombre', read_only=True)
+    cliente_nombre = serializers.CharField(source='cliente.__str__', read_only=True)
     cliente_email = serializers.CharField(source='cliente.email', read_only=True)
     cliente_telefono = serializers.CharField(source='cliente.telefono', read_only=True)
 

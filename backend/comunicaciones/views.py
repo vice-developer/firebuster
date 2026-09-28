@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from .models import Comunicacion
 from .serializers import ComunicacionSerializer
+from .services import NotificacionService
 from matafuegos.models import Matafuego
 
 
@@ -169,3 +170,60 @@ class EnviarMasivoView(APIView):
                 resultados["detalles"].append(f"Cliente {cliente.id}: {detalle}")
 
         return Response(resultados, status=status.HTTP_200_OK)
+
+
+class PendientesView(APIView):
+    """Lista todos los mensajes pendientes de envío (fue_enviado=False)."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        pendientes = (
+            Comunicacion.objects
+            .filter(fue_enviado=False)
+            .select_related('cliente', 'usuario')
+            .order_by('-fecha_envio')
+        )
+        serializer = ComunicacionSerializer(pendientes, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class EnviarPendienteView(APIView):
+    """Envía un mensaje pendiente específico por su ID."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        comunicacion = get_object_or_404(Comunicacion, pk=pk, fue_enviado=False)
+
+        exito, detalle = NotificacionService.enviar_notificacion(
+            comunicacion.cliente,
+            comunicacion.canal,
+            comunicacion.asunto,
+            comunicacion.mensaje
+        )
+
+        if exito:
+            comunicacion.fue_enviado = True
+            comunicacion.usuario = request.user
+            comunicacion.save()
+            return Response(
+                {"mensaje": f"Mensaje enviado correctamente por {comunicacion.canal}."},
+                status=status.HTTP_200_OK
+            )
+        else:
+            return Response(
+                {"error": f"No se pudo enviar: {detalle}"},
+                status=status.HTTP_502_BAD_GATEWAY
+            )
+
+
+class DescartarPendienteView(APIView):
+    """Descarta (elimina) un mensaje pendiente sin enviarlo."""
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk):
+        comunicacion = get_object_or_404(Comunicacion, pk=pk, fue_enviado=False)
+        comunicacion.delete()
+        return Response(
+            {"mensaje": "Mensaje pendiente descartado."},
+            status=status.HTTP_200_OK
+        )

@@ -407,13 +407,175 @@ document.addEventListener('DOMContentLoaded', (event) => {
             const targetId = tab.getAttribute('data-tab') + '-content';
             panes.forEach(p => {
                 p.classList.remove('active');
+                p.style.display = 'none';
                 if (p.id !== targetId) {
                     p.querySelectorAll('.client-item').forEach(i => i.style.display = 'block');
                     p.querySelectorAll('.filter-popup').forEach(fp => fp.style.display = 'none');
                 }
             });
-            document.getElementById(targetId).classList.add('active');
+            const targetPane = document.getElementById(targetId);
+            if (targetPane) {
+                targetPane.classList.add('active');
+                targetPane.style.display = 'block';
+            }
+            // Cargar pendientes al abrir ese tab
+            if (tab.getAttribute('data-tab') === 'pendientes') {
+                cargarPendientes();
+            }
         });
     });
 
-});
+    // =========================================================
+    // 🕐 TAB PENDIENTES — Mensajes en espera de envío
+    // =========================================================
+    const API_BASE = "http://" + window.location.hostname + ":8000";
+    const pendientesList = document.getElementById('pendientes-list');
+    const badgePendientes = document.getElementById('badge-pendientes');
+
+    async function cargarPendientes() {
+        if (!pendientesList) return;
+        pendientesList.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Cargando...</div>';
+
+        try {
+            const res = await fetch(`${API_BASE}/api/comunicaciones/pendientes/`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.status === 401) { window.location.href = '/login/'; return; }
+            const pendientes = res.ok ? await res.json() : [];
+
+            // Actualizar badge
+            if (badgePendientes) {
+                if (pendientes.length > 0) {
+                    badgePendientes.textContent = pendientes.length;
+                    badgePendientes.style.display = 'inline-block';
+                } else {
+                    badgePendientes.style.display = 'none';
+                }
+            }
+
+            if (pendientes.length === 0) {
+                pendientesList.innerHTML = `
+                    <div style="text-align:center; padding:40px; color:var(--text-muted);">
+                        <i class="fas fa-check-circle" style="font-size:2.5rem; color:#10b981; margin-bottom:12px; display:block;"></i>
+                        No hay mensajes pendientes de envío.
+                    </div>`;
+                return;
+            }
+
+            const canalIcon = { whatsapp: 'fa-brands fa-whatsapp', email: 'fa-solid fa-envelope' };
+            const canalColor = { whatsapp: '#25d366', email: '#4a9eff' };
+            const canalLabel = { whatsapp: 'WhatsApp', email: 'Email' };
+
+            pendientesList.innerHTML = pendientes.map(p => `
+                <div class="pendiente-card" data-id="${p.id}" style="
+                    background: var(--bg-secondary);
+                    border: 1px solid var(--border-color);
+                    border-left: 4px solid ${canalColor[p.canal] || '#f59e0b'};
+                    border-radius: 8px;
+                    padding: 16px 20px;
+                    margin-bottom: 12px;
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 14px;
+                ">
+                    <i class="${canalIcon[p.canal] || 'fas fa-message'}" style="font-size:1.6rem; color:${canalColor[p.canal]}; margin-top:2px; flex-shrink:0;"></i>
+                    <div style="flex:1; min-width:0;">
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+                            <strong style="color:var(--text-main);">${p.cliente_nombre || 'Cliente #' + p.cliente}</strong>
+                            <span style="font-size:11px; background:${canalColor[p.canal]}22; color:${canalColor[p.canal]}; border:1px solid ${canalColor[p.canal]}44; border-radius:20px; padding:1px 8px;">${canalLabel[p.canal] || p.canal}</span>
+                        </div>
+                        <div style="font-size:13px; color:var(--text-muted); margin-bottom:6px;">
+                            <i class="fas fa-tag" style="margin-right:4px;"></i>${p.asunto || 'Sin asunto'}
+                        </div>
+                        <div style="font-size:12px; white-space:pre-line; color:var(--text-main); background:var(--bg-main); border-radius:6px; padding:8px 10px; max-height:80px; overflow-y:auto;">
+                            ${p.mensaje || ''}
+                        </div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px; flex-shrink:0;">
+                        <button class="btn-enviar-pendiente" data-id="${p.id}" style="
+                            background: #10b981; color: #fff; border: none;
+                            border-radius: 6px; padding: 7px 14px; cursor: pointer;
+                            font-size: 13px; font-weight: 600; display:flex; align-items:center; gap:6px;
+                        ">
+                            <i class="fas fa-paper-plane"></i> Enviar
+                        </button>
+                        <button class="btn-descartar-pendiente" data-id="${p.id}" style="
+                            background: transparent; color: var(--text-muted); border: 1px solid var(--border-color);
+                            border-radius: 6px; padding: 7px 14px; cursor: pointer;
+                            font-size: 13px; display:flex; align-items:center; gap:6px;
+                        ">
+                            <i class="fas fa-times"></i> Descartar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Eventos de los botones
+            pendientesList.querySelectorAll('.btn-enviar-pendiente').forEach(btn => {
+                btn.addEventListener('click', () => accionPendiente(btn.dataset.id, 'enviar', btn));
+            });
+            pendientesList.querySelectorAll('.btn-descartar-pendiente').forEach(btn => {
+                btn.addEventListener('click', () => accionPendiente(btn.dataset.id, 'descartar', btn));
+            });
+
+        } catch (e) {
+            console.error('Error al cargar pendientes:', e);
+            pendientesList.innerHTML = '<div style="text-align:center; padding:30px; color:#ef4444;">Error de conexión al cargar pendientes.</div>';
+        }
+    }
+
+    async function accionPendiente(id, accion, btn) {
+        const card = btn.closest('.pendiente-card');
+        const esBorrar = accion === 'descartar';
+        const confirmMsg = esBorrar
+            ? '¿Descartás este mensaje? Se eliminará sin enviarse.'
+            : '¿Enviás este mensaje al cliente ahora?';
+        if (!confirm(confirmMsg)) return;
+
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${esBorrar ? 'Descartando...' : 'Enviando...'}`;
+
+        try {
+            const url = esBorrar
+                ? `${API_BASE}/api/comunicaciones/pendientes/${id}/descartar/`
+                : `${API_BASE}/api/comunicaciones/pendientes/${id}/enviar/`;
+            const method = esBorrar ? 'DELETE' : 'POST';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (res.ok) {
+                card.style.transition = 'opacity 0.3s';
+                card.style.opacity = '0';
+                setTimeout(() => { card.remove(); cargarPendientes(); }, 300);
+            } else {
+                alert(`Error: ${data.error || 'No se pudo completar la acción.'}`);
+                btn.disabled = false;
+                btn.innerHTML = esBorrar ? '<i class="fas fa-times"></i> Descartar' : '<i class="fas fa-paper-plane"></i> Enviar';
+            }
+        } catch (e) {
+            alert('Error de conexión.');
+            btn.disabled = false;
+        }
+    }
+
+    // Cargar badge de pendientes al iniciar (sin abrir el tab)
+    (async () => {
+        try {
+            const res = await fetch(`${API_BASE}/api/comunicaciones/pendientes/`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (badgePendientes && data.length > 0) {
+                    badgePendientes.textContent = data.length;
+                    badgePendientes.style.display = 'inline-block';
+                }
+            }
+        } catch (e) { /* silencioso */ }
+    })();
+
+});
