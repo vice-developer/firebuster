@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Cargar datos actuales del usuario
-    fetch('http://' + window.location.hostname + ':8000'/api/usuarios/me/', {
+    fetch('http://' + window.location.hostname + ':8000/api/usuarios/me/', {
         method: 'GET',
         headers: {
             'Authorization': `Bearer ${token}`
@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
             payload.password = password;
         }
 
-        fetch('http://' + window.location.hostname + ':8000'/api/usuarios/me/modificar/', {
+        fetch('http://' + window.location.hostname + ':8000/api/usuarios/me/modificar/', {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
@@ -72,7 +72,10 @@ document.addEventListener("DOMContentLoaded", function () {
             });
     });
 
-    document.getElementById("btn-cancelar").addEventListener("click", function () {
-        window.location.href = "/dashboard/";
-    });
+    const btnCancelar = document.getElementById("btn-cancelar");
+    if (btnCancelar) {
+        btnCancelar.addEventListener("click", function () {
+            window.location.href = "/dashboard/";
+        });
+    }
 });
