@@ -2,6 +2,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
+from usuarios.permissions import IsAdminUser
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse
 from django.utils import timezone
@@ -13,7 +14,7 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment
 
 from .models import Matafuego, HistorialMatafuego
-from .serializers import MatafuegoSerializer
+from .serializers import MatafuegoSerializer, MatafuegoPapeleraSerializer
 
 CAMPOS_EXCLUIDOS_HISTORIAL = {'actualizado', 'vto_carga', 'vto_ph'}
 
@@ -54,7 +55,10 @@ class ListaYCreaMatafuego(APIView):
 
 
 class DetalleMatafuego(APIView):
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        if self.request.method == 'DELETE':
+            return [IsAdminUser()]
+        return [IsAuthenticated()]
 
     def get(self, request, pk):
         matafuego = get_object_or_404(Matafuego, pk=pk)
@@ -270,3 +274,55 @@ class ExportarMatafuegosExcelView(APIView):
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
         wb.save(response)
         return response
+
+
+class PapeleraMatafuegosAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        matafuegos_borrados = (
+            Matafuego.todos.filter(activo=False)
+            .select_related('cliente', 'modificado_por')
+            .order_by('-eliminado_en', '-id_matafuego')
+        )
+        serializer = MatafuegoPapeleraSerializer(matafuegos_borrados, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class RestaurarMatafuegoAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        matafuego = get_object_or_404(Matafuego.todos.select_related('cliente'), pk=pk, activo=False)
+
+        # Regla de integridad: Si el cliente está inactivo en la papelera, no se puede restaurar
+        if not matafuego.cliente.activo:
+            return Response(
+                {
+                    "error": (
+                        f"No se puede restaurar este matafuego porque su cliente asignado "
+                        f"('{matafuego.cliente}') se encuentra en la papelera. "
+                        f"Restaura primero al cliente."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        matafuego.activo = True
+        matafuego.eliminado_en = None
+        matafuego.modificado_por = request.user
+        matafuego.save()
+
+        HistorialMatafuego.objects.create(
+            matafuego=matafuego,
+            accion=HistorialMatafuego.Acciones.MODIFICACION,
+            detalles="Equipo restaurado desde la papelera de reciclaje.",
+            usuario=request.user
+        )
+
+        identificador = matafuego.numero_serie or f"ID #{matafuego.id_matafuego}"
+        return Response({
+            "mensaje": f"Matafuego {identificador} ({matafuego.marca}) restaurado con éxito.",
+            "id": matafuego.id_matafuego
+        }, status=status.HTTP_200_OK)
+

@@ -86,3 +86,24 @@ class MatafuegoSerializer(serializers.ModelSerializer):
         if obj.fecha_ph:
             return obj.fecha_ph + relativedelta(years=5)
         return None
+
+
+class MatafuegoPapeleraSerializer(serializers.ModelSerializer):
+    cliente_id = serializers.IntegerField(source='cliente.id', read_only=True)
+    cliente_nombre = serializers.CharField(source='cliente.__str__', read_only=True)
+    cliente_activo = serializers.BooleanField(source='cliente.activo', read_only=True)
+    eliminado_por = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Matafuego
+        fields = [
+            'id_matafuego', 'cliente_id', 'cliente_nombre', 'cliente_activo',
+            'marca', 'numero_serie', 'tipo', 'kilos', 'fecha_fabricacion',
+            'fecha_carga', 'fecha_ph', 'eliminado_en', 'eliminado_por'
+        ]
+
+    def get_eliminado_por(self, obj):
+        if obj.modificado_por:
+            nombre = f"{obj.modificado_por.nombre} {obj.modificado_por.apellido}".strip()
+            return nombre or obj.modificado_por.email
+        return "-"
