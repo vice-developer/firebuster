@@ -13,6 +13,7 @@ urlpatterns = [
     
     # ✅ 3. Dashboard
     path('dashboard/', TemplateView.as_view(template_name='dashboard.html'), name='dashboard'),
+    path('papelera/', TemplateView.as_view(template_name='papelera.html'), name='papelera'),
 
     # Tus otras apps (que ya funcionaban)
     path('usuarios/', include('usuarios.urls')), # Para otras cosas de usuario
