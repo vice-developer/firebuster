@@ -3,11 +3,14 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
+from django.http import HttpResponse
 from django.utils import timezone
 from django.db.models import Count, Q
 from django.db.models.functions import TruncMonth
 from dateutil.relativedelta import relativedelta
 from datetime import date
+import openpyxl
+from openpyxl.styles import Font, PatternFill, Alignment
 
 from .models import Matafuego, HistorialMatafuego
 from .serializers import MatafuegoSerializer
@@ -201,3 +204,69 @@ class AlertasDescarteView(APIView):
 
         serializer = MatafuegoSerializer(qs, many=True)
         return Response(serializer.data)
+
+
+class ExportarMatafuegosExcelView(APIView):
+    """Exporta matafuegos a Excel. Acepta ?cliente_id=<id> para filtrar por cliente."""
+    permission_classes = [IsAuthenticated]
+
+    HEADERS = [
+        "ID", "Cliente", "Marca", "N\u00b0 Serie", "Tipo", "Kilos",
+        "A\u00f1o Fab.", "Fecha Carga", "Vto. Carga", "Fecha PH",
+        "Vto. PH", "Ubicaci\u00f3n", "Estado Pago", "Entregado", "Observaciones"
+    ]
+    HEADER_COLOR = "C0392B"
+
+    def get(self, request):
+        cliente_id = request.query_params.get('cliente_id')
+
+        qs = Matafuego.objects.select_related('cliente')
+        if cliente_id:
+            qs = qs.filter(cliente_id=cliente_id)
+        qs = qs.order_by('cliente__apellido', 'cliente__nombre', 'id_matafuego')
+
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Matafuegos"
+
+        header_fill = PatternFill("solid", fgColor=self.HEADER_COLOR)
+        header_font = Font(bold=True, color="FFFFFF")
+
+        for col, header in enumerate(self.HEADERS, 1):
+            cell = ws.cell(row=1, column=col, value=header)
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center")
+
+        for mf in qs:
+            vto_carga = (mf.fecha_carga + relativedelta(years=1)) if mf.fecha_carga else None
+            vto_ph = (mf.fecha_ph + relativedelta(years=5)) if mf.fecha_ph else None
+            ws.append([
+                mf.id_matafuego,
+                str(mf.cliente),
+                mf.marca or "",
+                mf.numero_serie or "",
+                mf.tipo or "",
+                float(mf.kilos) if mf.kilos else "",
+                mf.fecha_fabricacion or "",
+                mf.fecha_carga.strftime("%m/%Y") if mf.fecha_carga else "",
+                vto_carga.strftime("%m/%Y") if vto_carga else "",
+                mf.fecha_ph.strftime("%m/%Y") if mf.fecha_ph else "",
+                vto_ph.strftime("%m/%Y") if vto_ph else "",
+                mf.ubicacion or "",
+                mf.estado_pago or "",
+                "S\u00ed" if mf.entregado else "No",
+                mf.observaciones or "",
+            ])
+
+        for col in ws.columns:
+            max_len = max(len(str(cell.value or "")) for cell in col)
+            ws.column_dimensions[col[0].column_letter].width = min(max_len + 4, 40)
+
+        response = HttpResponse(
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        filename = f"matafuegos_cliente_{cliente_id}.xlsx" if cliente_id else "matafuegos_todos.xlsx"
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        wb.save(response)
+        return response
