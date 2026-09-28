@@ -256,11 +256,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // Botones de acción bajo la tabla del cliente
             matafuegosHtml += `
-              <div style="display: flex; gap: 8px; margin-top: 8px;">
-                <button class="btn-agregar-mf-a-cliente" data-cliente-id="${cliente.id}">+ Agregar Matafuego a este Cliente</button>
-                <button class="btn-exportar-excel-cliente" data-cliente-id="${cliente.id}"
-                    style="background:#1a7a4a;color:#fff;border:none;border-radius:5px;padding:6px 14px;cursor:pointer;font-size:0.85rem;">
+              <div class="subtabla-bottom-actions">
+                <button class="btn-exportar-excel-cliente" data-cliente-id="${cliente.id}" title="Exportar matafuegos de este cliente a Excel">
                   <i class="fas fa-file-excel"></i> Exportar Excel
+                </button>
+                <button class="btn-agregar-mf-a-cliente" data-cliente-id="${cliente.id}">
+                  <i class="fas fa-plus"></i> Agregar Matafuego a este Cliente
                 </button>
               </div>`;
 

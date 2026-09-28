@@ -157,6 +157,30 @@
     background-color: #c00;
 }
 
+.btn-agregar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.9em;
+    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.2s, transform 0.1s;
+    white-space: nowrap;
+}
+
+.btn-agregar:hover {
+    opacity: 0.9;
+}
+
+.btn-agregar:active {
+    transform: scale(0.98);
+}
+
 
 /* --- Estilos para el Modal (Formulario) --- */
 .modal {
@@ -432,26 +456,53 @@
     white-space: nowrap;
 }
 
-/* Botón Agregar Matafuego en Acordeón */
-.btn-agregar-mf-a-cliente {
-    display: block;
-    width: auto;
+/* Botones de acción en acordeón de cliente */
+.subtabla-bottom-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
     margin-top: 15px;
-    margin-left: auto;
-    margin-right: 0;
-    background-color: var(--accent-red);
+    flex-wrap: wrap;
+}
+
+.btn-agregar-mf-a-cliente,
+.btn-exportar-excel-cliente {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    margin: 0;
     color: #fff;
     border: none;
-    padding: 8px 12px;
+    padding: 8px 14px;
     border-radius: 6px;
     cursor: pointer;
     font-weight: bold;
-    font-size: 0.9em;
-    transition: background-color 0.3s;
+    font-size: 0.88em;
+    transition: background-color 0.2s, opacity 0.2s, transform 0.1s;
+    white-space: nowrap;
+}
+
+.btn-agregar-mf-a-cliente {
+    background-color: var(--accent-red);
 }
 
 .btn-agregar-mf-a-cliente:hover {
     background-color: #c00;
+}
+
+.btn-exportar-excel-cliente {
+    background-color: #1a7a4a;
+}
+
+.btn-exportar-excel-cliente:hover {
+    background-color: #145e38;
+}
+
+.btn-agregar-mf-a-cliente:active,
+.btn-exportar-excel-cliente:active {
+    transform: scale(0.98);
 }
 
 /* Acciones */
@@ -613,11 +664,19 @@
         padding: 8px 2px;
     }
 
-    /* 5. Botón "+ Agregar" dentro del acordeón */
-    .btn-agregar-mf-a-cliente {
-        width: 100%;
-        padding: 15px;
+    /* 5. Botones dentro del acordeón en móvil */
+    .subtabla-bottom-actions {
+        flex-direction: column;
+        gap: 8px;
         margin-top: 10px;
+    }
+
+    .btn-agregar-mf-a-cliente,
+    .btn-exportar-excel-cliente {
+        width: 100%;
+        padding: 12px;
+        justify-content: center;
+        margin: 0;
     }
 
     /* 6. Modal (Igual que clientes) */
@@ -684,12 +743,18 @@
         /* Letra un poco más chica */
     }
 
-    /* 6. Botón "+ Agregar" Full Width y Pegado */
-    .btn-agregar-mf-a-cliente {
+    /* 6. Botones dentro del acordeón */
+    .subtabla-bottom-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .btn-agregar-mf-a-cliente,
+    .btn-exportar-excel-cliente {
         margin: 0;
-        border-radius: 0;
-        /* Botón cuadrado que ocupa todo el ancho */
+        border-radius: 4px;
         width: 100%;
-        padding: 15px;
+        padding: 12px;
+        justify-content: center;
     }
 }
