@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // ✅ NUEVAS REFERENCIAS
     const crearUsuarioBtn = document.getElementById('crear-usuario-btn');
+    const navPapelera = document.getElementById('nav-papelera');
     const themeBtn = document.getElementById('theme-toggle');
     
     // Referencias para Sidebar Móvil
@@ -84,9 +85,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // Actualiza el botón con el nombre
             userMenuBtn.querySelector('span').textContent = `Hola, ${usuarioData.nombre}`;
             
-            // ✅ LÓGICA DE ROLES: Mostrar botón solo si es ADMIN
-            if (usuarioData.rol === 'ADMIN' && crearUsuarioBtn) {
-                crearUsuarioBtn.classList.remove('hidden');
+            // ✅ LÓGICA DE ROLES: Mostrar accesos solo si es ADMIN
+            if (usuarioData.rol === 'ADMIN') {
+                if (crearUsuarioBtn) crearUsuarioBtn.classList.remove('hidden');
+                if (navPapelera) navPapelera.classList.remove('hidden');
             }
             
         } else {

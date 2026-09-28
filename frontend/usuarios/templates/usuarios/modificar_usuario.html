@@ -44,7 +44,7 @@
                 </div>
 
                 <div class="form-buttons">
-                    <button type="button" id="btn-cancelar" class="btn-secondary">Cancelar</button>
+                    <button type="button" id="btn-cancelar" class="btn-secondary" onclick="window.location.href='/dashboard/'">Cancelar</button>
                     <button type="submit" class="btn-primary">Guardar Cambios</button>
                 </div>
 
@@ -54,7 +54,7 @@
 
     {% include 'includes/footer.html' %}
 
-    <script src="{% static 'js/modificar_usuario.js' %}"></script>
+    <script src="{% static 'js/modificar_usuario.js' %}" defer></script>
 </body>
 
 </html>
