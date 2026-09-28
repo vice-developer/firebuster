@@ -42,6 +42,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const clientResultsContainer = document.getElementById("client-search-results");
     const searchPrompt = document.getElementById("search-prompt");
     const btnImprimirLote = document.getElementById("btn-imprimir-lote");
+    const btnExportarExcel = document.getElementById("btn-exportar-excel");
 
     // Lote Set
     let selectedLoteIds = new Set();
@@ -253,8 +254,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 matafuegosHtml = '<div class="subtabla-empty">Este cliente no tiene matafuegos registrados.</div>';
             }
 
-            // Botón agregar
-            matafuegosHtml += `<button class="btn-agregar-mf-a-cliente" data-cliente-id="${cliente.id}">+ Agregar Matafuego a este Cliente</button>`;
+            // Botones de acción bajo la tabla del cliente
+            matafuegosHtml += `
+              <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <button class="btn-agregar-mf-a-cliente" data-cliente-id="${cliente.id}">+ Agregar Matafuego a este Cliente</button>
+                <button class="btn-exportar-excel-cliente" data-cliente-id="${cliente.id}"
+                    style="background:#1a7a4a;color:#fff;border:none;border-radius:5px;padding:6px 14px;cursor:pointer;font-size:0.85rem;">
+                  <i class="fas fa-file-excel"></i> Exportar Excel
+                </button>
+              </div>`;
 
             // Item Cliente
             const item = document.createElement('div');
@@ -279,7 +287,15 @@ document.addEventListener("DOMContentLoaded", function () {
     // --- DELEGACIÓN DE EVENTOS (Clics en botones y acordeón) ---
     clientResultsContainer.addEventListener('click', (e) => {
 
-        // 1. Botón "+ Agregar"
+        // 1. Botón "Exportar Excel" por cliente
+        const excelClientBtn = e.target.closest('.btn-exportar-excel-cliente');
+        if (excelClientBtn) {
+            e.stopPropagation();
+            descargarExcel(excelClientBtn.dataset.clienteId);
+            return;
+        }
+
+        // 2. Botón "+ Agregar"
         const addButton = e.target.closest('.btn-agregar-mf-a-cliente');
         if (addButton && modal) {
             e.stopPropagation();
@@ -395,6 +411,32 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             handlePrintMatafuego(Array.from(selectedLoteIds));
         });
+    }
+
+    // Exportar Excel global — descarga todos los matafuegos activos
+    if (btnExportarExcel) {
+        btnExportarExcel.addEventListener('click', () => descargarExcel(null));
+    }
+
+    async function descargarExcel(clienteId) {
+        const url = clienteId
+            ? `http://${window.location.hostname}:8000/api/matafuegos/exportar-excel/?cliente_id=${clienteId}`
+            : `http://${window.location.hostname}:8000/api/matafuegos/exportar-excel/`;
+        try {
+            const response = await fetch(url, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!response.ok) { alert('❌ Error al generar el Excel.'); return; }
+            const blob = await response.blob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = clienteId ? `matafuegos_cliente_${clienteId}.xlsx` : 'matafuegos_todos.xlsx';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        } catch (e) {
+            console.error(e);
+            alert('❌ Error de conexión al exportar Excel.');
+        }
     }
 
     // ===============================================
