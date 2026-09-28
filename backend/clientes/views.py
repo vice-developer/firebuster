@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from usuarios.permissions import IsAdminUser
 from .models import Cliente
-from .serializers import ClienteSerializer
+from .serializers import ClienteSerializer, ClientePapeleraSerializer
 
 
 class ClientesListCreateAPIView(APIView):
@@ -30,7 +30,7 @@ class ClientesListCreateAPIView(APIView):
 
 class ClientesDetailAPIView(APIView):
     
-    # ✅ 2. LÓGICA DINÁMICA DE PERMISOS
+    # ✅ LÓGICA DINÁMICA DE PERMISOS
     def get_permissions(self):
         """
         DELETE = Solo Admin
@@ -56,6 +56,33 @@ class ClientesDetailAPIView(APIView):
     def delete(self, request, pk):
         cliente = get_object_or_404(Cliente, pk=pk)
         cliente.activo = False
+        cliente.eliminado_en = timezone.now()
         cliente.modificado_por = request.user
         cliente.save()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PapeleraClientesAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        clientes_borrados = Cliente.todos.filter(activo=False).select_related('modificado_por').order_by('-eliminado_en', '-id')
+        serializer = ClientePapeleraSerializer(clientes_borrados, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class RestaurarClienteAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        cliente = get_object_or_404(Cliente.todos, pk=pk, activo=False)
+        cliente.activo = True
+        cliente.eliminado_en = None
+        cliente.modificado_por = request.user
+        cliente.save()
+        nombre_completo = f"{cliente.nombre} {cliente.apellido}".strip()
+        return Response({
+            "mensaje": f"Cliente '{nombre_completo}' restaurado con éxito.",
+            "id": cliente.id
+        }, status=status.HTTP_200_OK)
+
