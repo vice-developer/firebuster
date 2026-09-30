@@ -15,7 +15,7 @@
     })();
 </script>
 
-<script src="{% static 'js/navbar.js' %}" defer></script>
+<script src="{% static 'js/navbar.js' %}?v=2.2" defer></script>
 
 <div class="sidebar" id="main-sidebar">
     <div class="sidebar-header">
@@ -48,7 +48,7 @@
             class="hide-on-mobile {% if active_page == 'cuenta_corriente' %}active{% endif %}">
             <i class="fas fa-wallet"></i> <span class="nav-text">Cuenta Corriente</span>
         </a>
-        <a href="{% url 'papelera' %}" id="nav-papelera" style="display: none;"
+        <a href="{% url 'papelera' %}" id="nav-papelera"
             class="hidden hide-on-mobile {% if active_page == 'papelera' %}active{% endif %}">
             <i class="fas fa-trash-alt"></i> <span class="nav-text">Papelera</span>
         </a>
@@ -66,7 +66,7 @@
             </button>
 
             <div id="user-menu-dropdown" class="user-menu-dropdown hidden">
-                <a href="/usuarios/crear/" id="crear-usuario-btn" style="display: none;" class="hidden">Crear Usuarios</a>
+                <a href="/usuarios/crear/" id="crear-usuario-btn" class="hidden">Crear Usuarios</a>
                 <a href="/usuarios/modificar/">Modificar Datos</a>
                 <a href="#" id="logout-btn">Cerrar Sesión</a>
             </div>
