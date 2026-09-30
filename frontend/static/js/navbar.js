@@ -141,9 +141,8 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('refreshToken');
             localStorage.removeItem('usuario');
             
-            // Redirige a la página de login
-            // (Usamos la ruta raíz /login/ que configuramos recientemente)
-            window.location.href = '/login/';
+            // Redirige a la página de inicio (Landing Page)
+            window.location.href = '/';
         });
     }
 
