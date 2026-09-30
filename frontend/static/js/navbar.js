@@ -85,18 +85,38 @@ document.addEventListener('DOMContentLoaded', () => {
             // Actualiza el botón con el nombre
             userMenuBtn.querySelector('span').textContent = `Hola, ${usuarioData.nombre}`;
             
-            // ✅ LÓGICA DE ROLES: Mostrar accesos solo si es ADMIN
+            // ✅ LÓGICA DE ROLES: Mostrar accesos SOLO si es ADMIN; ocultar estrictamente para OPERADOR
             if (usuarioData.rol === 'ADMIN') {
-                if (crearUsuarioBtn) crearUsuarioBtn.classList.remove('hidden');
-                if (navPapelera) navPapelera.classList.remove('hidden');
+                if (crearUsuarioBtn) {
+                    crearUsuarioBtn.classList.remove('hidden');
+                    crearUsuarioBtn.style.display = 'block';
+                }
+                if (navPapelera) {
+                    navPapelera.classList.remove('hidden');
+                    navPapelera.style.display = 'flex';
+                }
+            } else {
+                // Rol OPERADOR u otro rol: Ocultar de manera definitiva
+                if (crearUsuarioBtn) {
+                    crearUsuarioBtn.classList.add('hidden');
+                    crearUsuarioBtn.style.display = 'none';
+                }
+                if (navPapelera) {
+                    navPapelera.classList.add('hidden');
+                    navPapelera.style.display = 'none';
+                }
             }
             
         } else {
             userMenuBtn.querySelector('span').textContent = 'Usuario';
+            if (crearUsuarioBtn) crearUsuarioBtn.style.display = 'none';
+            if (navPapelera) navPapelera.style.display = 'none';
         }
     } catch (e) {
         console.error("Error al cargar datos de usuario:", e);
         userMenuBtn.querySelector('span').textContent = 'Error';
+        if (crearUsuarioBtn) crearUsuarioBtn.style.display = 'none';
+        if (navPapelera) navPapelera.style.display = 'none';
     }
 
     // ==========================================

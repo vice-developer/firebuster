@@ -304,8 +304,12 @@ body.sidebar-collapsed {
     color: #fff;
 }
 
-.hidden {
-    display: none;
+.hidden,
+.sidebar-nav a.hidden,
+.user-menu-dropdown a.hidden,
+#nav-papelera.hidden,
+#crear-usuario-btn.hidden {
+    display: none !important;
 }
 
 /* --- Barra móvil superior --- */

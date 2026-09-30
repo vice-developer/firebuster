@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        email: emailInput.value,
+                        email: emailInput.value.trim(),
                         password: passwordInput.value
                     })
                 });
