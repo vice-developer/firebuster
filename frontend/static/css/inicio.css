@@ -1,0 +1,384 @@
+/* ==========================================================================
+   ESTILOS PARA LA PÁGINA DE INICIO (LANDING PAGE) — FIREBUSTER
+   Mantiene fielmente el sistema de diseño (variables, fondo.jpg y temas)
+   ========================================================================== */
+
+/* 1. Fondo general de la página (respeta login.css y navbar.css) */
+body.inicio-body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: 'Roboto', sans-serif;
+    background-image: url('../images/fondo.jpg') !important;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-color: #000;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Capa de oscurecimiento suave para legibilidad del contenido sobre fondo.jpg */
+.inicio-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 1;
+    pointer-events: none;
+    transition: background 0.3s ease;
+}
+
+body.light-mode .inicio-overlay {
+    background: rgba(240, 240, 240, 0.75);
+}
+
+/* Contenido por encima del overlay */
+.inicio-wrapper {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* 2. Barra de Navegación Superior */
+.inicio-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 36px;
+    background: rgba(18, 18, 18, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+body.light-mode .inicio-nav {
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.inicio-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: var(--text-main);
+}
+
+.inicio-nav-brand img {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+}
+
+.inicio-nav-brand .brand-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-main);
+}
+
+.inicio-nav-brand .brand-badge {
+    background: var(--accent-red);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.inicio-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+/* Botón Iniciar Sesión en Navbar */
+.btn-nav-login {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    background-color: var(--accent-red);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 10px rgba(230, 0, 0, 0.35);
+}
+
+.btn-nav-login:hover {
+    background-color: #c00;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(230, 0, 0, 0.5);
+}
+
+/* Botón Cambiar Tema en Navbar */
+.theme-toggle-nav {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.2s ease;
+}
+
+.theme-toggle-nav:hover {
+    background-color: var(--bg-secondary);
+}
+
+/* 3. Hero Section Central */
+.inicio-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.hero-logo-box {
+    margin-bottom: 24px;
+}
+
+.hero-logo-box img {
+    max-width: 380px;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.7));
+}
+
+.hero-tagline {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 14px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    max-width: 820px;
+    line-height: 1.25;
+}
+
+body.light-mode .hero-tagline {
+    text-shadow: none;
+}
+
+.hero-tagline span.highlight {
+    color: var(--accent-red);
+}
+
+.hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 680px;
+    margin-bottom: 32px;
+    line-height: 1.5;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 50px;
+    flex-wrap: wrap;
+}
+
+.btn-hero-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    background-color: var(--accent-red);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 18px rgba(230, 0, 0, 0.45);
+}
+
+.btn-hero-primary:hover {
+    background-color: #c00;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(230, 0, 0, 0.6);
+}
+
+/* 4. Tarjetas de Características / Módulos */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    width: 100%;
+    margin-top: 10px;
+    box-sizing: border-box;
+}
+
+.feature-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px 20px;
+    text-align: left;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.light-mode .feature-card {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-red);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.feature-icon {
+    font-size: 1.8rem;
+    color: var(--accent-red);
+    margin-bottom: 14px;
+}
+
+.feature-card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-main);
+}
+
+.feature-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin: 0;
+}
+
+/* 5. Footer de la Página de Inicio */
+.inicio-footer {
+    text-align: center;
+    padding: 20px;
+    background: rgba(18, 18, 18, 0.85);
+    border-top: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    backdrop-filter: blur(10px);
+}
+
+body.light-mode .inicio-footer {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+/* 6. Modal de Login Integrado (Reutiliza la estética exacta de login.css) */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+    box-sizing: border-box;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-content-box {
+    position: relative;
+    max-width: 380px;
+    width: 100%;
+    animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalIn {
+    from {
+        transform: scale(0.92) translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.4rem;
+    cursor: pointer;
+    z-index: 10;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+    color: var(--accent-red);
+    background: var(--bg-secondary);
+}
+
+/* Responsividad */
+@media (max-width: 768px) {
+    .inicio-nav {
+        padding: 12px 20px;
+    }
+    .hero-tagline {
+        font-size: 1.7rem;
+    }
+    .hero-subtitle {
+        font-size: 0.95rem;
+    }
+    .hero-logo-box img {
+        max-width: 260px;
+    }
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+}
