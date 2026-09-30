@@ -7,7 +7,8 @@ from django.views.generic import TemplateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', lambda request: redirect('login', permanent=False)),
+    # ✅ 1. Página de Inicio (Landing Page oficial)
+    path('', TemplateView.as_view(template_name='inicio.html'), name='inicio'),
     # ✅ 2. Agregamos la ruta DIRECTA para /login/
     path('login/', login_login, name='login'),
     
