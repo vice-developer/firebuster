@@ -34,43 +34,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // 🛡️ 2. VERIFICACIÓN DE SESIÓN EXISTENTE
-    // ==========================================
-    const token = localStorage.getItem('accessToken');
-    const btnNavLogin = document.getElementById('btnNavLogin');
-    const btnHeroLogin = document.getElementById('btnHeroLogin');
-
-    if (token) {
-        // Si ya hay un token guardado, adaptamos los botones para ir directo al panel
-        if (btnNavLogin) {
-            btnNavLogin.innerHTML = '<i class="fas fa-chart-line"></i> Ir al Panel';
-            btnNavLogin.addEventListener('click', (e) => {
-                e.preventDefault();
-                window.location.href = '/dashboard/';
-            });
-        }
-        if (btnHeroLogin) {
-            btnHeroLogin.innerHTML = '<i class="fas fa-chart-line"></i> Acceder al Panel de Control';
-            btnHeroLogin.addEventListener('click', (e) => {
-                e.preventDefault();
-                window.location.href = '/dashboard/';
-            });
-        }
-    }
-
-    // ==========================================
-    // 🪟 3. MODAL DE LOGIN INTERACTIVO
+    // 🪟 2. APERTURA Y CONTROL DEL MODAL DE LOGIN
     // ==========================================
     const modal = document.getElementById('loginModal');
+    const btnNavLogin = document.getElementById('btnNavLogin');
+    const btnHeroLogin = document.getElementById('btnHeroLogin');
     const btnCloseModal = document.getElementById('btnCloseModal');
 
     function openModal() {
-        if (token) {
-            window.location.href = '/dashboard/';
-            return;
-        }
         if (modal) {
             modal.classList.add('active');
+            
+            // Verificar si hay token previo para mostrar aviso informativo (sin forzar redirección)
+            const sesionExistenteDiv = document.getElementById('modalSesionExistente');
+            if (sesionExistenteDiv) {
+                const existingToken = localStorage.getItem('accessToken');
+                sesionExistenteDiv.style.display = existingToken ? 'block' : 'none';
+            }
+
             const emailInput = document.getElementById('modalEmail');
             if (emailInput) setTimeout(() => emailInput.focus(), 150);
         }
@@ -82,12 +63,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    if (!token) {
-        if (btnNavLogin) btnNavLogin.addEventListener('click', openModal);
-        if (btnHeroLogin) btnHeroLogin.addEventListener('click', openModal);
+    // Los botones SIEMPRE abren el formulario de login sin redirecciones previas
+    if (btnNavLogin) {
+        btnNavLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal();
+        });
     }
-
-    if (btnCloseModal) btnCloseModal.addEventListener('click', closeModal);
+    if (btnHeroLogin) {
+        btnHeroLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal();
+        });
+    }
+    if (btnCloseModal) {
+        btnCloseModal.addEventListener('click', closeModal);
+    }
 
     // Cerrar al hacer clic fuera de la tarjeta
     if (modal) {
