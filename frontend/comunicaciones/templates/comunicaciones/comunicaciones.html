@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>firebuster - Comunicaciones</title>
   
-    <link rel="stylesheet" href="{% static 'css/navbar.css' %}"> 
+  <link rel="stylesheet" href="{% static 'css/navbar.css' %}"> 
   <link rel="stylesheet" href="{% static 'css/comunicaciones.css' %}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -32,6 +32,10 @@
       </div>
       <div class="tab" data-tab="email">
           <i class="fa-solid fa-envelope"></i> <span>Email</span>
+      </div>
+      <div class="tab" data-tab="pendientes">
+          <i class="fas fa-clock"></i> <span>Pendientes</span>
+          <span class="tab-badge-pendientes" id="badge-pendientes" style="display:none;"></span>
       </div>
     </div>
 
@@ -114,8 +118,24 @@
         </div>
       </form>
     </div>
-  
+
+    <!-- Tab: Pendientes de envío -->
+    <div id="pendientes-content" class="tab-pane" style="display:none;">
+      <div style="background: var(--bg-secondary); border-radius: 10px; border-left: 4px solid #f59e0b; padding: 15px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+        <i class="fas fa-clock" style="font-size: 22px; color: #f59e0b;"></i>
+        <div>
+          <h4 style="margin: 0 0 4px 0; color: var(--text-main);">Mensajes en espera de envío</h4>
+          <p style="margin: 0; font-size: 13px; color: var(--text-muted);">Estos mensajes fueron creados automáticamente cuando un matafuego quedó listo para retirar. Revisá cada uno y envialo o descartalo.</p>
+        </div>
+      </div>
+
+      <div id="pendientes-list">
+        <div style="text-align:center; padding: 30px; color: var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Cargando pendientes...</div>
+      </div>
+    </div>
+
   </div> 
+
 
   {% include 'includes/footer.html' %}
 

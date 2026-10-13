@@ -47,6 +47,27 @@ p {
     font-weight: bold;
 }
 
+/* Badge en pestaña Pendientes */
+.tab-badge-pendientes {
+    background-color: var(--accent-red, #e50000);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 12px;
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    line-height: 1;
+}
+
+.tab.active .tab-badge-pendientes {
+    background-color: var(--accent-red, #e50000);
+    color: #ffffff;
+}
+
 .tab:not(.active):hover {
     background-color: var(--border-color);
 }
@@ -345,3 +366,96 @@ button.filter-btn:hover { background-color: var(--border-color); }
     border: 1px solid var(--border-color);
 }
 .form-actions .btn-secondary:hover { background-color: var(--border-color); }
+
+/* --- BOTONES ESPECÍFICOS DE PENDIENTES (Matafuegos listos) --- */
+.btn-enviar-wa {
+    background-color: #25D366;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background-color 0.2s, opacity 0.2s;
+}
+.btn-enviar-wa:hover {
+    background-color: #1eb956;
+}
+
+.btn-enviar-mail {
+    background-color: #0284c7;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background-color 0.2s, opacity 0.2s;
+}
+.btn-enviar-mail:hover {
+    background-color: #0369a1;
+}
+
+.btn-descartar-aviso {
+    background-color: transparent;
+    color: #ef4444;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border: 1px solid #ef4444;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background-color 0.2s, color 0.2s;
+}
+.btn-descartar-aviso:hover {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+
+.badge-enviado {
+    font-size: 12px;
+    font-weight: 600;
+    color: #10b981;
+    background-color: rgba(16, 185, 129, 0.12);
+    padding: 7px 14px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-canal-wa {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #25D366;
+    background: rgba(37, 211, 102, 0.12);
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-canal-mail {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}

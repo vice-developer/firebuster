@@ -1,18 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
-    
-    // --- 🔐 SEGURIDAD: Obtener token al inicio ---
-    const token = localStorage.getItem("accessToken");
 
-    // Si no hay token, patear al login inmediatamente
+    // Seguridad: verificar sesión activa
+    const token = localStorage.getItem("accessToken");
     if (!token) {
         window.location.href = "/login/";
         return;
     }
 
-    // --- Referencia global para guardar los datos
     let allClientes = [];
 
-    // --- Referencias del DOM ---
     const modal = document.getElementById("nuevo-cliente-modal");
     const openBtn = document.getElementById("nuevo-cliente-btn");
     const cancelBtn = document.getElementById("cancel-btn");
@@ -20,67 +16,36 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchInput = document.getElementById('search');
     const tableBody = document.getElementById('clientes-table')?.getElementsByTagName('tbody')[0];
     const totalClientesEl = document.getElementById('total-clientes');
-    
-    // Referencias del Modal (para Editar/Crear)
     const modalTitle = modal?.querySelector('h2');
-    const modalSubmitBtn = modal?.querySelector('button[type="submit"]'); // ID es 'submit-btn'
+    const modalSubmitBtn = modal?.querySelector('button[type="submit"]');
 
     // ===============================================
-    // 1. Cargar la lista inicial de Clientes (CON TOKEN)
+    // 1. Fetch y render de clientes
     // ===============================================
     async function cargarClientes() {
-        if (!tableBody) {
-            console.error("No se encontró el <tbody> de la tabla.");
-            return;
-        }
+        if (!tableBody) return;
         tableBody.innerHTML = '<tr><td colspan="7">Cargando clientes...</td></tr>';
-        console.log("Token en localStorage:", token);
-        console.log("Header que enviaré:", `Bearer ${token}`);
+
         try {
             const response = await fetch("http://" + window.location.hostname + ":8000/api/clientes/", {
                 method: 'GET',
-                headers: {
-                    'Authorization': `Bearer ${token}` // 🔐 ENVIAR TOKEN
-                }
+                headers: { 'Authorization': `Bearer ${token}` }
             });
 
-            if (!response.ok) {
-                if (response.status === 401) {
-                    alert("Tu sesión ha expirado. Por favor, inicia sesión de nuevo.");
-                    window.location.href = "/login/";
-                    return;
-                }
-                throw new Error('Error del servidor al cargar clientes');
+            if (response.status === 401) {
+                alert("Tu sesión ha expirado. Por favor, inicia sesión de nuevo.");
+                window.location.href = "/login/";
+                return;
             }
+            if (!response.ok) throw new Error('Error del servidor al cargar clientes');
 
-            const clientes = await response.json();
-            allClientes = clientes; // Guardamos los datos globalmente
+            allClientes = await response.json();
 
-            tableBody.innerHTML = ''; // Limpiar la tabla
-            if (clientes.length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="7">No hay clientes registrados.</td></tr>';
-            } else {
-                clientes.forEach(cliente => {
-                    const row = tableBody.insertRow();
-                    // ✅ AÑADIMOS CLASES E ID A LOS BOTONES
-                    row.innerHTML = `
-                        <td>${cliente.id}</td>
-                        <td>${cliente.nombre} ${cliente.apellido}</td>
-                        <td>${cliente.dni || '---'}</td>
-                        <td>${cliente.direccion || '---'}</td>
-                        <td>${cliente.telefono || '---'}</td>
-                        <td>${cliente.email || '---'}</td>
-                        <td class="actions">
-                            <i class="fas fa-pencil-alt action-edit" data-id="${cliente.id}" title="Editar Cliente"></i>
-                            <i class="fas fa-trash-alt action-delete" data-id="${cliente.id}" title="Eliminar Cliente"></i>
-                        </td>
-                    `;
-                });
-            }
-            
-            if (totalClientesEl) {
-                totalClientesEl.textContent = clientes.length;
-            }
+            // Restaurar búsqueda guardada si existe
+            const savedSearch = sessionStorage.getItem('fb_clientes_search') || '';
+            if (searchInput) searchInput.value = savedSearch;
+
+            renderClientes(savedSearch ? filtrarClientes(savedSearch) : allClientes);
 
         } catch (error) {
             console.error("Error en cargarClientes:", error);
@@ -88,29 +53,63 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // --- Llamar a la función al cargar la página ---
+    function filtrarClientes(term) {
+        const q = term.toLowerCase();
+        return allClientes.filter(c =>
+            `${c.nombre} ${c.apellido}`.toLowerCase().includes(q) ||
+            (c.dni || '').toLowerCase().includes(q) ||
+            (c.telefono || '').toLowerCase().includes(q) ||
+            (c.email || '').toLowerCase().includes(q) ||
+            (c.direccion || '').toLowerCase().includes(q)
+        );
+    }
+
+    function renderClientes(clientes) {
+        if (!tableBody) return;
+        tableBody.innerHTML = '';
+
+        if (clientes.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="7">No se encontraron clientes.</td></tr>';
+        } else {
+            clientes.forEach(cliente => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${cliente.id}</td>
+                    <td>${cliente.nombre} ${cliente.apellido}</td>
+                    <td>${cliente.dni || '---'}</td>
+                    <td>${cliente.direccion || '---'}</td>
+                    <td>${cliente.telefono || '---'}</td>
+                    <td>${cliente.email || '---'}</td>
+                    <td class="actions">
+                        <i class="fas fa-pencil-alt action-edit" data-id="${cliente.id}" title="Editar Cliente"></i>
+                        <i class="fas fa-trash-alt action-delete" data-id="${cliente.id}" title="Eliminar Cliente"></i>
+                    </td>
+                `;
+            });
+        }
+
+        if (totalClientesEl) totalClientesEl.textContent = clientes.length;
+    }
+
     cargarClientes();
 
     // ===============================================
-    // 2. Lógica de Búsqueda y Modal (Abrir/Cerrar)
+    // 2. Búsqueda en tiempo real — DNI, nombre, tel, email, dirección
     // ===============================================
-
-    if (searchInput && tableBody) {
+    if (searchInput) {
         searchInput.addEventListener('input', () => {
-            const filter = searchInput.value.toLowerCase();
-            for (let row of tableBody.rows) {
-                const cell = row.cells[1]; 
-                if (cell) { 
-                    const text = cell.textContent?.toLowerCase() || '';
-                    row.style.display = text.includes(filter) ? '' : 'none';
-                }
-            }
+            const term = searchInput.value;
+            sessionStorage.setItem('fb_clientes_search', term);
+            renderClientes(term ? filtrarClientes(term) : allClientes);
         });
     }
 
+    // ===============================================
+    // 3. Modal — Abrir / Cerrar
+    // ===============================================
     if (openBtn && modal) {
         openBtn.addEventListener("click", () => {
-            resetModalToCreateMode(); // ✅ Limpiamos el modal
+            resetModalToCreateMode();
             modal.classList.remove("hidden");
         });
     }
@@ -118,43 +117,39 @@ document.addEventListener("DOMContentLoaded", () => {
     if (cancelBtn && modal) {
         cancelBtn.addEventListener("click", () => {
             modal.classList.add("hidden");
-            resetModalToCreateMode(); // ✅ Limpiamos el modal
+            resetModalToCreateMode();
         });
     }
 
     // ===============================================
-    // 3. Listener para Editar y Borrar
+    // 4. Delegación de eventos — Editar y Borrar
     // ===============================================
     if (tableBody) {
         tableBody.addEventListener('click', (e) => {
             const editButton = e.target.closest('.action-edit');
             if (editButton && modal) {
                 e.stopPropagation();
-                const clienteId = editButton.dataset.id;
-                handleEditCliente(clienteId);
+                handleEditCliente(editButton.dataset.id);
                 return;
             }
 
             const deleteButton = e.target.closest('.action-delete');
             if (deleteButton) {
                 e.stopPropagation();
-                const clienteId = deleteButton.dataset.id;
-                handleDeleteCliente(clienteId);
-                return;
+                handleDeleteCliente(deleteButton.dataset.id);
             }
         });
     }
 
     // ===============================================
-    // 4. Envío de Formulario (CON TOKEN)
+    // 5. Envío de formulario — Crear / Editar
     // ===============================================
     if (form && modal) {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
-            const formData = new FormData(form);
-            const data = Object.fromEntries(formData.entries());
-            
+            const data = Object.fromEntries(new FormData(form).entries());
             const editId = form.dataset.editId;
+
             let url = "http://" + window.location.hostname + ":8000/api/clientes/";
             let method = "POST";
             if (editId) {
@@ -164,20 +159,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
             try {
                 const response = await fetch(url, {
-                    method: method,
-                    headers: { 
+                    method,
+                    headers: {
                         "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}` // 🔐 ENVIAR TOKEN
+                        "Authorization": `Bearer ${token}`
                     },
-                    body: JSON.stringify(data), 
+                    body: JSON.stringify(data),
                 });
-        
+
                 if (response.ok) {
-                    const msg = editId ? "✅ Cliente actualizado" : "✅ Cliente agregado";
-                    alert(msg);
+                    alert(editId ? "✅ Cliente actualizado" : "✅ Cliente agregado");
                     modal.classList.add("hidden");
                     resetModalToCreateMode();
-                    cargarClientes(); // Recargar la tabla
+                    await cargarClientes();
                 } else if (response.status === 401) {
                     alert("Tu sesión ha expirado. Por favor, inicia sesión de nuevo.");
                     window.location.href = "/login/";
@@ -193,27 +187,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ===============================================
-    // 5. Funciones Helper (Editar/Borrar/Resetear)
+    // 6. Helpers
     // ===============================================
-    
     function resetModalToCreateMode() {
         if (!form || !modalTitle || !modalSubmitBtn) return;
-        
-        form.reset(); 
+        form.reset();
         delete form.dataset.editId;
-        
         modalTitle.textContent = "Nuevo Cliente";
         modalSubmitBtn.textContent = "Aceptar";
     }
 
     function handleEditCliente(clienteId) {
         const cliente = allClientes.find(c => c.id == clienteId);
-        if (!cliente) {
-            alert("Error: No se encontraron los datos del cliente.");
-            return;
-        }
-
-        if (!form || !modalTitle || !modalSubmitBtn) return;
+        if (!cliente || !form || !modalTitle || !modalSubmitBtn) return;
 
         form.dataset.editId = clienteId;
         modalTitle.textContent = `Editando Cliente: ${cliente.nombre} ${cliente.apellido}`;
@@ -221,8 +207,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         form.querySelector("#nombre").value = cliente.nombre || '';
         form.querySelector("#apellido").value = cliente.apellido || '';
-        form.querySelector("#dni").value = cliente.dni || ''; 
-        form.querySelector("#direccion").value = cliente.direccion || ''; 
+        form.querySelector("#dni").value = cliente.dni || '';
+        form.querySelector("#direccion").value = cliente.direccion || '';
         form.querySelector("#telefono").value = cliente.telefono || '';
         form.querySelector("#email").value = cliente.email || '';
 
@@ -237,14 +223,12 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const response = await fetch(`http://${window.location.hostname}:8000/api/clientes/${clienteId}/`, {
                 method: 'DELETE',
-                headers: {
-                    'Authorization': `Bearer ${token}` // 🔐 ENVIAR TOKEN
-                }
+                headers: { 'Authorization': `Bearer ${token}` }
             });
 
             if (response.status === 204) {
                 alert("✅ Cliente y sus matafuegos asociados eliminados.");
-                cargarClientes(); 
+                await cargarClientes();
             } else if (response.status === 401) {
                 alert("Tu sesión ha expirado. Por favor, inicia sesión de nuevo.");
                 window.location.href = "/login/";

@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
 from usuarios.permissions import IsAdminUser 
 from .models import Movimiento
-from .serializers import MovimientoSerializer
+from .serializers import MovimientoSerializer, MovimientoPapeleraSerializer
 
 
 class MovimientoListCreateAPIView(APIView):
@@ -28,9 +28,6 @@ class MovimientoListCreateAPIView(APIView):
 
 
 class MovimientoDetailAPIView(APIView):
-    # Quitamos permission_classes fijo de aquí, usamos get_permissions
-    
-    # ✅ 2. LÓGICA DINÁMICA DE PERMISOS
     def get_permissions(self):
         """
         Si intentan BORRAR (DELETE), solo pasa el Admin.
@@ -56,5 +53,33 @@ class MovimientoDetailAPIView(APIView):
     def delete(self, request, pk):
         movimiento = get_object_or_404(Movimiento.todos, pk=pk)
         movimiento.activo = False
+        movimiento.modificado_por = request.user
         movimiento.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PapeleraMovimientosAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        movimientos_borrados = (
+            Movimiento.todos.filter(activo=False)
+            .select_related('modificado_por')
+            .order_by('-modificado_en', '-id')
+        )
+        serializer = MovimientoPapeleraSerializer(movimientos_borrados, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class RestaurarMovimientoAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        movimiento = get_object_or_404(Movimiento.todos, pk=pk, activo=False)
+        movimiento.activo = True
+        movimiento.modificado_por = request.user
+        movimiento.save()
+        return Response({
+            "mensaje": f"Movimiento '{movimiento.descripcion}' restaurado con éxito.",
+            "id": movimiento.id
+        }, status=status.HTTP_200_OK)

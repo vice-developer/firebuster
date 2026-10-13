@@ -36,6 +36,9 @@ class Cliente(models.Model):
     modificado_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True, related_name="clientes_modificados")
     
     activo = models.BooleanField(default=True, db_index=True)
+    eliminado_en = models.DateTimeField(null=True, blank=True)
+    # Permite desactivar avisos automáticos para un cliente en particular
+    notificaciones_activas = models.BooleanField(default=True)
 
     objects = ActivoManager()
     todos = models.Manager() 

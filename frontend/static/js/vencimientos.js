@@ -86,13 +86,29 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        backgroundColor: 'rgba(0,0,0,0.85)',
                         titleFont: { size: 16 },
                         bodyFont: { size: 14, weight: 'bold' },
                         displayColors: false,
                         callbacks: {
                             label: function(context) {
-                                return `Total: ${context.parsed.y} equipos`;
+                                const index = context.dataIndex;
+                                const total = context.parsed.y;
+                                const detalle = data[index].detalle_tipos || {};
+                                
+                                const lineas = [`Total: ${total} equipo${total !== 1 ? 's' : ''}`];
+                                
+                                // Agregar desglose por tipo si hay más de un tipo o si hay datos
+                                const tipos = Object.keys(detalle);
+                                if (tipos.length > 0) {
+                                    lineas.push('─────────────────');
+                                    tipos.forEach(tipo => {
+                                        const cant = detalle[tipo];
+                                        lineas.push(`${tipo}: ${cant} equipo${cant !== 1 ? 's' : ''}`);
+                                    });
+                                }
+                                
+                                return lineas;
                             }
                         }
                     }
@@ -115,4 +131,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-});
+});

@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from .models import Comunicacion
 from .serializers import ComunicacionSerializer
+from .services import NotificacionService
 from matafuegos.models import Matafuego
 
 
@@ -169,3 +170,82 @@ class EnviarMasivoView(APIView):
                 resultados["detalles"].append(f"Cliente {cliente.id}: {detalle}")
 
         return Response(resultados, status=status.HTTP_200_OK)
+
+
+class PendientesView(APIView):
+    """
+    Lista únicamente los avisos de matafuegos recargados listos para entregar/retirar
+    que estén pendientes de envío (fue_enviado=False).
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from django.db.models import Q
+        pendientes = (
+            Comunicacion.objects
+            .filter(fue_enviado=False)
+            .filter(Q(asunto__icontains='listo') | Q(mensaje__icontains='listo para retirar'))
+            .select_related('cliente', 'usuario')
+            .order_by('-fecha_envio')
+        )
+        serializer = ComunicacionSerializer(pendientes, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class EnviarPendienteView(APIView):
+    """Envía un mensaje pendiente específico por su ID."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        comunicacion = get_object_or_404(Comunicacion, pk=pk, fue_enviado=False)
+
+        exito, detalle = NotificacionService.enviar_notificacion(
+            comunicacion.cliente,
+            comunicacion.canal,
+            comunicacion.asunto,
+            comunicacion.mensaje
+        )
+
+        if exito:
+            comunicacion.fue_enviado = True
+            comunicacion.usuario = request.user
+            comunicacion.save()
+            return Response(
+                {"mensaje": f"Mensaje enviado correctamente por {comunicacion.canal}."},
+                status=status.HTTP_200_OK
+            )
+        else:
+            return Response(
+                {"error": f"No se pudo enviar: {detalle}"},
+                status=status.HTTP_502_BAD_GATEWAY
+            )
+
+
+class DescartarPendienteView(APIView):
+    """Descarta (elimina) un mensaje pendiente sin enviarlo."""
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk):
+        comunicacion = get_object_or_404(Comunicacion, pk=pk, fue_enviado=False)
+        comunicacion.delete()
+        return Response(
+            {"mensaje": "Mensaje pendiente descartado."},
+            status=status.HTTP_200_OK
+        )
+
+
+class DescartarAvisoView(APIView):
+    """Descarta (elimina) uno o más mensajes pendientes asociados a un aviso de retiro."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        ids = request.data.get('ids', [])
+        if not ids:
+            return Response({"error": "No se proporcionaron IDs."}, status=status.HTTP_400_BAD_REQUEST)
+
+        Comunicacion.objects.filter(id__in=ids, fue_enviado=False).delete()
+        return Response(
+            {"mensaje": "Aviso pendiente descartado correctamente."},
+            status=status.HTTP_200_OK
+        )
+

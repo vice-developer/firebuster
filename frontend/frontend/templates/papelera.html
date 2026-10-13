@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIREBUSTER — Papelera de Reciclaje</title>
+  <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/papelera.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="{% static 'js/papelera.js' %}" defer></script>
+</head>
+
+<body>
+
+  {% include 'includes/navbar.html' with active_page='papelera' %}
+
+  <div class="papelera-container">
+
+    <div class="papelera-header">
+      <h1><i class="fas fa-trash-alt" style="color: var(--accent-red);"></i> Papelera de Reciclaje</h1>
+      <p>Gestión y recuperación de registros eliminados del sistema (Exclusivo Administradores)</p>
+    </div>
+
+    <!-- Tarjetas Resumen -->
+    <div class="card-container-papelera">
+      <div class="card-papelera clientes">
+        <h3>Clientes Eliminados</h3>
+        <p class="count" id="count-clientes">-</p>
+        <span class="card-icon"><i class="fas fa-users-slash"></i></span>
+      </div>
+
+      <div class="card-papelera matafuegos">
+        <h3>Matafuegos Eliminados</h3>
+        <p class="count" id="count-matafuegos">-</p>
+        <span class="card-icon"><i class="fas fa-fire-extinguisher"></i></span>
+      </div>
+
+      <div class="card-papelera movimientos">
+        <h3>Movimientos Cta. Cte.</h3>
+        <p class="count" id="count-movimientos">-</p>
+        <span class="card-icon"><i class="fas fa-receipt"></i></span>
+      </div>
+    </div>
+
+    <!-- Gestión Papelera -->
+    <div class="gestion-papelera">
+
+      <div class="papelera-toolbar">
+        <div class="papelera-tabs">
+          <button class="papelera-tab active" data-tab="clientes">
+            <i class="fas fa-users"></i> Clientes
+            <span class="tab-badge" id="tab-badge-clientes">0</span>
+          </button>
+          <button class="papelera-tab" data-tab="matafuegos">
+            <i class="fas fa-fire-extinguisher"></i> Matafuegos
+            <span class="tab-badge" id="tab-badge-matafuegos">0</span>
+          </button>
+          <button class="papelera-tab" data-tab="movimientos">
+            <i class="fas fa-wallet"></i> Cuenta Corriente
+            <span class="tab-badge" id="tab-badge-movimientos">0</span>
+          </button>
+        </div>
+
+        <div class="papelera-actions-right">
+          <input type="text" id="papelera-search" class="papelera-search" placeholder="Filtrar registros...">
+          <button type="button" id="btn-refresh" class="btn-refresh" title="Actualizar datos">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content 1: Clientes -->
+      <div id="tab-clientes" class="tab-content active">
+        <div class="papelera-table-wrapper">
+          <table class="papelera-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">ID</th>
+                <th>Cliente</th>
+                <th>DNI</th>
+                <th>Contacto</th>
+                <th>Dirección</th>
+                <th>Fecha Eliminación</th>
+                <th>Eliminado Por</th>
+                <th style="text-align: center; width: 120px;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-clientes">
+              <tr>
+                <td colspan="8" class="papelera-empty"><i class="fas fa-spinner fa-spin"></i> Cargando clientes...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab Content 2: Matafuegos -->
+      <div id="tab-matafuegos" class="tab-content">
+        <div class="papelera-table-wrapper">
+          <table class="papelera-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">ID</th>
+                <th>Marca / Equipo</th>
+                <th>N° Serie</th>
+                <th>Tipo / Kilos</th>
+                <th>Cliente Asignado</th>
+                <th>Estado Cliente</th>
+                <th>Fecha Eliminación</th>
+                <th>Eliminado Por</th>
+                <th style="text-align: center; width: 120px;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-matafuegos">
+              <tr>
+                <td colspan="9" class="papelera-empty"><i class="fas fa-spinner fa-spin"></i> Cargando matafuegos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab Content 3: Movimientos Cuenta Corriente -->
+      <div id="tab-movimientos" class="tab-content">
+        <div class="papelera-table-wrapper">
+          <table class="papelera-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">ID</th>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Categoría</th>
+                <th>Descripción</th>
+                <th>Monto</th>
+                <th>Fecha Baja</th>
+                <th>Eliminado Por</th>
+                <th style="text-align: center; width: 120px;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-movimientos">
+              <tr>
+                <td colspan="9" class="papelera-empty"><i class="fas fa-spinner fa-spin"></i> Cargando movimientos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Modal de Confirmación para Restaurar -->
+  <div id="modal-confirm" class="modal-confirm hidden">
+    <div class="modal-confirm-card">
+      <div class="icon-wrap">
+        <i class="fas fa-undo"></i>
+      </div>
+      <h3 id="modal-title">¿Restaurar registro?</h3>
+      <p id="modal-desc">El registro volverá a estar activo y visible en el sistema normal.</p>
+      <div class="modal-confirm-buttons">
+        <button type="button" id="modal-btn-cancel" class="btn-modal-cancel">Cancelar</button>
+        <button type="button" id="modal-btn-confirm" class="btn-modal-ok">Restaurar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificaciones -->
+  <div id="papelera-toast" class="papelera-toast">
+    <i class="fas fa-info-circle"></i> <span id="toast-text"></span>
+  </div>
+
+</body>
+
+</html>

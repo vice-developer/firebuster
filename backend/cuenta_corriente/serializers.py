@@ -38,3 +38,20 @@ class MovimientoSerializer(serializers.ModelSerializer):
                     f"No puedes cargar movimientos más allá de una semana en el futuro (Límite: {fecha_limite})."
                 )
             return value
+
+
+class MovimientoPapeleraSerializer(serializers.ModelSerializer):
+    eliminado_por = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Movimiento
+        fields = [
+            'id', 'fecha', 'tipo', 'categoria', 'descripcion',
+            'monto', 'modificado_en', 'eliminado_por', 'activo'
+        ]
+
+    def get_eliminado_por(self, obj):
+        if obj.modificado_por:
+            nombre = f"{obj.modificado_por.nombre} {obj.modificado_por.apellido}".strip()
+            return nombre or obj.modificado_por.email
+        return "-"

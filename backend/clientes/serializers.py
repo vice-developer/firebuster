@@ -42,3 +42,21 @@ class ClienteSerializer(serializers.ModelSerializer):
             )
             
         return data
+
+
+class ClientePapeleraSerializer(serializers.ModelSerializer):
+    eliminado_por = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Cliente
+        fields = [
+            'id', 'nombre', 'apellido', 'dni', 'telefono',
+            'email', 'direccion', 'fecha_alta', 'eliminado_en',
+            'activo', 'eliminado_por'
+        ]
+
+    def get_eliminado_por(self, obj):
+        if obj.modificado_por:
+            nombre = f"{obj.modificado_por.nombre} {obj.modificado_por.apellido}".strip()
+            return nombre or obj.modificado_por.email
+        return "-"

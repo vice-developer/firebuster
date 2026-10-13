@@ -1,19 +1,22 @@
 from django.urls import path
-from .views import ListaYCreaMatafuego, DetalleMatafuego, VencimientosAPIView, VencimientosAnualesView, AlertasDescarteView
+from .views import (
+    ListaYCreaMatafuego,
+    DetalleMatafuego,
+    VencimientosAPIView,
+    VencimientosAnualesView,
+    AlertasDescarteView,
+    ExportarMatafuegosExcelView,
+    PapeleraMatafuegosAPIView,
+    RestaurarMatafuegoAPIView,
+)
 
 urlpatterns = [
-    # ✅ Ruta para: /api/matafuegos/
     path('', ListaYCreaMatafuego.as_view(), name='matafuegos-lista'),
-    
-    # ✅ Ruta para: /api/matafuegos/vencimientos/
     path('vencimientos/', VencimientosAPIView.as_view(), name='matafuegos-vencimientos'),
-    
-    # ✅ Ruta para: /api/matafuegos/metricas/vencimientos-anuales/
     path('metricas/vencimientos-anuales/', VencimientosAnualesView.as_view(), name='metricas-vencimientos-anuales'),
-
-    # ✅ Ruta para: /api/matafuegos/metricas/alertas-descarte/
     path('metricas/alertas-descarte/', AlertasDescarteView.as_view(), name='metricas-alertas-descarte'),
-
-    # ✅ Ruta para: /api/matafuegos/1/
+    path('exportar-excel/', ExportarMatafuegosExcelView.as_view(), name='matafuegos-exportar-excel'),
+    path('papelera/', PapeleraMatafuegosAPIView.as_view(), name='matafuegos-papelera'),
+    path('papelera/<int:pk>/restaurar/', RestaurarMatafuegoAPIView.as_view(), name='matafuegos-papelera-restaurar'),
     path('<int:pk>/', DetalleMatafuego.as_view(), name='matafuego-detalle'),
 ]

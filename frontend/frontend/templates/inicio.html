@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIREBUSTER — Sistema de Gestión y Trazabilidad</title>
+
+    <!-- Tipografía institucional y FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Estilos base y tokens del proyecto -->
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'css/inicio.css' %}">
+
+    <link rel="icon" href="{% static 'images/logo.png' %}">
+
+    <!-- Script de aplicación instantánea del tema guardado -->
+    <script>
+        (function () {
+            try {
+                const localTheme = localStorage.getItem('theme');
+                if (localTheme === 'light') {
+                    document.body.classList.add('light-mode');
+                }
+            } catch (e) {
+                console.error("Error al aplicar tema:", e);
+            }
+        })();
+    </script>
+</head>
+<body class="inicio-body">
+
+    <!-- Capa de oscurecimiento suave sobre fondo.jpg -->
+    <div class="inicio-overlay"></div>
+
+    <div class="inicio-wrapper">
+
+        <!-- 1. Barra de Navegación Superior -->
+        <nav class="inicio-nav">
+            <a href="{% url 'inicio' %}" class="inicio-nav-brand">
+                <img src="{% static 'images/logo.png' %}" alt="Logo Firebuster">
+                <span class="brand-title">FIREBUSTER</span>
+                <span class="brand-badge">OFICIAL</span>
+            </a>
+
+            <div class="inicio-nav-actions">
+                <button id="theme-toggle-inicio" class="theme-toggle-nav" title="Cambiar modo Claro/Oscuro">
+                    <i class="fas fa-sun"></i>
+                </button>
+                <button id="btnNavLogin" class="btn-nav-login">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </button>
+            </div>
+        </nav>
+
+        <!-- 2. Hero Section Central -->
+        <main class="inicio-hero">
+            <div class="hero-logo-box">
+                <img src="{% static 'images/logo.png' %}" alt="Firebuster Logo Principal">
+            </div>
+
+            <h1 class="hero-tagline">
+                Sistema Integral de Gestión y <span class="highlight">Control de Matafuegos</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Plataforma integral para trazabilidad de equipos, cálculo inteligente de vencimientos preventivos a 60 días, pruebas hidráulicas y notificaciones automáticas vía WhatsApp.
+            </p>
+
+            <div class="hero-actions">
+                <button id="btnHeroLogin" class="btn-hero-primary">
+                    <i class="fas fa-shield-alt"></i> Ingresar al Sistema
+                </button>
+            </div>
+
+            <!-- 3. Tarjetas de Módulos Destacados -->
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-fire-extinguisher"></i></div>
+                    <h3>Parque de Matafuegos</h3>
+                    <p>Trazabilidad individual con marca, kilos, fecha de carga y lectura rápida de código QR.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
+                    <h3>Vencimientos & Alertas</h3>
+                    <p>Alertas preventivas a 60 días, vencimientos de carga anual y control de prueba hidráulica (PH).</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fab fa-whatsapp"></i></div>
+                    <h3>Avisos por WhatsApp</h3>
+                    <p>Notificaciones directas y masivas a clientes con recordatorios automáticos de mantenimiento.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-wallet"></i></div>
+                    <h3>Cuenta Corriente</h3>
+                    <p>Control financiero de caja diaria, registro de ingresos/gastos y balance contable en tiempo real.</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- 4. Pie de Página -->
+        <footer class="inicio-footer">
+            <p>FIREBUSTER &copy; 2026 — Sistema de Gestión y Seguridad Contra Incendios. Todos los derechos reservados.</p>
+        </footer>
+
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- 5. MODAL DE LOGIN INTEGRADO (Reutiliza la estructura de login) -->
+    <!-- ============================================================== -->
+    <div id="loginModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalLoginTitle">
+        <div class="modal-content-box">
+            <button id="btnCloseModal" class="modal-close-btn" title="Cerrar ventana">&times;</button>
+            
+            <div class="login-frame" style="width: 100%; box-sizing: border-box;">
+                <img src="{% static 'images/logo.png' %}" alt="Logo">
+                <h2 id="modalLoginTitle">Iniciar Sesión</h2>
+
+                <div id="modalSesionExistente" style="display:none; width: 100%; box-sizing: border-box; margin-bottom: 14px; padding: 10px 12px; background: rgba(59, 130, 246, 0.15); border: 1px solid #3b82f6; border-radius: 6px; font-size: 0.85rem; color: var(--text-main); text-align: center;">
+                    <span>Sesión previa activa:</span>
+                    <a href="/dashboard/" style="color: #60a5fa; font-weight: 600; margin-left: 6px; text-decoration: underline;">Ir directo al Dashboard</a>
+                </div>
+
+                <form id="modalLoginForm">
+                    <input type="email" id="modalEmail" name="email" placeholder="Email" autocomplete="username" required>
+
+                    <div class="password-container">
+                        <input type="password" id="modalPassword" name="password" placeholder="Contraseña" autocomplete="current-password" required>
+                        <svg id="modalTogglePassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" title="Mostrar/Ocultar contraseña">
+                            <path id="modal-eye-open"
+                                d="M12 4.5C7 4.5 2.73 7.61 1 12 c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5 c-1.73-4.39-6-7.5-11-7.5z" />
+                            <circle id="modal-pupil" cx="12" cy="12" r="3" />
+                            <path id="modal-eye-closed" d="M2 2l20 20" stroke="black" stroke-width="2" style="display:none" />
+                        </svg>
+                    </div>
+
+                    <button type="submit">Ingresar</button>
+                </form>
+
+                <div id="modalMensaje"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de interacción y autenticación de la página de inicio -->
+    <script src="{% static 'js/inicio.js' %}"></script>
+
+</body>
+</html>

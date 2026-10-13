@@ -82,6 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const clientResultsContainer = document.getElementById("client-search-results");
     const searchPrompt = document.getElementById("search-prompt");
     const btnImprimirLote = document.getElementById("btn-imprimir-lote");
+    const btnExportarExcel = document.getElementById("btn-exportar-excel");
 
     // Lote Set
     let selectedLoteIds = new Set();
@@ -94,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const modalSubmitBtn = modal?.querySelector('button[type="submit"]');
 
     // ===============================================
-    // 🚀 2. CARGAR DATOS INICIALES (CON TOKEN)
+    // 2. CARGAR DATOS INICIALES
     // ===============================================
     async function cargarDatosIniciales() {
         try {
@@ -103,7 +104,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 'Authorization': `Bearer ${token}`
             };
 
-            // Pedimos Clientes y Matafuegos en paralelo
             const [resClientes, resMatafuegos] = await Promise.all([
                 fetch("http://" + window.location.hostname + ":8000/api/clientes/", { headers }),
                 fetch("http://" + window.location.hostname + ":8000/api/matafuegos/", { headers })
@@ -120,11 +120,19 @@ document.addEventListener("DOMContentLoaded", function () {
             allClientes = await resClientes.json();
             allMatafuegos = await resMatafuegos.json();
 
-            // Actualizar las Cards de estadísticas
             actualizarCards(allMatafuegos);
 
-            // Opcional: Mostrar mensaje inicial o lista vacía
-            if (searchPrompt) searchPrompt.style.display = 'block';
+            // Restaurar búsqueda guardada al iniciar o después de refrescar
+            const savedTerm = sessionStorage.getItem('fb_mf_search') || '';
+            if (savedTerm) {
+                searchInput.value = savedTerm;
+                searchPrompt.style.display = 'none';
+                const matchingClients = buscarClientes(savedTerm);
+                displayClientResults(matchingClients);
+                restaurarAcordeon();
+            } else {
+                if (searchPrompt) searchPrompt.style.display = 'block';
+            }
 
         } catch (error) {
             console.error("Error cargando datos:", error);
@@ -132,7 +140,10 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Llamamos a la función al iniciar
+    async function refrescarDatos() {
+        await cargarDatosIniciales();
+    }
+
     cargarDatosIniciales();
 
     // ===============================================
@@ -169,35 +180,49 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // --- BUSCADOR ---
+    function buscarClientes(term) {
+        const q = term.toLowerCase();
+        return allClientes.filter(cliente => {
+            const fullName = `${cliente.nombre || ''} ${cliente.apellido || ''}`.toLowerCase();
+            const dni = (cliente.dni || '').toLowerCase();
+            const telefono = (cliente.telefono || '').toLowerCase();
+            const id = (cliente.id || '').toString();
+
+            const clientMatafuegos = allMatafuegos.filter(mf => mf.cliente === cliente.id);
+            const hasMatchingMatafuego = clientMatafuegos.some(mf =>
+                (mf.ubicacion || '').toLowerCase().includes(q) ||
+                (mf.numero_serie || '').toLowerCase().includes(q)
+            );
+
+            return fullName.includes(q) || dni.includes(q) || telefono.includes(q) ||
+                   id.includes(q) || hasMatchingMatafuego;
+        });
+    }
+
     searchInput.addEventListener("input", () => {
-        const term = searchInput.value.toLowerCase().trim();
+        const term = searchInput.value.trim();
+        sessionStorage.setItem('fb_mf_search', term);
+
         if (term.length === 0) {
             searchPrompt.style.display = 'block';
             clientResultsContainer.innerHTML = '';
             return;
         }
         searchPrompt.style.display = 'none';
-
-        const matchingClients = allClientes.filter(cliente => {
-            const nombre = (cliente.nombre || '').toLowerCase();
-            const apellido = (cliente.apellido || '').toLowerCase();
-            const dni = (cliente.dni || '').toLowerCase();
-            const fullName = `${nombre} ${apellido}`;
-            const telefono = (cliente.telefono || '').toLowerCase();
-            const id = (cliente.id || '').toString().toLowerCase();
-
-            // Buscar si algún matafuego de este cliente coincide por ubicación/patente, nro serie, etc
-            const clientMatafuegos = allMatafuegos.filter(mf => mf.cliente === cliente.id);
-            const hasMatchingMatafuego = clientMatafuegos.some(mf => {
-                const ubicacion = (mf.ubicacion || '').toLowerCase();
-                const numeroSerie = (mf.numero_serie || '').toLowerCase();
-                return ubicacion.includes(term) || numeroSerie.includes(term);
-            });
-
-            return fullName.includes(term) || dni.includes(term) || telefono.includes(term) || id.includes(term) || hasMatchingMatafuego;
-        });
-        displayClientResults(matchingClients);
+        displayClientResults(buscarClientes(term));
     });
+
+    function restaurarAcordeon() {
+        const activeId = sessionStorage.getItem('fb_mf_active_client');
+        if (!activeId) return;
+        const btn = clientResultsContainer.querySelector(`[data-cliente-id="${activeId}"]`);
+        const item = btn?.closest('.client-result-item');
+        if (!item) return;
+        const details = item.querySelector('.client-matafuegos-details');
+        const arrow = item.querySelector('.flecha-cliente');
+        if (details) details.classList.remove('hidden');
+        if (arrow) arrow.classList.add('open');
+    }
 
     // --- DIBUJAR RESULTADOS (ACORDEÓN) ---
     function displayClientResults(clients) {
@@ -269,8 +294,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 matafuegosHtml = '<div class="subtabla-empty">Este cliente no tiene matafuegos registrados.</div>';
             }
 
-            // Botón agregar
-            matafuegosHtml += `<button class="btn-agregar-mf-a-cliente" data-cliente-id="${cliente.id}">+ Agregar Matafuego a este Cliente</button>`;
+            // Botones de acción bajo la tabla del cliente
+            matafuegosHtml += `
+              <div class="subtabla-bottom-actions">
+                <button class="btn-exportar-excel-cliente" data-cliente-id="${cliente.id}" title="Exportar matafuegos de este cliente a Excel">
+                  <i class="fas fa-file-excel"></i> Exportar Excel
+                </button>
+                <button class="btn-agregar-mf-a-cliente" data-cliente-id="${cliente.id}">
+                  <i class="fas fa-plus"></i> Agregar Matafuego a este Cliente
+                </button>
+              </div>`;
 
             // Item Cliente
             const item = document.createElement('div');
@@ -295,7 +328,15 @@ document.addEventListener("DOMContentLoaded", function () {
     // --- DELEGACIÓN DE EVENTOS (Clics en botones y acordeón) ---
     clientResultsContainer.addEventListener('click', (e) => {
 
-        // 1. Botón "+ Agregar"
+        // 1. Botón "Exportar Excel" por cliente
+        const excelClientBtn = e.target.closest('.btn-exportar-excel-cliente');
+        if (excelClientBtn) {
+            e.stopPropagation();
+            descargarExcel(excelClientBtn.dataset.clienteId);
+            return;
+        }
+
+        // 2. Botón "+ Agregar"
         const addButton = e.target.closest('.btn-agregar-mf-a-cliente');
         if (addButton && modal) {
             e.stopPropagation();
@@ -362,7 +403,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // 4. Barra del Acordeón (Abrir/Cerrar)
+        // 4. Acordeón — abrir/cerrar y guardar cliente activo
         const infoBar = e.target.closest('.client-info-bar');
         if (infoBar) {
             const clientItem = infoBar.closest('.client-result-item');
@@ -371,6 +412,13 @@ document.addEventListener("DOMContentLoaded", function () {
             if (details && arrow) {
                 const isHidden = details.classList.toggle('hidden');
                 arrow.classList.toggle('open', !isHidden);
+                // Guardar cliente activo para restaurarlo tras refrescar
+                const addBtn = clientItem.querySelector('[data-cliente-id]');
+                if (addBtn && !isHidden) {
+                    sessionStorage.setItem('fb_mf_active_client', addBtn.dataset.clienteId);
+                } else if (isHidden) {
+                    sessionStorage.removeItem('fb_mf_active_client');
+                }
             }
         }
         // 5. Checkboxes de Lote
@@ -398,6 +446,32 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             handlePrintMatafuego(Array.from(selectedLoteIds));
         });
+    }
+
+    // Exportar Excel global — descarga todos los matafuegos activos
+    if (btnExportarExcel) {
+        btnExportarExcel.addEventListener('click', () => descargarExcel(null));
+    }
+
+    async function descargarExcel(clienteId) {
+        const url = clienteId
+            ? `http://${window.location.hostname}:8000/api/matafuegos/exportar-excel/?cliente_id=${clienteId}`
+            : `http://${window.location.hostname}:8000/api/matafuegos/exportar-excel/`;
+        try {
+            const response = await fetch(url, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!response.ok) { alert('❌ Error al generar el Excel.'); return; }
+            const blob = await response.blob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = clienteId ? `matafuegos_cliente_${clienteId}.xlsx` : 'matafuegos_todos.xlsx';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        } catch (e) {
+            console.error(e);
+            alert('❌ Error de conexión al exportar Excel.');
+        }
     }
 
     // ===============================================
@@ -504,9 +578,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
                 if (response.ok) {
-                    // Se usa editId en lugar de isEdit (que no estaba definido)
                     alert(editId ? "✅ Matafuego actualizado" : "✅ Matafuego agregado");
-                    location.reload();
+                    modal.classList.add('hidden');
+                    resetModalToCreateMode();
+                    await refrescarDatos();
                 } else if (response.status === 401) {
                     alert("Tu sesión ha expirado. Inicia sesión nuevamente.");
                     window.location.href = "/login/";
@@ -603,7 +678,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function handleDeleteMatafuego(matafuegoId) {
-        if (!confirm('¿Eliminar este matafuego?')) return;
+        const confirmado = await mostrarConfirmacion(
+            "🗑️ Eliminar Matafuego",
+            "¿Estás seguro de que querés <strong>eliminar</strong> este matafuego?<br><small>Esta acción realiza un borrado lógico (se puede recuperar).</small>"
+        );
+        if (!confirmado) return;
         try {
             const response = await fetch(`http://${window.location.hostname}:8000/api/matafuegos/${matafuegoId}/`, {
                 method: 'DELETE',
@@ -611,7 +690,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
             if (response.status === 204) {
                 alert("✅ Eliminado.");
-                location.reload();
+                await refrescarDatos();
             } else if (response.status === 401) {
                 alert("Sesión expirada.");
             } else {
@@ -622,25 +701,28 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function handlePrintMatafuego(matafuegosIds) {
+    async function handlePrintMatafuego(matafuegosIds) {
         // Permitir que reciba un solo ID o un Array
         const idsArray = Array.isArray(matafuegosIds) ? matafuegosIds : [matafuegosIds];
         
         if (idsArray.length === 0) return;
 
-        // Fijamos el logo por defecto para agilizar el taller
-        const incluirLogo = confirm("¿Deseas incluir el logotipo de FIREBUSTER en las etiquetas?");
-        
-        const printArea = document.getElementById('etiqueta-print-area');
+        // ✅ Modal personalizado (no puede ser bloqueado por el navegador)
+        const incluirLogo = await mostrarConfirmacion(
+            "🖨️ Imprimir Etiqueta",
+            "¿Deseas incluir el <strong>logotipo de FIREBUSTER</strong> en las etiquetas?"
+        );
         
         const currentYear = new Date().getFullYear();
         const years = [currentYear, currentYear+1, currentYear+2, currentYear+3];
         const months = [1,2,3,4,5,6,7,8,9,10,11,12];
 
-        const logoHtml = incluirLogo ? `<div class="eti-logo"><i class="fas fa-fire-extinguisher"></i> FIREBUSTER</div>` : `<div></div>`;
+        const logoHtml = incluirLogo
+            ? `<div class="eti-logo"><span style="font-size:14px;">🧯</span> FIREBUSTER</div>`
+            : `<div></div>`;
 
-        let html = '';
-        let qrData = [];
+        let etiquetasHtml = '';
+        let qrTexts = [];
 
         idsArray.forEach((id, index) => {
             const mf = allMatafuegos.find(m => m.id_matafuego == id);
@@ -649,10 +731,10 @@ document.addEventListener("DOMContentLoaded", function () {
             let mesVto = -1, anioVto = -1;
             if (mf.vto_carga) {
                 anioVto = parseInt(mf.vto_carga.substring(0, 4));
-                mesVto = parseInt(mf.vto_carga.substring(5, 7));
+                mesVto  = parseInt(mf.vto_carga.substring(5, 7));
             }
 
-            html += `
+            etiquetasHtml += `
             <div class="eti-page">
                 <div class="eti-container">
                     <div class="eti-header">
@@ -665,87 +747,143 @@ document.addEventListener("DOMContentLoaded", function () {
                             <div class="eti-item-row"><div class="eti-circle ${mf.fecha_carga ? 'filled' : ''}"></div> Cargado</div>
                             <div class="eti-item-row"><div class="eti-circle"></div> Controlado</div>
                             <div class="eti-item-row"><div class="eti-circle"></div> Nuevo</div>
-                            <div style="height: 2mm;"></div>
+                            <div style="height:2mm;"></div>
                             <div class="eti-title-section">TIPO</div>
-                            <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'ABC' ? 'filled' : ''}"></div> ABC</div>
-                            <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'CO2' ? 'filled' : ''}"></div> CO2</div>
+                            <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'ABC'  ? 'filled' : ''}"></div> ABC</div>
+                            <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'CO2'  ? 'filled' : ''}"></div> CO2</div>
                             <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'Agua' ? 'filled' : ''}"></div> Agua</div>
                             <div class="eti-item-row"><div class="eti-circle ${mf.tipo === 'AFFF' ? 'filled' : ''}"></div> AFFF</div>
                         </div>
                         
                         <div class="eti-center">
                             <div class="eti-title-section">VENCIMIENTO</div>
-                            <div style="text-align:center; font-weight:bold; margin-bottom: 1mm;">AÑO</div>
-                            <div class="eti-grid" style="grid-template-columns: repeat(2, 1fr);">
+                            <div style="text-align:center;font-weight:bold;margin-bottom:1mm;">AÑO</div>
+                            <div class="eti-grid" style="grid-template-columns:repeat(2,1fr);">
                                 ${years.map(y => `<div class="eti-item"><div class="eti-circle ${y === anioVto ? 'filled' : ''}"></div> ${y}</div>`).join('')}
                             </div>
-                            
-                            <div style="text-align:center; font-weight:bold; margin-bottom: 1mm; margin-top: 2mm;">MES</div>
+                            <div style="text-align:center;font-weight:bold;margin-bottom:1mm;margin-top:2mm;">MES</div>
                             <div class="eti-grid">
                                 ${months.map(m => `<div class="eti-item"><div class="eti-circle ${m === mesVto ? 'filled' : ''}"></div> ${m}</div>`).join('')}
                             </div>
                         </div>
 
                         <div class="eti-right">
-                            <div id="qr-code-box-${index}" class="eti-qr"></div>
+                            <div id="qr-${index}" class="eti-qr"></div>
                             <strong>Nº SERIE: ${mf.numero_serie || 'S/N'}</strong>
                             <span>C: ${mf.cliente}</span>
                         </div>
                     </div>
                 </div>
-            </div>
-            `;
-            
-            qrData.push({
+            </div>`;
+
+            qrTexts.push({
                 index: index,
                 text: (mf.numero_serie || mf.id_matafuego).toString().toLowerCase()
             });
         });
 
-        printArea.innerHTML = html;
-        
-        // Generar QRs
-        qrData.forEach(qr => {
-            const qrBox = document.getElementById(`qr-code-box-${qr.index}`);
-            if (qrBox) {
-                new QRCode(qrBox, {
-                    text: qr.text,
-                    width: 75,
-                    height: 75,
-                    colorDark : "#000000",
-                    colorLight : "#ffffff",
-                    correctLevel : QRCode.CorrectLevel.L
-                });
-            }
-        });
+        // ✅ CSS embebido directamente (sin depender de archivos externos en la nueva ventana)
+        const css = `
+            * { box-sizing: border-box; }
+            body { margin: 0; padding: 0; background: white; font-family: Arial, Helvetica, sans-serif; color: #000; }
+            @page { size: 110mm 70mm; margin: 0; }
+            .eti-page { width: 110mm; height: 70mm; padding: 3mm 4mm; page-break-after: always; overflow: hidden; }
+            .eti-container { display: flex; flex-direction: column; width: 100%; height: 100%; border: 1px solid #000; padding: 2mm; }
+            .eti-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #000; padding-bottom: 1mm; margin-bottom: 2mm; height: 12mm; }
+            .eti-logo { font-size: 11px; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+            .eti-address { font-size: 7px; text-align: right; max-width: 45mm; }
+            .eti-body { display: flex; justify-content: space-between; flex: 1; gap: 2mm; }
+            .eti-left { width: 30%; font-size: 7px; display: flex; flex-direction: column; }
+            .eti-center { width: 45%; font-size: 7px; display: flex; flex-direction: column; border-left: 1px dashed #ccc; border-right: 1px dashed #ccc; padding: 0 2mm; }
+            .eti-right { width: 25%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+            .eti-qr { width: 20mm; height: 20mm; margin-bottom: 2mm; }
+            .eti-right strong { font-size: 8px; margin-bottom: 1mm; word-break: break-all; display: block; }
+            .eti-right span { font-size: 7px; word-break: break-all; }
+            .eti-title-section { font-weight: bold; text-align: center; margin-bottom: 1mm; background: #000; color: #fff; font-size: 7px; padding: 1px; }
+            .eti-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1mm; text-align: center; margin-bottom: 2mm; }
+            .eti-item { display: flex; flex-direction: column; align-items: center; font-size: 6px; }
+            .eti-circle { width: 3mm; height: 3mm; border: 1px solid #000; border-radius: 50%; margin-bottom: 0.5mm; display: inline-block; }
+            .eti-circle.filled { background-color: #000; }
+            .eti-item-row { display: flex; align-items: center; gap: 2px; margin-bottom: 1px; }
+        `;
 
-        // Darle un instante para que se rendericen los canvas de QR antes de imprimir
-        setTimeout(() => {
-            window.print();
-            // Desmarcar seleccionados despues de imprimir
-            selectedLoteIds.clear();
-            if (btnImprimirLote) {
-                btnImprimirLote.innerHTML = `<i class="fas fa-print"></i> Imprimir Lote`;
-                btnImprimirLote.style.opacity = '0.6';
-            }
-            // Forzar refreco visual (podemos volver a llamar a la misma búsqueda)
-            searchInput.dispatchEvent(new Event('input'));
-        }, 500);
+        // ✅ Abrir ventana nueva — Firefox siempre permite print() desde una ventana abierta por el usuario
+        const ventana = window.open('', '_blank', 'width=900,height=600');
+        if (!ventana) {
+            alert("❌ Firefox bloqueó la ventana emergente.\nPor favor permitilo para este sitio en la barra de dirección.");
+            return;
+        }
+
+        // Escribir el HTML completo con QRCode.js y auto-print
+        ventana.document.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Etiquetas FIREBUSTER</title>
+    <style>${css}</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+</head>
+<body>
+    ${etiquetasHtml}
+    <script>
+        // Generar QRs y luego imprimir
+        const qrTexts = ${JSON.stringify(qrTexts)};
+        function generarQRs() {
+            qrTexts.forEach(function(item) {
+                var el = document.getElementById('qr-' + item.index);
+                if (el && typeof QRCode !== 'undefined') {
+                    new QRCode(el, {
+                        text: item.text,
+                        width: 75,
+                        height: 75,
+                        colorDark: '#000000',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.L
+                    });
+                }
+            });
+        }
+        // Esperar a que QRCode.js esté cargado
+        if (typeof QRCode !== 'undefined') {
+            generarQRs();
+            setTimeout(function() { window.print(); }, 400);
+        } else {
+            window.onload = function() {
+                generarQRs();
+                setTimeout(function() { window.print(); }, 400);
+            };
+        }
+    <\/script>
+</body>
+</html>`);
+        ventana.document.close();
+
+        // Limpiar selección de lote
+        selectedLoteIds.clear();
+        if (btnImprimirLote) {
+            btnImprimirLote.innerHTML = `<i class="fas fa-print"></i> Imprimir Lote`;
+            btnImprimirLote.style.opacity = '0.6';
+        }
+        searchInput.dispatchEvent(new Event('input'));
     }
 
     // ===============================================
     // 6. FUNCIONES DE ACCIÓN RÁPIDA (TALLER)
     // ===============================================
     async function handleFastReload(matafuegoId) {
-        if (!confirm("⚡ ¿Registrar recarga AHORA? Esto actualizará la fecha de carga a hoy y el vencimiento a 1 año automáticamente.")) return;
+        const confirmado = await mostrarConfirmacion(
+            "⚡ Recarga Rápida",
+            "¿Registrar recarga AHORA?<br>Esto actualizará la fecha de carga a <strong>hoy</strong> y el vencimiento a <strong>1 año</strong> automáticamente."
+        );
+        if (!confirmado) return;
         
         const hoy = new Date();
         const yearCarga = hoy.getFullYear();
         const monthCarga = String(hoy.getMonth() + 1).padStart(2, '0');
         const fechaCargaStr = `${yearCarga}-${monthCarga}-01`;
 
-        const vtoCargaStr = `${yearCarga + 1}-${monthCarga}-01`;
-
+        // ✅ NO enviamos vto_carga — es un campo calculado (read_only) en el serializer.
+        // El backend lo calcula solo a partir de fecha_carga + 1 año.
         try {
             const response = await fetch(`http://${window.location.hostname}:8000/api/matafuegos/${matafuegoId}/`, {
                 method: "PATCH",
@@ -754,16 +892,17 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Authorization": `Bearer ${token}`
                 },
                 body: JSON.stringify({
-                    fecha_carga: fechaCargaStr,
-                    vto_carga: vtoCargaStr
+                    fecha_carga: fechaCargaStr
                 }),
             });
 
             if (response.ok) {
-                alert("⚡ Matafuegos Recargado Exitosamente.");
-                location.reload();
+                alert("⚡ Matafuego Recargado Exitosamente.");
+                await refrescarDatos();
             } else {
-                alert("❌ Error al recargar.");
+                const errorData = await response.json().catch(() => ({}));
+                console.error("Error PATCH recarga:", errorData);
+                alert("❌ Error al recargar: " + JSON.stringify(errorData));
             }
         } catch (error) {
             console.error(error);
@@ -772,7 +911,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function handleFastDeliver(matafuegoId) {
-        if (!confirm("📦 ¿Marcar como ENTREGADO y PAGADO?")) return;
+        const confirmado = await mostrarConfirmacion(
+            "📦 Marcar como Entregado",
+            "¿Confirmar que el equipo fue <strong>entregado</strong> y marcar como <strong>PAGADO</strong>?"
+        );
+        if (!confirmado) return;
 
         try {
             const response = await fetch(`http://${window.location.hostname}:8000/api/matafuegos/${matafuegoId}/`, {
@@ -789,13 +932,74 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (response.ok) {
                 alert("📦 Registrado como Entregado.");
-                location.reload();
+                await refrescarDatos();
             } else {
-                alert("❌ Error al actualizar estado.");
+                const errorData = await response.json().catch(() => ({}));
+                console.error("Error PATCH entregar:", errorData);
+                alert("❌ Error al actualizar estado: " + JSON.stringify(errorData));
             }
         } catch (error) {
             console.error(error);
             alert("❌ Error de conexión.");
         }
+    }
+
+    // ===============================================
+    // 7. MODAL DE CONFIRMACIÓN PERSONALIZADO
+    // ===============================================
+    function mostrarConfirmacion(titulo, mensaje) {
+        return new Promise((resolve) => {
+            // Crear overlay
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed; inset: 0; z-index: 9999;
+                background: rgba(0,0,0,0.6);
+                display: flex; align-items: center; justify-content: center;
+                backdrop-filter: blur(4px);
+                animation: fadeIn 0.15s ease;
+            `;
+
+            overlay.innerHTML = `
+                <div style="
+                    background: #1e1e2e; border: 1px solid #444; border-radius: 12px;
+                    padding: 28px 32px; max-width: 420px; width: 90%;
+                    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+                    animation: slideUp 0.2s ease;
+                ">
+                    <h3 style="margin: 0 0 12px 0; font-size: 1.1rem; color: #fff;">${titulo}</h3>
+                    <p style="margin: 0 0 24px 0; color: #ccc; line-height: 1.5; font-size: 0.95rem;">${mensaje}</p>
+                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                        <button id="confirm-cancel-btn" style="
+                            padding: 9px 20px; border-radius: 8px; border: 1px solid #555;
+                            background: transparent; color: #aaa; cursor: pointer; font-size: 0.9rem;
+                        ">Cancelar</button>
+                        <button id="confirm-ok-btn" style="
+                            padding: 9px 20px; border-radius: 8px; border: none;
+                            background: #e60000; color: #fff; cursor: pointer; font-size: 0.9rem; font-weight: bold;
+                        ">Confirmar</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(overlay);
+
+            overlay.querySelector('#confirm-ok-btn').addEventListener('click', () => {
+                document.body.removeChild(overlay);
+                resolve(true);
+            });
+            overlay.querySelector('#confirm-cancel-btn').addEventListener('click', () => {
+                document.body.removeChild(overlay);
+                resolve(false);
+            });
+            // Cerrar con Escape
+            const onKey = (e) => {
+                if (e.key === 'Escape') {
+                    document.body.removeChild(overlay);
+                    document.removeEventListener('keydown', onKey);
+                    resolve(false);
+                }
+            };
+            document.addEventListener('keydown', onKey);
+        });
     }
 });

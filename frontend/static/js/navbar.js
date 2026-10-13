@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // ✅ NUEVAS REFERENCIAS
     const crearUsuarioBtn = document.getElementById('crear-usuario-btn');
+    const navPapelera = document.getElementById('nav-papelera');
     const themeBtn = document.getElementById('theme-toggle');
     
     // Referencias para Sidebar Móvil
@@ -74,37 +75,78 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // 👤 2. LOGICA DE USUARIO Y ROLES (ACTUALIZADO)
+    // 👤 2. LÓGICA DE USUARIO Y ROLES (ROBUSTA & SINCRONIZADA)
     // ==========================================
-    try {
-        // Lee los datos guardados en el login
-        const usuarioData = JSON.parse(localStorage.getItem('usuario')); 
-        
-        if (usuarioData && usuarioData.nombre) {
-            // Actualiza el botón con el nombre
-            userMenuBtn.querySelector('span').textContent = `Hola, ${usuarioData.nombre}`;
-            
-            // ✅ LÓGICA DE ROLES: Mostrar botones solo si es ADMIN
-            if (usuarioData.rol === 'ADMIN') {
-                // Muestra botón crear usuario
-                if (crearUsuarioBtn) {
-                    crearUsuarioBtn.classList.remove('hidden');
-                    crearUsuarioBtn.style.display = 'block';
-                }
-                
-                // Muestra pestaña de configuración de etiquetas
-                if (menuEtiquetas) {
-                    menuEtiquetas.classList.remove('hidden');
-                    menuEtiquetas.style.display = 'block';
-                }
+    function aplicarPermisosRol(usuario) {
+        if (!usuario) return;
+
+        // Nombre para el menú de usuario
+        const nombreMostrar = usuario.nombre || (usuario.email ? usuario.email.split('@')[0] : 'Usuario');
+        if (userMenuBtn) {
+            const spanText = userMenuBtn.querySelector('span');
+            if (spanText) spanText.textContent = `Hola, ${nombreMostrar}`;
+        }
+
+        // Detección de rol tolerante a mayúsculas, minúsculas o flags
+        const rolNormalizado = (usuario.rol || '').trim().toUpperCase();
+        const esAdmin = rolNormalizado === 'ADMIN' || usuario.is_staff === true || usuario.is_superuser === true;
+
+        if (esAdmin) {
+            // MOSTRAR EXCLUSIVAMENTE AL ADMIN
+            if (crearUsuarioBtn) {
+                crearUsuarioBtn.classList.remove('hidden');
+                crearUsuarioBtn.style.display = 'block';
             }
-            
+            if (navPapelera) {
+                navPapelera.classList.remove('hidden');
+                navPapelera.style.display = 'flex';
+            }
         } else {
-            userMenuBtn.querySelector('span').textContent = 'Usuario';
+            // OCULTAR ESTRICTAMENTE AL OPERADOR Y OTROS ROLES
+            if (crearUsuarioBtn) {
+                crearUsuarioBtn.classList.add('hidden');
+                crearUsuarioBtn.style.display = 'none';
+            }
+            if (navPapelera) {
+                navPapelera.classList.add('hidden');
+                navPapelera.style.display = 'none';
+            }
+        }
+    }
+
+    // A. Aplicación inmediata desde caché local para renderizado instantáneo
+    try {
+        const cachedUser = JSON.parse(localStorage.getItem('usuario'));
+        if (cachedUser) {
+            aplicarPermisosRol(cachedUser);
         }
     } catch (e) {
-        console.error("Error al cargar datos de usuario:", e);
-        userMenuBtn.querySelector('span').textContent = 'Error';
+        console.warn("No se pudo leer usuario de localStorage:", e);
+    }
+
+    // B. Sincronización en segundo plano con el backend para verificar el rol real de la DB
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+        fetch('http://' + window.location.hostname + ':8000/api/usuarios/me/', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(res => {
+            if (res.ok) return res.json();
+            throw new Error('Token expirado o inválido');
+        })
+        .then(userData => {
+            if (userData) {
+                localStorage.setItem('usuario', JSON.stringify(userData));
+                aplicarPermisosRol(userData);
+            }
+        })
+        .catch(err => {
+            console.warn("Sincronización de usuario con backend:", err.message);
+        });
     }
 
     // ==========================================
@@ -129,9 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('refreshToken');
             localStorage.removeItem('usuario');
             
-            // Redirige a la página de login
-            // (Usamos la ruta raíz /login/ que configuramos recientemente)
-            window.location.href = '/login/';
+            // Redirige a la página de inicio (Landing Page)
+            window.location.href = '/';
         });
     }
 

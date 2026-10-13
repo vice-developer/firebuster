@@ -15,7 +15,7 @@
     })();
 </script>
 
-<script src="{% static 'js/navbar.js' %}" defer></script>
+<script src="{% static 'js/navbar.js' %}?v=2.2" defer></script>
 
 <div class="sidebar" id="main-sidebar">
     <div class="sidebar-header">
@@ -51,6 +51,10 @@
         <a href="{% url 'cuenta_corriente' %}"
             class="hide-on-mobile {% if active_page == 'cuenta_corriente' %}active{% endif %}">
             <i class="fas fa-wallet"></i> <span class="nav-text">Cuenta Corriente</span>
+        </a>
+        <a href="{% url 'papelera' %}" id="nav-papelera"
+            class="hidden hide-on-mobile {% if active_page == 'papelera' %}active{% endif %}">
+            <i class="fas fa-trash-alt"></i> <span class="nav-text">Papelera</span>
         </a>
     </div>
 
