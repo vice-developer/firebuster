@@ -16,12 +16,12 @@
     <div class="designer-wrapper">
         <!-- Panel Izquierdo: Configuración y Botones -->
         <div class="config-sidebar">
-            <h2>⚙️ Configuración</h2>
+            <h2>Configuración</h2>
             <p>Subí tu diseño base y arrastrá los textos para posicionarlos.</p>
 
             <form id="config-form" enctype="multipart/form-data">
                 <div class="form-group">
-                    <label>📷 Imagen de Fondo (.jpg / .png)</label>
+                    <label>Imagen de Fondo (.jpg / .png)</label>
                     <input type="file" id="imagen_fondo" name="imagen_fondo" accept="image/*" style="padding: 6px;">
                 </div>
 
@@ -38,51 +38,111 @@
 
                 <!-- Botones de Acción Secundaria -->
                 <button type="button" id="btn-vista-previa" class="btn-secondary" style="background-color: #2196F3; border: none; margin-top: 15px;">
-                    👁️ Ver Vista Previa PDF
+                    Vista Previa PDF
                 </button>
                 
-                <button type="button" id="btn-toggle-coords" class="btn-secondary">
-                    🔍 Ver Coordenadas (Avanzado)
+                <!-- Botón para desplegar / ocultar el selector de campos -->
+                <button type="button" id="btn-toggle-fields" class="btn-secondary" style="margin-top: 10px;">
+                    Seleccionar Campos
                 </button>
 
-                <!-- Panel de Coordenadas (Oculto por defecto) -->
-                <div id="advanced-coords" class="advanced-coords hidden">
-                    <p style="font-size: 11px; color: #888;">Valores calculados automáticamente en cm.</p>
-                    <div class="grid-2-col">
-                        <div class="form-group"><label>Propietario X</label><input type="number" step="0.1" name="coord_propietario_x" id="coord_propietario_x"></div>
-                        <div class="form-group"><label>Propietario Y</label><input type="number" step="0.1" name="coord_propietario_y" id="coord_propietario_y"></div>
-                        <div class="form-group"><label>Ubicación X</label><input type="number" step="0.1" name="coord_ubicacion_x" id="coord_ubicacion_x"></div>
-                        <div class="form-group"><label>Ubicación Y</label><input type="number" step="0.1" name="coord_ubicacion_y" id="coord_ubicacion_y"></div>
-                        <div class="form-group"><label>Kilos X</label><input type="number" step="0.1" name="coord_kilos_x" id="coord_kilos_x"></div>
-                        <div class="form-group"><label>Kilos Y</label><input type="number" step="0.1" name="coord_kilos_y" id="coord_kilos_y"></div>
-                        <div class="form-group"><label>Año Fab. X</label><input type="number" step="0.1" name="coord_fabricacion_x" id="coord_fabricacion_x"></div>
-                        <div class="form-group"><label>Año Fab. Y</label><input type="number" step="0.1" name="coord_fabricacion_y" id="coord_fabricacion_y"></div>
-                        <div class="form-group"><label>Nº Serie X</label><input type="number" step="0.1" name="coord_serie_x" id="coord_serie_x"></div>
-                        <div class="form-group"><label>Nº Serie Y</label><input type="number" step="0.1" name="coord_serie_y" id="coord_serie_y"></div>
-                        <div class="form-group"><label>Marca X</label><input type="number" step="0.1" name="coord_marca_x" id="coord_marca_x"></div>
-                        <div class="form-group"><label>Marca Y</label><input type="number" step="0.1" name="coord_marca_y" id="coord_marca_y"></div>
-                        <div class="form-group"><label>Tipo X</label><input type="number" step="0.1" name="coord_tipo_x" id="coord_tipo_x"></div>
-                        <div class="form-group"><label>Tipo Y</label><input type="number" step="0.1" name="coord_tipo_y" id="coord_tipo_y"></div>
-                        <div class="form-group"><label>F. Carga X</label><input type="number" step="0.1" name="coord_fecha_carga_x" id="coord_fecha_carga_x"></div>
-                        <div class="form-group"><label>F. Carga Y</label><input type="number" step="0.1" name="coord_fecha_carga_y" id="coord_fecha_carga_y"></div>
-                        <div class="form-group"><label>Vto Carga X</label><input type="number" step="0.1" name="coord_vto_carga_x" id="coord_vto_carga_x"></div>
-                        <div class="form-group"><label>Vto Carga Y</label><input type="number" step="0.1" name="coord_vto_carga_y" id="coord_vto_carga_y"></div>
-                        <div class="form-group"><label>Fecha PH X</label><input type="number" step="0.1" name="coord_fecha_ph_x" id="coord_fecha_ph_x"></div>
-                        <div class="form-group"><label>Fecha PH Y</label><input type="number" step="0.1" name="coord_fecha_ph_y" id="coord_fecha_ph_y"></div>
-                        <div class="form-group"><label>Vto PH X</label><input type="number" step="0.1" name="coord_vto_ph_x" id="coord_vto_ph_x"></div>
-                        <div class="form-group"><label>Vto PH Y</label><input type="number" step="0.1" name="coord_vto_ph_y" id="coord_vto_ph_y"></div>
+                <!-- Panel de Campos Activos (Se inicia oculto con la clase 'hidden') -->
+                <div id="fields-selector" class="fields-selector-box hidden">
+                    <h3 class="fields-selector-title">
+                        <i class="fa-solid fa-toggle-on"></i> Campos Activos
+                    </h3>
+                    <p class="fields-selector-subtitle">Prendé o apagá los datos que querés ver en la etiqueta.</p>
+                    
+                    <div class="selector-grid">
+                        <label class="switch-container">
+                            <span>Propietario</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-propietario" checked data-toggle-field="propietario">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Ubicación</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-ubicacion" checked data-toggle-field="ubicacion">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Kilos</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-kilos" checked data-toggle-field="kilos">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Año Fab.</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-fabricacion" checked data-toggle-field="fabricacion">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Nº Serie</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-serie" checked data-toggle-field="serie">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Marca</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-marca" checked data-toggle-field="marca">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Tipo</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-tipo" checked data-toggle-field="tipo">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Fecha PH</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-fecha_ph" checked data-toggle-field="fecha_ph">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Vto PH</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-vto_ph" checked data-toggle-field="vto_ph">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Fecha Carga</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-fecha_carga" checked data-toggle-field="fecha_carga">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
+                        <label class="switch-container">
+                            <span>Vto Carga</span>
+                            <span class="switch-wrapper">
+                                <input type="checkbox" id="show-vto_carga" checked data-toggle-field="vto_carga">
+                                <span class="slider"></span>
+                            </span>
+                        </label>
                     </div>
                 </div>
 
                 <div id="mensaje" style="margin-top:15px; text-align:center; font-weight:bold; min-height: 20px;"></div>
                 
-                <button type="submit" class="btn-guardar">💾 Guardar Diseño Final</button>
+                <button type="submit" class="btn-guardar">Guardar Diseño Final</button>
             </form>
         </div>
 
         <!-- Panel Derecho: Vista Previa Visual -->
         <div class="canvas-area">
-            <h2 style="color: white; margin-bottom: 20px;">👁️ Vista Previa del Diseño</h2>
+            <h2 style="color: white; margin-bottom: 20px;">Vista Previa del Diseño</h2>
             <div id="preview-container" class="preview-container">
                 <!-- Los textos muestran el nombre del campo para guiarte, pero el PDF solo imprimirá el dato -->
                 <div class="draggable" data-field="propietario">Propietario: Juan Pérez</div>

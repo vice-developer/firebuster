@@ -1,9 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('config-form');
     const mensajeDiv = document.getElementById('mensaje');
-    const btnToggleCoords = document.getElementById('btn-toggle-coords');
+    const btnToggleFields = document.getElementById('btn-toggle-fields');
+    const fieldsSelector = document.getElementById('fields-selector');
     const btnVistaPrevia = document.getElementById('btn-vista-previa'); 
-    const advancedCoords = document.getElementById('advanced-coords');
+    const toggleCheckboxes = document.querySelectorAll('.switch-wrapper input[type="checkbox"][data-toggle-field]');
     
     // --- SEGURIDAD ---
     const token = localStorage.getItem('accessToken');
@@ -11,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const usuarioData = usuarioDataStr ? JSON.parse(usuarioDataStr) : null;
 
     // Desactivamos la validación nativa del navegador para evitar el error "is not focusable"
-    // Esto es clave porque los inputs de coordenadas suelen estar ocultos (hidden)
     if (form) {
         form.noValidate = true;
     }
@@ -32,14 +32,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- 2. MOSTRAR/OCULTAR MENU AVANZADO ---
-    if (btnToggleCoords) {
-        btnToggleCoords.addEventListener('click', () => {
-            advancedCoords.classList.toggle('hidden');
+    // --- 2. MOSTRAR/OCULTAR SELECCIONADOR DE CAMPOS ---
+    if (btnToggleFields && fieldsSelector) {
+        btnToggleFields.addEventListener('click', () => {
+            fieldsSelector.classList.toggle('hidden');
         });
     }
 
-    // --- 3. VISTA PREVIA VISUAL (DRAG & DROP) ---
+    // --- 3. VISIBILIDAD DE LOS CAMPOS EN EL CANVAS (SWITCHES) ---
+    const toggleFieldVisibility = (fieldName, isVisible) => {
+        const element = document.querySelector(`.draggable[data-field="${fieldName}"]`);
+        if (element) {
+            element.style.display = isVisible ? 'block' : 'none';
+        }
+    };
+
+    // Agregar evento a cada interruptor de visibilidad
+    toggleCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+            const fieldName = e.target.getAttribute('data-toggle-field');
+            const isVisible = e.target.checked;
+            toggleFieldVisibility(fieldName, isVisible);
+        });
+
+        // Configurar estado inicial de visibilidad en el canvas
+        const fieldName = checkbox.getAttribute('data-toggle-field');
+        toggleFieldVisibility(fieldName, checkbox.checked);
+    });
+
+    // --- 4. VISTA PREVIA VISUAL (DRAG & DROP) ---
     const container = document.getElementById('preview-container');
     const draggables = document.querySelectorAll('.draggable');
     const anchoInput = document.getElementById('ancho_cm');
@@ -136,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
         activeDrag = null;
     });
 
-    // --- 4. CARGAR Y GUARDAR ---
+    // --- 5. CARGAR Y GUARDAR ---
     async function cargarConfiguracion() {
         if (!token) return;
         try {
