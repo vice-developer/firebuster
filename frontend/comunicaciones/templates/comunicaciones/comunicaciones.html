@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>firebuster - Comunicaciones</title>
+  <title>FIREBUSTER — Comunicaciones</title>
   
   <link rel="stylesheet" href="{% static 'css/navbar.css' %}"> 
   <link rel="stylesheet" href="{% static 'css/comunicaciones.css' %}">
@@ -15,129 +15,112 @@
 
 <body> 
   
-    {% include 'includes/navbar.html' with active_page='comunicaciones' %}
+  {% include 'includes/navbar.html' with active_page='comunicaciones' %}
 
   <div class="container">
     
-    <h2>Comunicaciones con Clientes</h2>
-    <p>Enviar recordatorios y notificaciones a tus clientes</p>
+    <div class="comunicaciones-header-title">
+      <h2>Centro de Comunicaciones</h2>
+      <p>Gestión automatizada e inteligente de avisos preventivos y notificaciones de taller a clientes.</p>
+    </div>
     
     {% if error_mensaje %}
         <p style="color: #e50000; font-weight: bold;">{{ error_mensaje }}</p>
     {% endif %}
 
+    <!-- 2 PESTAÑAS PRINCIPALES -->
     <div class="tabs">
-      <div class="tab active" data-tab="whatsapp">
-          <i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span>
+      <div class="tab active" data-tab="vencidos">
+          <i class="fa-solid fa-triangle-exclamation"></i> <span>Avisos de Vencimiento</span>
       </div>
-      <div class="tab" data-tab="email">
-          <i class="fa-solid fa-envelope"></i> <span>Email</span>
-      </div>
-      <div class="tab" data-tab="pendientes">
-          <i class="fas fa-clock"></i> <span>Pendientes</span>
-          <span class="tab-badge-pendientes" id="badge-pendientes" style="display:none;"></span>
+      <div class="tab" data-tab="retiros">
+          <i class="fa-solid fa-boxes-stacked"></i> <span>Avisos de Retiro</span>
+          <span class="tab-badge-pendientes" id="badge-retiros" style="display:none;">0</span>
       </div>
     </div>
 
-        <div id="whatsapp-content" class="tab-pane active">
-      <form id="form-whatsapp" method="POST">
-        <div class="form-section" style="background-color: var(--bg-secondary); padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent-red); margin-bottom: 20px;">
-          <div style="display: flex; align-items: center; gap: 10px; color: var(--text-main);">
-            <i class="fas fa-robot" style="font-size: 24px; color: var(--accent-red);"></i>
-            <div>
-              <h4 style="margin: 0 0 5px 0;">Modo Inteligente Activado</h4>
-              <p style="margin: 0; font-size: 14px; color: var(--text-muted);">El sistema redactará automáticamente un mensaje personalizado para cada cliente basándose en sus vencimientos (Carga o PH).</p>
-            </div>
-          </div>
+    <!-- ============================================================== -->
+    <!-- PESTAÑA 1: AVISOS DE VENCIMIENTO (UNIFICADO WHATSAPP + EMAIL) -->
+    <!-- ============================================================== -->
+    <div id="vencidos-content" class="tab-pane active">
+      <div class="section-hero-card">
+        <div class="section-hero-icon">
+          <i class="fa-solid fa-robot"></i>
         </div>
-
-        <div class="client-list-container">
-          <div class="client-list-header">
-            <label>Destinatario</label>
-            <div class="header-buttons">
-              <button type="button" class="filter-btn">Filtrar</button>
-              <button type="button" class="select-all-btn">Seleccionar todos</button>
-            </div>
-            <div class="filter-popup">
-              <label><input type="radio" name="filter-wa" value="todos" checked> Mostrar todos</label>
-              <label><input type="radio" name="filter-wa" value="carga-vencido"> Carga Vencida</label>
-              <label><input type="radio" name="filter-wa" value="carga-por-vencer"> Carga Por Vencer</label>
-              <label><input type="radio" name="filter-wa" value="ph-vencido"> PH Vencida</label>
-              <label><input type="radio" name="filter-wa" value="ph-por-vencer"> PH Por Vencer</label>
-            </div>
-          </div>
-
-          <div class="client-list">
-              <div class="text-center" style="padding: 20px; color: #999;">Cargando clientes...</div>
-          </div>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Enviar</button>
-          <button type="reset" class="btn btn-secondary">Cancelar</button>
-        </div>
-      </form>
-    </div>
-
-        <div id="email-content" class="tab-pane">
-      <form id="form-email" method="POST">
-        <div class="form-section" style="background-color: var(--bg-secondary); padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent-red); margin-bottom: 20px;">
-          <div style="display: flex; align-items: center; gap: 10px; color: var(--text-main);">
-            <i class="fas fa-robot" style="font-size: 24px; color: var(--accent-red);"></i>
-            <div>
-              <h4 style="margin: 0 0 5px 0;">Modo Inteligente Activado</h4>
-              <p style="margin: 0; font-size: 14px; color: var(--text-muted);">El sistema redactará automáticamente un correo electrónico personalizado con el asunto "Resumen de Vencimientos" para cada cliente.</p>
-            </div>
-          </div>
-        </div>
-        
-        <div class="client-list-container">
-          <div class="client-list-header">
-            <label>Destinatario</label>
-            <div class="header-buttons">
-              <button type="button" class="filter-btn">Filtrar</button>
-              <button type="button" class="select-all-btn">Seleccionar todos</button>
-            </div>
-            <div class="filter-popup">
-              <label><input type="radio" name="filter-email" value="todos" checked> Mostrar todos</label>
-              <label><input type="radio" name="filter-email" value="carga-vencido"> Carga Vencida</label>
-              <label><input type="radio" name="filter-email" value="carga-por-vencer"> Carga Por Vencer</label>
-              <label><input type="radio" name="filter-email" value="ph-vencido"> PH Vencida</label>
-              <label><input type="radio" name="filter-email" value="ph-por-vencer"> PH Por Vencer</label>
-            </div>
-          </div>
-
-          <div class="client-list">
-              <div class="text-center" style="padding: 20px; color: #999;">Cargando clientes...</div>
-          </div>
-        </div>
-        
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Enviar</button>
-          <button type="reset" class="btn btn-secondary">Cancelar</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Tab: Pendientes de envío -->
-    <div id="pendientes-content" class="tab-pane" style="display:none;">
-      <div style="background: var(--bg-secondary); border-radius: 10px; border-left: 4px solid #f59e0b; padding: 15px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
-        <i class="fas fa-clock" style="font-size: 22px; color: #f59e0b;"></i>
-        <div>
-          <h4 style="margin: 0 0 4px 0; color: var(--text-main);">Mensajes en espera de envío</h4>
-          <p style="margin: 0; font-size: 13px; color: var(--text-muted);">Estos mensajes fueron creados automáticamente cuando un matafuego quedó listo para retirar. Revisá cada uno y envialo o descartalo.</p>
+        <div class="section-hero-text">
+          <h4>Avisos Inteligentes de Vencimiento</h4>
+          <p>Detección automática de matafuegos vencidos o por vencer a 30 días. El sistema consolida todos los equipos de cada cliente en un único mensaje personalizado para enviar por WhatsApp o Email sin saturarlo.</p>
         </div>
       </div>
 
-      <div id="pendientes-list">
-        <div style="text-align:center; padding: 30px; color: var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Cargando pendientes...</div>
+      <!-- Barra de Filtros, Búsqueda y Envíos Masivos -->
+      <div class="comunicaciones-toolbar">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="busqueda-vencidos" placeholder="Buscar por cliente, teléfono o email...">
+        </div>
+
+        <div class="filter-pills">
+          <button type="button" class="pill-btn active" data-filter="todos">Todos</button>
+          <button type="button" class="pill-btn pill-vencido" data-filter="carga-vencido">Carga Vencida</button>
+          <button type="button" class="pill-btn pill-por-vencer" data-filter="carga-por-vencer">Carga Por Vencer</button>
+          <button type="button" class="pill-btn pill-vencido" data-filter="ph-vencido">PH Vencida</button>
+          <button type="button" class="pill-btn pill-por-vencer" data-filter="ph-por-vencer">PH Por Vencer</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" id="btn-select-all-vencidos" class="btn btn-select-all">
+            <i class="fa-regular fa-square-check"></i> <span>Seleccionar todos</span>
+          </button>
+          <button type="button" id="btn-masivo-wa" class="btn btn-enviar-wa">
+            <i class="fa-brands fa-whatsapp"></i> <span>WhatsApp Masivo</span>
+          </button>
+          <button type="button" id="btn-masivo-email" class="btn btn-enviar-mail">
+            <i class="fa-solid fa-envelope"></i> <span>Email Masivo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Listado moderno de clientes -->
+      <div id="lista-vencidos" class="client-list-modern">
+        <div class="text-center" style="padding: 30px; color: var(--text-muted);">
+          <i class="fas fa-spinner fa-spin"></i> Cargando clientes y vencimientos...
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- PESTAÑA 2: AVISOS DE RETIRO (EQUIPOS RECARGADOS EN TALLER)     -->
+    <!-- ============================================================== -->
+    <div id="retiros-content" class="tab-pane" style="display:none;">
+      <div class="section-hero-card hero-retiros">
+        <div class="section-hero-icon">
+          <i class="fa-solid fa-boxes-stacked"></i>
+        </div>
+        <div class="section-hero-text">
+          <h4>Equipos Recargados Listos para Retirar</h4>
+          <p>Matafuegos con servicio técnico completado en taller. Si el cliente tiene 1 o múltiples equipos pendientes de retiro, se agrupan en un único mensaje consolidado para avisarle con un solo clic.</p>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros y Búsqueda de Retiros -->
+      <div class="comunicaciones-toolbar">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="busqueda-retiros" placeholder="Buscar por cliente o número de serie...">
+        </div>
+      </div>
+
+      <!-- Listado moderno de avisos de retiro -->
+      <div id="lista-retiros" class="client-list-modern">
+        <div class="text-center" style="padding: 30px; color: var(--text-muted);">
+          <i class="fas fa-spinner fa-spin"></i> Cargando avisos de retiro...
+        </div>
       </div>
     </div>
 
   </div> 
 
-
   {% include 'includes/footer.html' %}
-
 </body>
 </html>
