@@ -249,3 +249,60 @@ class DescartarAvisoView(APIView):
             status=status.HTTP_200_OK
         )
 
+
+class EnviarRetiroConsolidadoView(APIView):
+    """
+    Envía un único mensaje consolidado (por WhatsApp o Email) a un cliente
+    notificando uno o múltiples matafuegos listos para retirar,
+    y marca todos los borradores asociados como enviados (fue_enviado=True).
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        cliente_id = request.data.get('cliente_id')
+        canal = request.data.get('canal')  # 'whatsapp' o 'email'
+        mensaje = request.data.get('mensaje')
+        asunto = request.data.get('asunto', '🧯 Equipos listos para retirar — Firebuster')
+        ids = request.data.get('ids', [])  # IDs de comunicaciones asociadas
+
+        if not cliente_id or not canal or not mensaje:
+            return Response(
+                {"error": "Faltan datos requeridos (cliente_id, canal, mensaje)."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        from clientes.models import Cliente
+        cliente = get_object_or_404(Cliente, pk=cliente_id)
+
+        exito, detalle = NotificacionService.enviar_notificacion(
+            cliente, canal, asunto, mensaje
+        )
+
+        if not exito:
+            return Response(
+                {"error": f"No se pudo enviar por {canal}: {detalle}"},
+                status=status.HTTP_502_BAD_GATEWAY
+            )
+
+        # Si se enviaron IDs de borradores individuales previos, marcarlos como enviados
+        if ids:
+            Comunicacion.objects.filter(id__in=ids, fue_enviado=False).update(
+                fue_enviado=True,
+                usuario=request.user
+            )
+
+        # Registrar el mensaje consolidado real en el historial de Comunicacion
+        Comunicacion.objects.create(
+            cliente=cliente,
+            usuario=request.user,
+            canal=canal,
+            asunto=asunto,
+            mensaje=mensaje,
+            fue_enviado=True
+        )
+
+        return Response(
+            {"mensaje": f"Aviso de retiro enviado correctamente a {cliente.nombre} por {canal}."},
+            status=status.HTTP_200_OK
+        )
+
