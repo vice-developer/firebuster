@@ -565,6 +565,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const listContainerRetiros = document.getElementById('lista-retiros');
     const badgeRetiros = document.getElementById('badge-retiros');
     const inputBusquedaRetiros = document.getElementById('busqueda-retiros');
+    const btnSelectAllRetiros = document.getElementById('btn-select-all-retiros');
+    const btnMasivoRetirosWa = document.getElementById('btn-masivo-retiros-wa');
+    const btnMasivoRetirosEmail = document.getElementById('btn-masivo-retiros-email');
+
+    let cacheRetirosInfo = []; // Array de clientes con retiros consolidados
 
     function actualizarBadgeRetiros(count) {
         if (!badgeRetiros) return;
@@ -585,6 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const pendientes = res.ok ? await res.json() : [];
 
             if (pendientes.length === 0) {
+                cacheRetirosInfo = [];
                 actualizarBadgeRetiros(0);
                 listContainerRetiros.innerHTML = '<div class="text-center" style="padding:30px;color:var(--text-muted);"><i class="fas fa-check-circle" style="color:#10b981;font-size:24px;margin-bottom:8px;display:block;"></i>No hay avisos de retiro pendientes. Todos los equipos cargados fueron notificados o retirados.</div>';
                 return;
@@ -595,7 +601,6 @@ document.addEventListener('DOMContentLoaded', () => {
             pendientes.forEach(p => {
                 const cid = p.cliente;
                 if (!grupos[cid]) {
-                    // Buscar datos del cliente desde la cache o desde el objeto comunicación
                     const clienteData = cacheClientes.find(c => c.id === cid) || {
                         id: cid,
                         nombre: p.cliente_nombre || `Cliente #${cid}`,
@@ -612,7 +617,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         todosIds: [],
                         idsWa: [],
                         idsEmail: [],
-                        equipos: new Map() // Clave única por mensaje o número de serie
+                        equipos: new Map()
                     };
                 }
 
@@ -620,7 +625,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (p.canal === 'whatsapp') grupos[cid].idsWa.push(p.id);
                 if (p.canal === 'email') grupos[cid].idsEmail.push(p.id);
 
-                // Parsear información del equipo desde el mensaje si está formateado
                 const msg = p.mensaje || '';
                 grupos[cid].equipos.set(msg, {
                     asunto: p.asunto || 'Aviso de retiro',
@@ -628,27 +632,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             });
 
-            const listaClientesRetiro = Object.values(grupos);
-            actualizarBadgeRetiros(listaClientesRetiro.length);
+            cacheRetirosInfo = Object.values(grupos);
+            actualizarBadgeRetiros(cacheRetirosInfo.length);
 
-            listContainerRetiros.innerHTML = listaClientesRetiro.map(g => {
+            listContainerRetiros.innerHTML = cacheRetirosInfo.map(g => {
                 const cantEquipos = g.equipos.size;
                 const cantText = cantEquipos === 1 ? '1 equipo listo para retirar' : `${cantEquipos} equipos listos para retirar`;
 
                 // Badges de canales
                 let channelBadges = '';
                 if (g.telefono || g.idsWa.length > 0) {
-                    channelBadges += `<span class="badge-channel badge-channel-wa"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span>`;
+                    channelBadges += `<span class="badge-channel badge-channel-wa"><i class="fa-brands fa-whatsapp"></i> ${g.telefono || 'WhatsApp'}</span>`;
                 }
                 if (g.email || g.idsEmail.length > 0) {
-                    channelBadges += `<span class="badge-channel badge-channel-mail"><i class="fa-solid fa-envelope"></i> Email</span>`;
+                    channelBadges += `<span class="badge-channel badge-channel-mail"><i class="fa-solid fa-envelope"></i> ${g.email || 'Email'}</span>`;
+                }
+                if (!g.telefono && !g.email && g.idsWa.length === 0 && g.idsEmail.length === 0) {
+                    channelBadges = `<span class="badge-channel badge-channel-none">Sin contacto registrado</span>`;
                 }
 
                 // Generar Mensaje Único Consolidado de Retiro
                 const lineasEquipos = [];
                 let idx = 1;
                 g.equipos.forEach(item => {
-                    // Si el mensaje tiene formato "Equipo N/S: ...", lo limpiamos; de lo contrario tomamos el texto
                     const matchNs = item.mensajeOriginal.match(/Equipo N\/S:\s*([^\n]+)/i);
                     const matchCarga = item.mensajeOriginal.match(/Fecha de carga:\s*([^\n]+)/i);
                     const matchVto = item.mensajeOriginal.match(/Próximo vencimiento:\s*([^\n]+)/i);
@@ -664,6 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 const mensajeConsolidadoRetiro = `Estimado/a ${g.nombre},\n\nLe informamos que sus equipos (${cantEquipos}) ya se encuentran recargados y listos para retirar en nuestro taller:\n\n${lineasEquipos.join('\n')}\n\nPuede pasar a retirarlos en nuestro taller (Avellaneda y Beiro) de Lun a Vie de 08:00 a 18:00 hs.\n\n¡Muchas gracias por confiar en Firebuster!`;
+                g.mensajeConsolidadoRetiro = mensajeConsolidadoRetiro;
 
                 // Botones
                 const allIdsStr = g.todosIds.join(',');
@@ -685,10 +692,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `
                 <div class="client-item" data-cliente-id="${g.id}">
                     <div class="client-info-bar">
-                        <div class="client-info">
-                            <span class="client-name">${g.nombre}</span>
-                            <div class="client-channels">${channelBadges}</div>
-                        </div>
+                        <label class="client-checkbox-label">
+                            <input type="checkbox" class="check-retiro" value="${g.id}">
+                            <div class="client-info">
+                                <span class="client-name">${g.nombre}</span>
+                                <div class="client-channels">${channelBadges}</div>
+                            </div>
+                        </label>
                         <div class="client-actions">
                             <div class="status-count status-listo"><i class="fa-solid fa-check"></i> ${cantText}</div>
                             <div class="client-arrow"><i class="fas fa-chevron-down flecha-cliente"></i></div>
@@ -725,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Evento acordeón
         listContainerRetiros.querySelectorAll('.client-info-bar').forEach(bar => {
             bar.addEventListener('click', (e) => {
-                if (e.target.closest('button')) return;
+                if (e.target.closest('.client-checkbox-label') || e.target.closest('button')) return;
                 const item = bar.closest('.client-item');
                 const det = item.querySelector('.client-matafuegos-details');
                 const arr = item.querySelector('.flecha-cliente');
@@ -742,7 +752,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Envío WhatsApp consolidado
+        // Envío WhatsApp consolidado individual
         listContainerRetiros.querySelectorAll('.btn-retiro-wa').forEach(btn => {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
@@ -787,7 +797,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Envío Mail consolidado
+        // Envío Mail consolidado individual
         listContainerRetiros.querySelectorAll('.btn-retiro-email').forEach(btn => {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
@@ -832,7 +842,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Descartar aviso
+        // Descartar aviso individual
         listContainerRetiros.querySelectorAll('.btn-retiro-descartar').forEach(btn => {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
@@ -863,6 +873,115 @@ document.addEventListener('DOMContentLoaded', () => {
                     btn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Descartar aviso';
                 }
             });
+        });
+    }
+
+    // --- Botón Seleccionar Todos en Retiros ---
+    if (btnSelectAllRetiros) {
+        btnSelectAllRetiros.addEventListener('click', () => {
+            const checkboxes = listContainerRetiros.querySelectorAll('.client-item:not([style*="display: none"]) .check-retiro');
+            const allChecked = [...checkboxes].every(c => c.checked);
+            checkboxes.forEach(c => c.checked = !allChecked);
+
+            btnSelectAllRetiros.querySelector('span').textContent = !allChecked ? 'Deseleccionar todos' : 'Seleccionar todos';
+        });
+    }
+
+    // --- Envíos Masivos de Retiro (WhatsApp) ---
+    if (btnMasivoRetirosWa) {
+        btnMasivoRetirosWa.addEventListener('click', async () => {
+            const checkedBoxes = listContainerRetiros.querySelectorAll('.client-item:not([style*="display: none"]) .check-retiro:checked');
+            if (checkedBoxes.length === 0) {
+                alert("Por favor seleccioná al menos un cliente de la lista de retiros.");
+                return;
+            }
+
+            const seleccionados = Array.from(checkedBoxes).map(cb => cb.value);
+            const candidatos = cacheRetirosInfo.filter(x => seleccionados.includes(String(x.id)) && (x.telefono || x.idsWa.length > 0));
+
+            if (candidatos.length === 0) {
+                alert("Ninguno de los clientes seleccionados posee un teléfono registrado para WhatsApp.");
+                return;
+            }
+
+            if (!confirm(`Se enviará el aviso consolidado de retiro a ${candidatos.length} cliente(s) por WhatsApp. ¿Confirmar envío?`)) return;
+
+            btnMasivoRetirosWa.disabled = true;
+            btnMasivoRetirosWa.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando masivo...';
+
+            let enviados = 0, fallidos = 0;
+            for (const item of candidatos) {
+                try {
+                    const res = await fetch(`${API_BASE}/api/comunicaciones/pendientes/enviar-consolidado/`, {
+                        method: 'POST',
+                        headers: headersAuth,
+                        body: JSON.stringify({
+                            cliente_id: item.id,
+                            canal: 'whatsapp',
+                            asunto: '🧯 Equipos listos para retirar — Firebuster',
+                            mensaje: item.mensajeConsolidadoRetiro,
+                            ids: item.todosIds
+                        })
+                    });
+                    if (res.ok) enviados++; else fallidos++;
+                } catch {
+                    fallidos++;
+                }
+            }
+
+            alert(`Envío masivo de retiros finalizado.\n✔️ Enviados: ${enviados}\n❌ Fallidos: ${fallidos}`);
+            btnMasivoRetirosWa.disabled = false;
+            btnMasivoRetirosWa.innerHTML = '<i class="fa-brands fa-whatsapp"></i> <span>WhatsApp Masivo</span>';
+            cargarRetiros();
+        });
+    }
+
+    // --- Envíos Masivos de Retiro (Email) ---
+    if (btnMasivoRetirosEmail) {
+        btnMasivoRetirosEmail.addEventListener('click', async () => {
+            const checkedBoxes = listContainerRetiros.querySelectorAll('.client-item:not([style*="display: none"]) .check-retiro:checked');
+            if (checkedBoxes.length === 0) {
+                alert("Por favor seleccioná al menos un cliente de la lista de retiros.");
+                return;
+            }
+
+            const seleccionados = Array.from(checkedBoxes).map(cb => cb.value);
+            const candidatos = cacheRetirosInfo.filter(x => seleccionados.includes(String(x.id)) && (x.email || x.idsEmail.length > 0));
+
+            if (candidatos.length === 0) {
+                alert("Ninguno de los clientes seleccionados posee un correo electrónico registrado.");
+                return;
+            }
+
+            if (!confirm(`Se enviará el aviso consolidado de retiro a ${candidatos.length} cliente(s) por Email. ¿Confirmar envío?`)) return;
+
+            btnMasivoRetirosEmail.disabled = true;
+            btnMasivoRetirosEmail.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando masivo...';
+
+            let enviados = 0, fallidos = 0;
+            for (const item of candidatos) {
+                try {
+                    const res = await fetch(`${API_BASE}/api/comunicaciones/pendientes/enviar-consolidado/`, {
+                        method: 'POST',
+                        headers: headersAuth,
+                        body: JSON.stringify({
+                            cliente_id: item.id,
+                            canal: 'email',
+                            asunto: '🧯 Equipos listos para retirar — Firebuster',
+                            mensaje: item.mensajeConsolidadoRetiro,
+                            ids: item.todosIds
+                        })
+                    });
+                    if (res.ok) enviados++; else fallidos++;
+                } catch {
+                    fallidos++;
+                }
+            }
+
+            alert(`Envío masivo de correos de retiro finalizado.\n✔️ Enviados: ${enviados}\n❌ Fallidos: ${fallidos}`);
+            btnMasivoRetirosEmail.disabled = false;
+            btnMasivoRetirosEmail.innerHTML = '<i class="fa-solid fa-envelope"></i> <span>Email Masivo</span>';
+            cargarRetiros();
         });
     }
 

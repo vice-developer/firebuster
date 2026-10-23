@@ -103,11 +103,23 @@
         </div>
       </div>
 
-      <!-- Barra de Filtros y Búsqueda de Retiros -->
+      <!-- Barra de Filtros, Búsqueda y Envíos Masivos de Retiros -->
       <div class="comunicaciones-toolbar">
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input type="text" id="busqueda-retiros" placeholder="Buscar por cliente o número de serie...">
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" id="btn-select-all-retiros" class="btn btn-select-all">
+            <i class="fa-regular fa-square-check"></i> <span>Seleccionar todos</span>
+          </button>
+          <button type="button" id="btn-masivo-retiros-wa" class="btn btn-enviar-wa">
+            <i class="fa-brands fa-whatsapp"></i> <span>WhatsApp Masivo</span>
+          </button>
+          <button type="button" id="btn-masivo-retiros-email" class="btn btn-enviar-mail">
+            <i class="fa-solid fa-envelope"></i> <span>Email Masivo</span>
+          </button>
         </div>
       </div>
 
