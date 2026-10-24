@@ -500,6 +500,39 @@
 /* ==========================================================================
    BOTONES DE ENVÍO Y DESCARTE
    ========================================================================== */
+.btn-enviar-ambos {
+    background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    transition: all 0.2s ease;
+}
+
+.btn-enviar-ambos:hover:not(:disabled) {
+    background: linear-gradient(135deg, #059669 0%, #0369a1 100%);
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.5);
+    transform: translateY(-1px);
+}
+
+.btn-enviar-ambos:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-enviar-ambos:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
 .btn-enviar-wa {
     background-color: #25D366;
     color: #ffffff;

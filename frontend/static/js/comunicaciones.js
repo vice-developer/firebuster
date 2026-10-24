@@ -67,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const listContainerVencidos = document.getElementById('lista-vencidos');
     const inputBusquedaVencidos = document.getElementById('busqueda-vencidos');
     const btnSelectAllVencidos = document.getElementById('btn-select-all-vencidos');
+    const btnMasivoAmbos = document.getElementById('btn-masivo-ambos');
     const btnMasivoWa = document.getElementById('btn-masivo-wa');
     const btnMasivoEmail = document.getElementById('btn-masivo-email');
 
@@ -246,6 +247,12 @@ document.addEventListener('DOMContentLoaded', () => {
             `).join('');
 
             // Botones de acción directos
+            let btnAmbos = '';
+            if (cliente.telefono && cliente.email) {
+                btnAmbos = `<button type="button" class="btn btn-enviar-ambos btn-enviar-individual-ambos" data-cliente-id="${cliente.id}" title="Enviar simultáneamente por WhatsApp y Email en un solo clic">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar Ambos (WA + Mail)
+                </button>`;
+            }
             let btnWa = '';
             if (cliente.telefono) {
                 btnWa = `<button type="button" class="btn btn-enviar-wa btn-enviar-individual-wa" data-cliente-id="${cliente.id}">
@@ -300,6 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
 
                     <div class="card-acciones-footer">
+                        ${btnAmbos}
                         ${btnWa}
                         ${btnEmail}
                     </div>
@@ -320,6 +328,77 @@ document.addEventListener('DOMContentLoaded', () => {
                 const arr = item.querySelector('.flecha-cliente');
                 if (det) det.classList.toggle('hidden');
                 if (arr) arr.classList.toggle('open');
+            });
+        });
+
+        // Eventos botón individual Ambos (WhatsApp + Email)
+        listContainerVencidos.querySelectorAll('.btn-enviar-individual-ambos').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const cid = btn.dataset.clienteId;
+                const itemData = cacheVencidosInfo.find(x => String(x.cliente.id) === String(cid));
+                if (!itemData) return;
+
+                if (!confirm(`¿Enviar aviso de vencimiento a ${itemData.cliente.nombre} por ambos canales (WhatsApp Y Email)?`)) return;
+
+                btn.disabled = true;
+                const origHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando ambos...';
+
+                let waOk = false, emailOk = false;
+                let waErr = '', emailErr = '';
+
+                // 1. WhatsApp
+                try {
+                    const resWa = await fetch(`${API_BASE}/api/comunicaciones/`, {
+                        method: 'POST',
+                        headers: headersAuth,
+                        body: JSON.stringify({
+                            cliente: cid,
+                            canal: 'whatsapp',
+                            asunto: 'Aviso de Vencimiento de Matafuegos',
+                            mensaje: itemData.mensajeConsolidado
+                        })
+                    });
+                    if (resWa.ok) waOk = true;
+                    else {
+                        const d = await resWa.json().catch(() => ({}));
+                        waErr = d.detail || d.error || 'Error al conectar';
+                    }
+                } catch { waErr = 'Error de red'; }
+
+                // 2. Email
+                try {
+                    const resMail = await fetch(`${API_BASE}/api/comunicaciones/`, {
+                        method: 'POST',
+                        headers: headersAuth,
+                        body: JSON.stringify({
+                            cliente: cid,
+                            canal: 'email',
+                            asunto: 'Resumen de Vencimiento de Matafuegos — Firebuster',
+                            mensaje: itemData.mensajeConsolidado
+                        })
+                    });
+                    if (resMail.ok) emailOk = true;
+                    else {
+                        const d = await resMail.json().catch(() => ({}));
+                        emailErr = d.detail || d.error || 'Error al conectar';
+                    }
+                } catch { emailErr = 'Error de red'; }
+
+                const resumen = [];
+                if (waOk) resumen.push('✔️ WhatsApp: Enviado exitosamente'); else resumen.push(`❌ WhatsApp: ${waErr}`);
+                if (emailOk) resumen.push('✔️ Email: Enviado exitosamente'); else resumen.push(`❌ Email: ${emailErr}`);
+
+                alert(`Resultado del aviso combinado:\n\n${resumen.join('\n')}`);
+
+                if (waOk || emailOk) {
+                    btn.innerHTML = '<i class="fas fa-check"></i> Enviados';
+                    btn.style.background = '#10b981';
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
             });
         });
 
@@ -465,6 +544,76 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Envíos Masivos (WhatsApp + Email Simultáneo) ---
+    if (btnMasivoAmbos) {
+        btnMasivoAmbos.addEventListener('click', async () => {
+            const checkedBoxes = listContainerVencidos.querySelectorAll('.client-item:not([style*="display: none"]) .check-vencido:checked');
+            if (checkedBoxes.length === 0) {
+                alert("Por favor seleccioná al menos un cliente de la lista.");
+                return;
+            }
+
+            const seleccionados = Array.from(checkedBoxes).map(cb => cb.value);
+            const candidatos = cacheVencidosInfo.filter(x => seleccionados.includes(String(x.cliente.id)));
+            const validos = candidatos.filter(x => x.cliente.telefono || x.cliente.email);
+
+            if (validos.length === 0) {
+                alert("Ninguno de los clientes seleccionados posee teléfono ni correo electrónico registrado.");
+                return;
+            }
+
+            const conWa = validos.filter(x => x.cliente.telefono).length;
+            const conEmail = validos.filter(x => x.cliente.email).length;
+
+            if (!confirm(`Se enviará el aviso de vencimiento consolidado a ${validos.length} cliente(s) por ambos canales:\n\n• WhatsApp: ${conWa} cliente(s)\n• Email: ${conEmail} cliente(s)\n\n¿Confirmar envío masivo simultáneo?`)) return;
+
+            btnMasivoAmbos.disabled = true;
+            const origHtml = btnMasivoAmbos.innerHTML;
+            btnMasivoAmbos.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando masivo (WA + Mail)...';
+
+            let waEnviados = 0, waFallidos = 0;
+            let emailEnviados = 0, emailFallidos = 0;
+
+            for (const item of validos) {
+                if (item.cliente.telefono) {
+                    try {
+                        const res = await fetch(`${API_BASE}/api/comunicaciones/`, {
+                            method: 'POST',
+                            headers: headersAuth,
+                            body: JSON.stringify({
+                                cliente: item.cliente.id,
+                                canal: 'whatsapp',
+                                asunto: 'Aviso de Vencimiento de Matafuegos',
+                                mensaje: item.mensajeConsolidado
+                            })
+                        });
+                        if (res.ok) waEnviados++; else waFallidos++;
+                    } catch { waFallidos++; }
+                }
+
+                if (item.cliente.email) {
+                    try {
+                        const res = await fetch(`${API_BASE}/api/comunicaciones/`, {
+                            method: 'POST',
+                            headers: headersAuth,
+                            body: JSON.stringify({
+                                cliente: item.cliente.id,
+                                canal: 'email',
+                                asunto: 'Resumen de Vencimiento de Matafuegos — Firebuster',
+                                mensaje: item.mensajeConsolidado
+                            })
+                        });
+                        if (res.ok) emailEnviados++; else emailFallidos++;
+                    } catch { emailFallidos++; }
+                }
+            }
+
+            alert(`Envío masivo combinado finalizado.\n\n📱 WhatsApp:\n  ✔️ Enviados: ${waEnviados}\n  ❌ Fallidos: ${waFallidos}\n\n📧 Email:\n  ✔️ Enviados: ${emailEnviados}\n  ❌ Fallidos: ${emailFallidos}`);
+            btnMasivoAmbos.disabled = false;
+            btnMasivoAmbos.innerHTML = origHtml;
+        });
+    }
+
     // --- Envíos Masivos (WhatsApp) ---
     if (btnMasivoWa) {
         btnMasivoWa.addEventListener('click', async () => {
@@ -566,6 +715,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const badgeRetiros = document.getElementById('badge-retiros');
     const inputBusquedaRetiros = document.getElementById('busqueda-retiros');
     const btnSelectAllRetiros = document.getElementById('btn-select-all-retiros');
+    const btnMasivoRetirosAmbos = document.getElementById('btn-masivo-retiros-ambos');
     const btnMasivoRetirosWa = document.getElementById('btn-masivo-retiros-wa');
     const btnMasivoRetirosEmail = document.getElementById('btn-masivo-retiros-email');
 
@@ -677,6 +827,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const waIdsStr = g.idsWa.join(',');
                 const emailIdsStr = g.idsEmail.join(',');
 
+                let btnAmbos = '';
+                if ((g.telefono || g.idsWa.length > 0) && (g.email || g.idsEmail.length > 0)) {
+                    btnAmbos = `<button type="button" class="btn btn-enviar-ambos btn-retiro-ambos" data-cliente-id="${g.id}" data-ids="${allIdsStr}" title="Enviar aviso consolidado de retiro por WhatsApp y Email en un solo clic">
+                        <i class="fa-solid fa-paper-plane"></i> Enviar Ambos (WA + Mail)
+                    </button>`;
+                }
+
                 const btnWa = `<button type="button" class="btn btn-enviar-wa btn-retiro-wa" data-cliente-id="${g.id}" data-ids="${waIdsStr || allIdsStr}">
                     <i class="fa-brands fa-whatsapp"></i> Enviar WhatsApp
                 </button>`;
@@ -715,6 +872,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
 
                         <div class="card-acciones-footer">
+                            ${btnAmbos}
                             ${btnWa}
                             ${btnEmail}
                             ${btnDescartar}
@@ -751,6 +909,74 @@ document.addEventListener('DOMContentLoaded', () => {
                 openItem.querySelector('.flecha-cliente')?.classList.add('open');
             }
         }
+
+        // Envío Ambos consolidado individual (WhatsApp + Email)
+        listContainerRetiros.querySelectorAll('.btn-retiro-ambos').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const clienteId = btn.dataset.clienteId;
+                const ids = (btn.dataset.ids || '').split(',').map(s => parseInt(s.trim(), 10)).filter(Boolean);
+                const item = btn.closest('.client-item');
+                const msgBox = item.querySelector('.mensaje-consolidado-text');
+                const mensaje = msgBox ? decodeURIComponent(msgBox.dataset.msg) : '';
+
+                if (!confirm("¿Enviar aviso consolidado de retiro por WhatsApp Y por Email al cliente?")) return;
+
+                btn.disabled = true;
+                const origHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando ambos...';
+
+                let waOk = false, emailOk = false;
+                let waErr = '', emailErr = '';
+
+                // WhatsApp
+                try {
+                    const resWa = await fetch(`${API_BASE}/api/comunicaciones/pendientes/enviar-consolidado/`, {
+                        method: 'POST',
+                        headers: headersAuth,
+                        body: JSON.stringify({
+                            cliente_id: clienteId,
+                            canal: 'whatsapp',
+                            asunto: '🧯 Equipos listos para retirar — Firebuster',
+                            mensaje: mensaje,
+                            ids: ids
+                        })
+                    });
+                    if (resWa.ok) waOk = true;
+                    else {
+                        const d = await resWa.json().catch(() => ({}));
+                        waErr = d.error || 'Error al conectar';
+                    }
+                } catch { waErr = 'Error de conexión'; }
+
+                // Email
+                try {
+                    const resMail = await fetch(`${API_BASE}/api/comunicaciones/pendientes/enviar-consolidado/`, {
+                        method: 'POST',
+                        headers: headersAuth,
+                        body: JSON.stringify({
+                            cliente_id: clienteId,
+                            canal: 'email',
+                            asunto: '🧯 Equipos listos para retirar — Firebuster',
+                            mensaje: mensaje,
+                            ids: ids
+                        })
+                    });
+                    if (resMail.ok) emailOk = true;
+                    else {
+                        const d = await resMail.json().catch(() => ({}));
+                        emailErr = d.error || 'Error al conectar';
+                    }
+                } catch { emailErr = 'Error de conexión'; }
+
+                const resumen = [];
+                if (waOk) resumen.push('✔️ WhatsApp: Enviado exitosamente'); else resumen.push(`❌ WhatsApp: ${waErr}`);
+                if (emailOk) resumen.push('✔️ Email: Enviado exitosamente'); else resumen.push(`❌ Email: ${emailErr}`);
+
+                alert(`Resultado del aviso de retiro combinado:\n\n${resumen.join('\n')}`);
+                cargarRetiros();
+            });
+        });
 
         // Envío WhatsApp consolidado individual
         listContainerRetiros.querySelectorAll('.btn-retiro-wa').forEach(btn => {
@@ -884,6 +1110,81 @@ document.addEventListener('DOMContentLoaded', () => {
             checkboxes.forEach(c => c.checked = !allChecked);
 
             btnSelectAllRetiros.querySelector('span').textContent = !allChecked ? 'Deseleccionar todos' : 'Seleccionar todos';
+        });
+    }
+
+    // --- Envíos Masivos Combinados de Retiro (WhatsApp + Email) ---
+    if (btnMasivoRetirosAmbos) {
+        btnMasivoRetirosAmbos.addEventListener('click', async () => {
+            const checkedBoxes = listContainerRetiros.querySelectorAll('.client-item:not([style*="display: none"]) .check-retiro:checked');
+            if (checkedBoxes.length === 0) {
+                alert("Por favor seleccioná al menos un cliente de la lista de retiros.");
+                return;
+            }
+
+            const seleccionados = Array.from(checkedBoxes).map(cb => cb.value);
+            const candidatos = cacheRetirosInfo.filter(x => seleccionados.includes(String(x.id)));
+            const validos = candidatos.filter(x => x.telefono || x.email || x.idsWa.length > 0 || x.idsEmail.length > 0);
+
+            if (validos.length === 0) {
+                alert("Ninguno de los clientes seleccionados posee teléfono ni correo electrónico registrado.");
+                return;
+            }
+
+            const conWa = validos.filter(x => x.telefono || x.idsWa.length > 0).length;
+            const conEmail = validos.filter(x => x.email || x.idsEmail.length > 0).length;
+
+            if (!confirm(`Se enviará el aviso consolidado de retiro a ${validos.length} cliente(s) por ambos canales:\n\n• WhatsApp: ${conWa} cliente(s)\n• Email: ${conEmail} cliente(s)\n\n¿Confirmar envío masivo simultáneo?`)) return;
+
+            btnMasivoRetirosAmbos.disabled = true;
+            const origHtml = btnMasivoRetirosAmbos.innerHTML;
+            btnMasivoRetirosAmbos.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando masivo (WA + Mail)...';
+
+            let waEnviados = 0, waFallidos = 0;
+            let emailEnviados = 0, emailFallidos = 0;
+
+            for (const item of validos) {
+                // WhatsApp
+                if (item.telefono || item.idsWa.length > 0) {
+                    try {
+                        const res = await fetch(`${API_BASE}/api/comunicaciones/pendientes/enviar-consolidado/`, {
+                            method: 'POST',
+                            headers: headersAuth,
+                            body: JSON.stringify({
+                                cliente_id: item.id,
+                                canal: 'whatsapp',
+                                asunto: '🧯 Equipos listos para retirar — Firebuster',
+                                mensaje: item.mensajeConsolidadoRetiro,
+                                ids: item.todosIds
+                            })
+                        });
+                        if (res.ok) waEnviados++; else waFallidos++;
+                    } catch { waFallidos++; }
+                }
+
+                // Email
+                if (item.email || item.idsEmail.length > 0) {
+                    try {
+                        const res = await fetch(`${API_BASE}/api/comunicaciones/pendientes/enviar-consolidado/`, {
+                            method: 'POST',
+                            headers: headersAuth,
+                            body: JSON.stringify({
+                                cliente_id: item.id,
+                                canal: 'email',
+                                asunto: '🧯 Equipos listos para retirar — Firebuster',
+                                mensaje: item.mensajeConsolidadoRetiro,
+                                ids: item.todosIds
+                            })
+                        });
+                        if (res.ok) emailEnviados++; else emailFallidos++;
+                    } catch { emailFallidos++; }
+                }
+            }
+
+            alert(`Envío masivo combinado de retiros finalizado.\n\n📱 WhatsApp:\n  ✔️ Enviados: ${waEnviados}\n  ❌ Fallidos: ${waFallidos}\n\n📧 Email:\n  ✔️ Enviados: ${emailEnviados}\n  ❌ Fallidos: ${emailFallidos}`);
+            btnMasivoRetirosAmbos.disabled = false;
+            btnMasivoRetirosAmbos.innerHTML = origHtml;
+            cargarRetiros();
         });
     }
 
