@@ -56,6 +56,7 @@ main {
   text-decoration: none;
 }
 
+/* Estilos base compartidos para las cajas de ambos logos */
 .brand-logo,
 .hero-logo {
   display: grid;
@@ -64,6 +65,9 @@ main {
   border: 1px solid #f973164d;
 }
 
+/* =========================================================
+   LOGO DEL ENCABEZADO (Arriba a la izquierda en el navbar)
+   ========================================================= */
 .brand-logo {
   width: 40px;
   height: 40px;
@@ -76,6 +80,7 @@ main {
   height: 36px;
   object-fit: contain;
 }
+/* ========================================================= */
 
 .brand strong {
   display: block;
@@ -168,20 +173,25 @@ nav a:hover {
   color: #f97316;
 }
 
+/* =========================================================
+   LOGO CENTRAL PRINCIPAL (Hero del centro de la pantalla)
+   Agrandado de 150px a 220px (podés subir o bajar estos px)
+   ========================================================= */
 .hero-logo {
-  width: 150px;
-  height: 150px;
-  border-radius: 32px;
+  width: 250px;
+  height: 250px;
+  border-radius: 42px;
   margin: 28px 0 26px;
-  box-shadow: 0 0 65px #f9731638;
+  box-shadow: 0 0 80px #f9731645;
   overflow: hidden;
 }
 
 .hero-logo img {
-  width: 132px;
-  height: 132px;
+  width: 250px;
+  height: 250px;
   object-fit: contain;
 }
+/* ========================================================= */
 
 .kicker,
 .section-heading p {
@@ -504,7 +514,7 @@ footer {
 }
 
 /* ==========================================================================
-   RESPONSIVE (Tu media query original intacta)
+   RESPONSIVE (Vista en celulares y tablets)
    ========================================================================== */
 @media (max-width: 760px) {
   main {
@@ -522,14 +532,18 @@ footer {
   .hero {
     padding: 48px 0 60px;
   }
+
+  /* LOGO CENTRAL PRINCIPAL EN CELULARES */
   .hero-logo {
-    width: 120px;
-    height: 120px;
+    width: 165px;
+    height: 165px;
+    border-radius: 34px;
   }
   .hero-logo img {
-    width: 108px;
-    height: 108px;
+    width: 150px;
+    height: 150px;
   }
+
   .hero h1 {
     font-size: 42px;
   }
