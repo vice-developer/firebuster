@@ -71,6 +71,25 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCloseModal.addEventListener('click', closeModal);
   }
 
+  // Vincular cualquier enlace que apunte a #login
+  document.querySelectorAll('a[href="#login"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      openModal();
+    });
+  });
+
+  // Abrir automáticamente si la URL viene con hash #login
+  if (window.location.hash === '#login') {
+    openModal();
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#login') {
+      openModal();
+    }
+  });
+
   // Cerrar al hacer clic fuera de la tarjeta
   if (modal) {
     modal.addEventListener('click', (e) => {

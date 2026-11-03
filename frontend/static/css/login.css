@@ -1,147 +1,286 @@
-body {
+* {
+  box-sizing: border-box;
+}
+
+html, body {
   margin: 0;
   padding: 0;
-  height: 100vh;
+  min-height: 100vh;
+  background: #07090c;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+body {
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: 'Roboto', sans-serif;
-  
-  /* ✅ Forzamos la imagen siempre */
-  background-image: url('../images/fondo.jpg') !important;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  background-color: #000; /* Respaldo negro */
+  position: relative;
+  padding: 24px 16px;
 }
 
-/* 2. BOTÓN FLOTANTE (NUEVO) */
-.theme-toggle-login {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background-color: var(--bg-card); /* Usa variable */
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2em;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-    transition: background-color 0.3s, color 0.3s;
-}
-.theme-toggle-login:hover {
-    background-color: var(--bg-secondary);
+/* ==========================================================================
+   FONDOS Y OVERLAY (Idénticos al modelo de inicio de Lauti)
+   ========================================================================== */
+.background,
+.overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
 }
 
-/* 3. TARJETA CENTRAL (Usa variables para cambiar de color) */
-.login-frame {
-  background-color: var(--bg-card); /* ✅ Cambia negro/blanco */
-  padding: 40px 30px;
-  border-radius: 12px;
-  width: 340px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.8); /* Sombra fuerte para contraste */
+.background {
+  z-index: -2;
+  background: url('../images/fondo.jpg') center/cover no-repeat;
+  opacity: 0.58;
+}
+
+.overlay {
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(3, 5, 8, 0.55), rgba(3, 5, 8, 0.28) 40%, rgba(3, 5, 8, 0.88)),
+              radial-gradient(circle at 50% 30%, transparent, rgba(0, 0, 0, 0.62) 85%);
+}
+
+/* ==========================================================================
+   WRAPPER Y BOTÓN DE REGRESO
+   ========================================================================== */
+.login-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  border: 1px solid var(--border-color);
+  gap: 16px;
+  z-index: 10;
+  animation: fadeInLogin 0.35s ease-out;
 }
 
-.login-frame img {
-  width: 300px;
-  height: auto;
-  margin-bottom: 10px;
+@keyframes fadeInLogin {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.btn-volver-inicio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+  align-self: flex-start;
+}
+
+.btn-volver-inicio:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateX(-3px);
+}
+
+.btn-volver-inicio i {
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   TARJETA DE LOGIN (Mismo estilo que modal-content-box de Lauti)
+   ========================================================================== */
+.login-frame {
+  background: #111214;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 36px 30px;
+  text-align: center;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(16px);
+  width: 100%;
+}
+
+.login-logo {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 4px 12px rgba(237, 27, 36, 0.25));
 }
 
 .login-frame h2 {
-  margin-bottom: 15px;
-  font-size: 1.4rem;
-  font-weight: 400;
-  color: var(--text-main); /* ✅ Cambia texto */
-  text-align: center;
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
 }
 
+.login-subtitle {
+  margin: 0 0 22px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   BANNER DE SESIÓN ACTIVA PREVIA
+   ========================================================================== */
+.sesion-existente-banner {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sesion-existente-banner a {
+  color: #60a5fa;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sesion-existente-banner a:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   FORMULARIO E INPUTS
+   ========================================================================== */
 .login-frame form {
-  width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 15px;
+  width: 100%;
 }
 
-/* Inputs que cambian de color */
 .login-frame input {
   width: 100%;
-  padding: 12px;
-  margin-bottom: 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  background-color: var(--bg-secondary); /* ✅ Cambia */
-  color: var(--text-main);               /* ✅ Cambia */
+  padding: 13px 15px;
+  background: #1b1d21;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
-  font-size: 1rem;
-  font-family: 'Roboto', sans-serif;
-  font-weight: 400;
 }
 
 .login-frame input::placeholder {
-  color: var(--text-muted);
-  font-weight: 400;
+  color: rgba(255, 255, 255, 0.38);
 }
 
 .login-frame input:focus {
-  outline: 2px solid #e60000; /* Rojo Firebuster siempre */
+  border-color: #ed1b24;
+  box-shadow: 0 0 0 3px rgba(237, 27, 36, 0.18);
 }
 
 .password-container {
   position: relative;
+  display: flex;
+  align-items: center;
   width: 100%;
-  margin-bottom: 16px;
+}
+
+.password-container input {
+  padding-right: 44px;
 }
 
 .password-container svg {
   position: absolute;
-  right: 20px;
-  top: 38%;
-  transform: translateY(-50%);
+  right: 14px;
+  width: 20px;
+  height: 20px;
+  fill: rgba(255, 255, 255, 0.55);
   cursor: pointer;
-  fill: none;
-  stroke: var(--text-muted); /* ✅ Cambia */
-  stroke-width: 2;
-  width: 22px;
-  height: 22px;
-  transition: all 0.3s ease;
+  transition: fill 0.2s, transform 0.2s;
 }
 
-.password-container svg.open path,
-.password-container svg.open circle { stroke: #e60000; }
-.password-container svg.closed path,
-.password-container svg.closed circle { stroke: var(--text-muted); }
+.password-container svg:hover {
+  fill: #fff;
+  transform: scale(1.08);
+}
 
-.login-frame button {
+/* ==========================================================================
+   BOTÓN SUBMIT
+   ========================================================================== */
+.login-frame button[type="submit"] {
   width: 100%;
-  padding: 12px;
-  border: none;
-  border-radius: 6px;
-  background-color: #e60000; /* Rojo siempre */
+  padding: 13px;
+  background: #ed1b24;
   color: #fff;
-  font-size: 1rem;
-  font-family: 'Roboto', sans-serif;
-  font-weight: 400;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 14px;
   cursor: pointer;
-  transition: background-color 0.2s;
+  box-shadow: 0 8px 24px rgba(237, 27, 36, 0.35);
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.15s;
+  margin-top: 4px;
 }
 
-.login-frame button:hover {
-  background-color: #c00;
+.login-frame button[type="submit"]:hover {
+  background: #ff3038;
+  box-shadow: 0 10px 28px rgba(237, 27, 36, 0.5);
+  transform: translateY(-1px);
 }
 
+.login-frame button[type="submit"]:active {
+  transform: translateY(0);
+}
+
+.login-frame button[type="submit"]:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================================================
+   MENSAJE DE ESTADO
+   ========================================================================== */
 #mensaje {
-    margin-top: 15px;
-    color: var(--text-main);
-    text-align: center;
+  margin-top: 14px;
+  font-size: 13px;
+  min-height: 20px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 480px) {
+  body {
+    padding: 16px 12px;
+  }
+
+  .login-frame {
+    padding: 28px 20px;
+    border-radius: 16px;
+  }
+
+  .login-logo {
+    width: 64px;
+    height: 64px;
+  }
+
+  .login-frame h2 {
+    font-size: 20px;
+  }
 }

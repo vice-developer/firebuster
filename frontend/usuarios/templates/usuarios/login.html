@@ -3,50 +3,56 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>firebuster - Login</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firebuster | Iniciar Sesión</title>
+  <meta name="description" content="Acceso al sistema integral de gestión contra incendios Firebuster.">
 
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
-
-    <link rel="icon" href="data:,">
+  <link rel="icon" href="{% static 'images/logo.png' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
 </head>
 
 <body>
+  <!-- Fondos dinámicos unificados con la landing page -->
+  <div class="background" aria-hidden="true"></div>
+  <div class="overlay" aria-hidden="true"></div>
 
-    <button id="theme-toggle-login" class="theme-toggle-login" title="Cambiar modo">
-        <i class="fas fa-sun"></i>
-    </button>
+  <div class="login-wrapper">
+    <a href="/" class="btn-volver-inicio" title="Volver a la página principal">
+      <i class="fa-solid fa-arrow-left"></i> Volver al inicio
+    </a>
 
     <div class="login-frame">
-        <img src="{% static 'images/logo.png' %}" alt="Logo">
-        <h2>Iniciar Sesión</h2>
+      <img class="login-logo" src="{% static 'images/logo.png' %}" alt="Logo de Firebuster">
+      <h2>Iniciar Sesión</h2>
+      <p class="login-subtitle">Sistema integral de gestión contra incendios</p>
 
-        <form id="loginForm">
-            <input type="email" id="email" name="email" placeholder="Email" required>
+      <div id="sesionExistente" class="sesion-existente-banner" style="display: none;">
+        <span>Sesión previa activa:</span>
+        <a href="/dashboard/">Ir directo al Dashboard</a>
+      </div>
 
-            <div class="password-container">
-                <input type="password" id="password" name="password" placeholder="Contraseña" required>
-                <svg id="togglePassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <path id="eye-open"
-                        d="M12 4.5C7 4.5 2.73 7.61 1 12 c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5 c-1.73-4.39-6-7.5-11-7.5z" />
-                    <circle id="pupil" cx="12" cy="12" r="3" />
-                    <path id="eye-closed" d="M2 2l20 20" stroke="black" stroke-width="2" style="display:none" />
-                </svg>
-            </div>
+      <form id="loginForm">
+        <input type="email" id="email" name="email" placeholder="Email" autocomplete="username" required>
 
-            <button type="submit">Ingresar</button>
-        </form>
+        <div class="password-container">
+          <input type="password" id="password" name="password" placeholder="Contraseña" autocomplete="current-password" required>
+          <svg id="togglePassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" title="Mostrar/Ocultar contraseña">
+            <path id="eye-open" d="M12 4.5C7 4.5 2.73 7.61 1 12 c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5 c-1.73-4.39-6-7.5-11-7.5z" />
+            <circle id="pupil" cx="12" cy="12" r="3" />
+            <path id="eye-closed" d="M2 2l20 20" stroke="currentColor" stroke-width="2" style="display:none" />
+          </svg>
+        </div>
 
-        <div id="mensaje"></div>
+        <button type="submit" id="btnSubmitLogin">Ingresar</button>
+      </form>
+
+      <div id="mensaje"></div>
     </div>
+  </div>
 
-    <script src="{% static 'js/login.js' %}"></script>
-
+  <script src="{% static 'js/login.js' %}"></script>
 </body>
 
 </html>
