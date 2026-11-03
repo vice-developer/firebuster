@@ -11,78 +11,80 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="{% static 'css/inicio.css' %}" />
 </head>
-<body class="inicio-body">
+<body>
+  <div class="background" aria-hidden="true"></div>
+  <div class="overlay" aria-hidden="true"></div>
 
-    <!-- Capa de oscurecimiento suave sobre fondo.jpg -->
-    <div class="inicio-overlay"></div>
+  <main>
+    <header class="header">
+      <a class="brand" href="#inicio" aria-label="Firebuster inicio">
+        <span class="brand-logo"><img src="{% static 'images/logo.png' %}" alt="Logo de Firebuster"></span>
+        <span><strong>FIREBUSTER</strong><small>Gestión contra incendios</small></span>
+        <b>OFICIAL</b>
+      </a>
+      <nav>
+        <a href="#funciones">Funciones</a>
+        <a href="#beneficios">Beneficios</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <a id="btnNavLogin" class="button button-small" href="#login"><i class="fa-solid fa-shield-halved"></i> Iniciar sesión de prueba</a>
+    </header>
 
-    <div class="inicio-wrapper">
+    <section id="inicio" class="hero">
+      <div class="eyebrow"><i class="fa-solid fa-fire-flame-curved"></i> Más control. Menos urgencias.</div>
+      <div class="hero-logo"><img src="{% static 'images/logo.png' %}" alt="Firebuster"></div>
+      <p class="kicker">Sistema integral de gestión</p>
+      <h1>Tu operación protegida.<br><span>Tu negocio bajo control.</span></h1>
+      <p class="intro">Administrá tu parque de matafuegos, anticipá vencimientos y mantené a tus clientes informados desde un solo lugar.</p>
+      <div class="actions">
+        <a id="btnHeroLogin" class="button" href="#login">Ingresar al sistema <span>›</span></a>
+        <a class="button secondary" href="#funciones">Conocer funciones</a>
+      </div>
+    </section>
 
-        <!-- 1. Barra de Navegación Superior -->
-        <nav class="inicio-nav">
-            <a href="{% url 'inicio' %}" class="inicio-nav-brand">
-                <img src="{% static 'images/logo.png' %}" alt="Logo Firebuster">
-                <span class="brand-title">FIREBUSTER</span>
-                <span class="brand-badge">OFICIAL</span>
-            </a>
+    <section id="beneficios" class="metrics">
+      <div><strong>60 días</strong><small>período de prueba</small></div>
+      <div><strong>100%</strong><small>trazabilidad</small></div>
+      <div><strong>24/7</strong><small>información disponible</small></div>
+    </section>
 
-            <div class="inicio-nav-actions">
-                <button id="theme-toggle-inicio" class="theme-toggle-nav" title="Cambiar modo Claro/Oscuro">
-                    <i class="fas fa-sun"></i>
-                </button>
-                <button id="btnNavLogin" class="btn-nav-login">
-                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
-                </button>
-            </div>
-        </nav>
+    <section id="funciones" class="features">
+      <div class="section-heading">
+        <div>
+          <p>Todo en un lugar</p>
+          <h2>Herramientas para trabajar mejor</h2>
+        </div>
+        <span><i class="fa-solid fa-gauge-high"></i></span>
+      </div>
+      <div class="cards">
+        <article>
+          <i class="fa-solid fa-fire-extinguisher icon-orange"></i>
+          <h3>Parque de matafuegos</h3>
+          <p>Trazabilidad total: marca, kilos, fecha de carga y tipo.</p>
+        </article>
+        <article>
+          <i class="fa-solid fa-bell icon-red"></i>
+          <h3>Vencimientos y alertas</h3>
+          <p>Anticipate a los vencimientos de carga anual y control de prueba hidráulica.</p>
+        </article>
+        <article>
+          <i class="fa-brands fa-whatsapp icon-green"></i>
+          <h3>Avisos por WhatsApp</h3>
+          <p>Notificaciones y mensajes para clientes con recordatorios automáticos.</p>
+        </article>
+        <article>
+          <i class="fa-solid fa-wallet icon-yellow"></i>
+          <h3>Cuenta corriente</h3>
+          <p>Control financiero diario, gastos, cobros y saldo de cada cliente.</p>
+        </article>
+      </div>
+    </section>
 
-        <!-- 2. Hero Section Central -->
-        <main class="inicio-hero">
-            <div class="hero-logo-box">
-                <img src="{% static 'images/logo.png' %}" alt="Firebuster Logo Principal">
-            </div>
-
-            <h1 class="hero-tagline">
-                Sistema Integral de Gestión y <span class="highlight">Control de Matafuegos</span>
-            </h1>
-
-            <p class="hero-subtitle">
-                Plataforma integral para trazabilidad de equipos, cálculo inteligente de vencimientos preventivos a 60 días, pruebas hidráulicas y notificaciones automáticas vía WhatsApp.
-            </p>
-
-            <div class="hero-actions">
-                <button id="btnHeroLogin" class="btn-hero-primary">
-                    <i class="fas fa-shield-alt"></i> Ingresar al Sistema
-                </button>
-            </div>
-
-            <!-- 3. Tarjetas de Módulos Destacados -->
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-fire-extinguisher"></i></div>
-                    <h3>Parque de Matafuegos</h3>
-                    <p>Trazabilidad individual con marca, kilos, fecha de carga y lectura rápida de código QR.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
-                    <h3>Vencimientos & Alertas</h3>
-                    <p>Alertas preventivas a 60 días, vencimientos de carga anual y control de prueba hidráulica (PH).</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fab fa-whatsapp"></i></div>
-                    <h3>Avisos por WhatsApp</h3>
-                    <p>Notificaciones directas y masivas a clientes con recordatorios automáticos de mantenimiento.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-wallet"></i></div>
-                    <h3>Cuenta Corriente</h3>
-                    <p>Control financiero de caja diaria, registro de ingresos/gastos y balance contable en tiempo real.</p>
-                </div>
-            </div>
-        </main>
+    <footer id="contacto">
+      <span>© 2026 Firebuster · Sistema de Gestión y Seguridad Contra Incendios</span>
+      <span><i class="fa-solid fa-shield-halved" style="color: #ffad70; margin-right: 4px;"></i> Gestión simple, prevención constante</span>
+    </footer>
+  </main>
 
   <!-- Modal de Login Encapsulado -->
   <div id="loginModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalLoginTitle">
